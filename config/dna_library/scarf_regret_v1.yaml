@@ -26,6 +26,10 @@ engine_and_fuel:
     concrete_value: 总默默坐后排 / 喊没回头 / 说不是她的、从不戴这种颜色 / 从此再没搭过车
     implied_meaning: 沉默增加解读空间，否认与断联制造逻辑断层，逼迫读者脑补
     replace_risk: 把话挑明或解释清楚会瞬间消灭留白与讨论空间
+    action_mechanics:
+      cutoff_scope: 渠道级——只断私下搭车渠道，女儿的舞蹈课照上、老师照当。整段关系存续，这正是暧昧感的来源（她还在每周见他，只是把私下那部分收回去了）
+      preconditions: 共在场——她刚下车、人还在车边，同一空间、短距离、同一时刻。他喊一声、她不回头，是个小而真实的动作
+      cost_bearer: 断联成本由双方分担——他失去搭伴，她失去额外交集渠道
   - factor_name: 信物与延迟回收
     concrete_value: 米白色围巾 / 多年后搬家翻出
     implied_meaning: 贴身柔软信物强化记忆锚点，多年后搬家让旧事在时间沉淀后显影

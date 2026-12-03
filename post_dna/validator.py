@@ -289,31 +289,47 @@ class Validator:
     # ---- 防线 3 ----
 
     def _check_theme_bundle_consistency(self, dna: PostDNA, r: ValidationResult):
-        """题材包关系结构检查：是否有原帖 relation_structure 但 theme_bundle 未覆盖"""
-        # 找出原帖的 relation_structure
+        """题材包关系结构 + 动作力学等价性检查"""
+        # 关系结构
         orig_rs = None
         for f in dna.engine_and_fuel.fuel_factors:
             if f.relation_structure and f.relation_structure.necessity:
                 orig_rs = f.relation_structure
                 break
-        if not orig_rs:
-            return  # 原帖没有 relation_structure，不检查
+        # 动作力学
+        orig_am = None
+        for f in dna.engine_and_fuel.fuel_factors:
+            if f.action_mechanics and f.action_mechanics.cutoff_scope:
+                orig_am = f.action_mechanics
+                break
 
         for bundle in dna.theme_bundles:
-            sc = bundle.self_consistency
-            sc_text = " ".join(sc).lower()
-            missing = []
-            if "必然" not in sc_text and "安排" not in sc_text and "绑定" not in sc_text and "中介" not in sc_text:
-                missing.append("接触必然性来源")
-            if "退出" not in sc_text and "成本" not in sc_text and "放弃" not in sc_text and "换" not in sc_text:
-                missing.append("退出成本")
-            if "身份" not in sc_text and "边界" not in sc_text and "已婚" not in sc_text and "父亲" not in sc_text:
-                missing.append("身份边界")
-            if missing:
-                r.add_warning(
-                    f"题材「{bundle.name}」的 self_consistency 未覆盖关系结构维度（{'/'.join(missing)}）。"
-                    f"原帖有结构必然接触（{orig_rs.necessity}），新题材需说明等效的关系结构。"
-                )
+            sc = " ".join(bundle.self_consistency).lower()
+            if orig_rs:
+                missing = []
+                if "必然" not in sc and "安排" not in sc and "绑定" not in sc and "中介" not in sc:
+                    missing.append("接触必然性来源")
+                if "退出" not in sc and "成本" not in sc and "放弃" not in sc and "换" not in sc:
+                    missing.append("退出成本")
+                if "身份" not in sc and "边界" not in sc and "已婚" not in sc and "父亲" not in sc:
+                    missing.append("身份边界")
+                if missing:
+                    r.add_warning(
+                        f"题材「{bundle.name}」self_consistency 未覆盖关系结构（{'/'.join(missing)}）。"
+                        f"原帖有结构必然接触（{orig_rs.necessity}），新题材需说明等效的关系结构。"
+                    )
+
+            if orig_am:
+                am_missing = []
+                if orig_am.cutoff_scope and ("渠道" not in sc and "关系级" not in sc):
+                    am_missing.append(f"断联范围（原帖={orig_am.cutoff_scope}）")
+                if orig_am.preconditions and ("共在" not in sc and "在场" not in sc and "前提" not in sc and "同一" not in sc):
+                    am_missing.append(f"反应动作前提（原帖={orig_am.preconditions[:30]}）")
+                if am_missing:
+                    r.add_warning(
+                        f"题材「{bundle.name}」self_consistency 未覆盖动作力学（{'/'.join(am_missing)}）。"
+                        f"原帖动作有结构参数，新题材需逐项说明等价性。"
+                    )
 
     def _check_pattern_quality(self, dna: PostDNA, r: ValidationResult):
         """检查 element_patterns 是否用了原帖词表代替功能定义"""

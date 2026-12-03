@@ -64,6 +64,24 @@ class RelationStructure:
 
 
 @dataclass
+class ActionMechanics:
+    """动作力学参数：断联范围、即时反应前提、成本承担者"""
+    cutoff_scope: str = ""         # 渠道级 | 关系级（仅断联类动作）
+    preconditions: str = ""        # 共在场 / 短距离 / 同一时刻（仅即时反应类）
+    cost_bearer: str = ""          # 成本落在谁身上、落在哪条渠道
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "ActionMechanics":
+        if not d:
+            return cls()
+        return cls(
+            cutoff_scope=d.get("cutoff_scope", ""),
+            preconditions=d.get("preconditions", ""),
+            cost_bearer=d.get("cost_bearer", ""),
+        )
+
+
+@dataclass
 class FuelFactor:
     """燃料要素：具体意象 → 推导含义 → 替换风险"""
     factor_name: str = ""
@@ -71,6 +89,7 @@ class FuelFactor:
     implied_meaning: str = ""
     replace_risk: str = ""
     relation_structure: RelationStructure | None = None  # ★ 仅「身份与关系」类要素填写
+    action_mechanics: ActionMechanics | None = None       # ★ 仅动作类要素（断联/即时反应）填写
 
     @classmethod
     def from_dict(cls, d: dict) -> "FuelFactor":
@@ -80,6 +99,7 @@ class FuelFactor:
             implied_meaning=d.get("implied_meaning", ""),
             replace_risk=d.get("replace_risk", ""),
             relation_structure=RelationStructure.from_dict(d.get("relation_structure", {})),
+            action_mechanics=ActionMechanics.from_dict(d.get("action_mechanics", {})),
         )
 
 
@@ -508,6 +528,11 @@ class PostDNA:
                             "exit_cost": f.relation_structure.exit_cost,
                             "identity_boundary": f.relation_structure.identity_boundary,
                         } if f.relation_structure else None,
+                        "action_mechanics": {
+                            "cutoff_scope": f.action_mechanics.cutoff_scope,
+                            "preconditions": f.action_mechanics.preconditions,
+                            "cost_bearer": f.action_mechanics.cost_bearer,
+                        } if f.action_mechanics else None,
                     }
                     for f in self.engine_and_fuel.fuel_factors
                 ],
