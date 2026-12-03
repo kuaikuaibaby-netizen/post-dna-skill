@@ -396,6 +396,11 @@ theme_bundles:
       SOURCE: HR说
       ACTION_CLEAN: 把工位收拾得干干净净
       ITEM_TAKEN: 盆栽
+  scene_system:
+    contact_space: 公司聚餐
+    contact_mode: 老板指令
+    token_resting_place: 白衬衫
+    rediscovery_trigger: 离职消失
 - name: 咖啡·当众翻脸
   description: 甲方羞辱→咖啡泼了→当场辞职→体面消失
   psychological_core: 倒咖啡=轻蔑 → 泼了=引爆 → 冷静辞职=反转 → 消失=不给挽回
@@ -425,6 +430,11 @@ theme_bundles:
       SOURCE: 行政说
       ACTION_CLEAN: 工位清得干干净净
       ITEM_TAKEN: 笔记本
+  scene_system:
+    contact_space: 会议室
+    contact_mode: 甲方差遣
+    token_resting_place: 西装
+    rediscovery_trigger: 驻场团队撤离
 scene_system:
   contact_space: 公司聚餐/办公室
   contact_mode: 老板指令/职场关系

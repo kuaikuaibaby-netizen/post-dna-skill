@@ -424,27 +424,55 @@ class Validator:
                 )
 
     def _check_scene_variation(self, dna: PostDNA, r: ValidationResult):
-        """检查 theme bundle 是否换了场景。使用 scene_system 文本比对，不依赖具体槽位名。"""
+        """题材包场景距离 + 钩子句变化检查"""
         ss = dna.scene_system
         if not ss.contact_space and not ss.contact_mode:
             return
+        orig_fields = {
+            "contact_space": ss.contact_space,
+            "contact_mode": ss.contact_mode,
+            "token_resting_place": ss.token_resting_place,
+            "rediscovery_trigger": ss.rediscovery_trigger,
+        }
         for bundle in dna.theme_bundles:
-            # 从所有 slot 值里收集文本
-            all_words = []
-            for sid, ovr in bundle.slots.items():
-                all_words.extend(v.lower() for v in ovr.values() if v)
-            sc_text = " ".join(all_words)
-            same_hits = 0
-            if ss.contact_space and ss.contact_space in sc_text:
-                same_hits += 1
-            if ss.contact_mode and ss.contact_mode in sc_text:
-                same_hits += 1
-            if same_hits >= 2:
-                r.add_warning(
-                    f"题材「{bundle.name}」的 scene_system 与原帖高度重合——"
-                    f"考虑换场景而非只换信物。原帖场景：{ss.contact_space}/{ss.contact_mode}。"
-                    f"若确实不想换场景，tension_level 应标 weaker。"
+            bs = bundle.scene_system
+            if not bs:
+                r.add_error(
+                    f"题材「{bundle.name}」缺少 scene_system。"
+                    f"每个题材包必须声明自己的场景（contact_space/contact_mode/token_resting_place/rediscovery_trigger）。"
                 )
+                continue
+            # Scene distance: count how many fields are the same as original
+            same = 0
+            for k, orig_v in orig_fields.items():
+                if orig_v and bs.get(k) and bs[k] == orig_v:
+                    same += 1
+            if same >= 3:
+                r.add_error(
+                    f"题材「{bundle.name}」场景与原帖相同 {same}/4 项（≥3）。"
+                    f"题材包必须换场景（至少换 2 项）。若确不换，tension_level 必须标 weaker。"
+                )
+            elif same >= 2:
+                r.add_warning(
+                    f"题材「{bundle.name}」场景与原帖相同 {same}/4 项。建议换更多场景元素。"
+                )
+            # Hook sentence check: S01 slots should differ from original
+            s01_orig = {}
+            for s in dna.sentences:
+                if s.id == "S01":
+                    s01_orig = {code: sv.value for code, sv in s.slots.items()}
+                    break
+            s01_bundle = bundle.slots.get("S01", {})
+            if s01_orig and s01_bundle:
+                hooks_unchanged = []
+                for code, orig_val in s01_orig.items():
+                    if s01_bundle.get(code) == orig_val:
+                        hooks_unchanged.append(code)
+                if len(hooks_unchanged) == len(s01_orig):
+                    r.add_warning(
+                        f"题材「{bundle.name}」的钩子句（S01）与原帖逐字相同——"
+                        f"钩子是可变的槽位，默认可换。若必须保留原句，请在 self_consistency 中说明理由。"
+                    )
 
     def _check_downgrade(
         self, text: str, overrides: dict[str, dict[str, str]], dna: PostDNA, r: ValidationResult

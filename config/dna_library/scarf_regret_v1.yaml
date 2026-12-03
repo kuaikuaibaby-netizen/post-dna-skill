@@ -607,6 +607,11 @@ theme_bundles:
       PROP_REF: 围巾
       REALIZE: 他才懂当时的
       INSIGHT_01: 弦外之音
+  scene_system:
+    contact_space: 车里
+    contact_mode: 搭车
+    token_resting_place: 后排
+    rediscovery_trigger: 搬家
 - name: 手表·品牌否认
   description: 男性健身教练 + 运动电子产品 + 品牌属性否认
   psychological_core: 男教练=力量感+身体接触 → 手表=高价值+有品牌 → 否认逻辑=从品牌切入 → 推导链：他为什么装作不认识自己的表
@@ -620,9 +625,9 @@ theme_bundles:
   - 健身教练=身体接触+私教 → 手表比围巾更符合男性身份
   slots:
     S01:
-      SUBJ_01: 人
-      ACT_01: 后知后觉
-      DEGREE_01: 什么程度
+      SUBJ_01: 男人
+      ACT_01: 不解风情
+      DEGREE_01: 什么地步
     S02:
       SRC_01: 表哥说
       REL_01: 他的健身教练
@@ -646,6 +651,11 @@ theme_bundles:
       PROP_REF: 手表
       REALIZE: 他才反应过来
       INSIGHT_01: 没说出口的话
+  scene_system:
+    contact_space: 车里
+    contact_mode: 蹭车
+    token_resting_place: 后座
+    rediscovery_trigger: 整理旧物
 scene_system:
   contact_space: 车里
   contact_mode: 搭车/顺风车

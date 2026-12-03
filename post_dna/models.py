@@ -492,8 +492,9 @@ class ThemeBundle:
     psychological_core: str = ""                      # 这组替换如何保持心理发动机等效
     tension_level: str = "variant"                    # original | variant | weaker
     slots: dict[str, dict[str, str]] = field(default_factory=dict)  # {S01: {SUBJ_01: "男人", ...}, S02: {...}}
-    self_consistency: list[str] = field(default_factory=list)       # 为什么这组搭配自洽
-    from_engine: str = ""                             # 对应的发动机名称
+    self_consistency: list[str] = field(default_factory=list)
+    from_engine: str = ""
+    scene_system: dict = field(default_factory=dict)    # ★ 题材包自己的场景
 
     @classmethod
     def from_dict(cls, d: dict) -> "ThemeBundle":
@@ -505,6 +506,7 @@ class ThemeBundle:
             slots=d.get("slots", {}),
             self_consistency=d.get("self_consistency", []),
             from_engine=d.get("from_engine", ""),
+            scene_system=d.get("scene_system", {}),
         )
 
 
