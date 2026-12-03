@@ -31,6 +31,7 @@ engine_and_fuel:
   - 日常场景：公司聚餐
   - 转述外壳：HR说
   core_implication: 权力反转——弱者在不被看好的情境下突然翻盘，羞辱强势方：读者代入被羞辱的实习生，享受「不动声色地赢了」的快感。泼酒是引爆点，辞职+彻底消失是反转的完成。
+  engine_type: 权力反转
 narrative_guardrails:
   perspective_mode: first_person
   no_spoilers: true

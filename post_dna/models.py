@@ -106,7 +106,8 @@ class FuelFactor:
 @dataclass
 class EngineAndFuel:
     """发动机与燃料体系"""
-    engine: str = ""                          # 情节进程描述
+    engine: str = ""                          # 情节进程描述（自由文本）
+    engine_type: str = ""                     # ★ 发动机枚举：越界暗示 | 权力反转 | 善意被误解 | 身份错位 | 延迟顿悟
     core_implication: str = ""                # ★ 心理发动机：读者为什么被抓住
     fuel_factors: list[FuelFactor] = field(default_factory=list)
     trust_signals: list[str] = field(default_factory=list)
@@ -115,6 +116,7 @@ class EngineAndFuel:
     def from_dict(cls, d: dict) -> "EngineAndFuel":
         return cls(
             engine=d.get("engine", ""),
+            engine_type=d.get("engine_type", ""),
             core_implication=d.get("core_implication", ""),
             fuel_factors=[FuelFactor.from_dict(f) for f in d.get("fuel_factors", [])],
             trust_signals=d.get("trust_signals", []),
@@ -515,6 +517,7 @@ class PostDNA:
             },
             "engine_and_fuel": {
                 "engine": self.engine_and_fuel.engine,
+                "engine_type": self.engine_and_fuel.engine_type,
                 "core_implication": self.engine_and_fuel.core_implication,
                 "fuel_factors": [
                     {

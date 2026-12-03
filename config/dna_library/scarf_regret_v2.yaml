@@ -24,6 +24,7 @@ engine_and_fuel:
     implied_meaning: 贴身柔软信物强化记忆锚点，多年后搬家让旧事在时间沉淀后显影
     replace_risk: 当天或次日就想明白会失去后知后觉的宿命与余味
   core_implication: 越界暗示——已婚男性与年轻女性的私密交集：读者不是在看信物的故事，而是在脑补「她是不是喜欢他」「他错过了什么」。原文一个字没说破。
+  engine_type: 越界暗示
 narrative_guardrails:
   perspective_mode: third_party_hearsay
   no_spoilers: true

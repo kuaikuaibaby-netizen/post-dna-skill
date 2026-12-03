@@ -26,6 +26,7 @@ engine_and_fuel:
   - 具体细节
   - 日常场景
   core_implication: 越界暗示——已婚男性与年轻女性的私密交集：读者不是在看信物的故事，而是在脑补「她是不是喜欢他」「他错过了什么」。原文一个字没说破。
+  engine_type: 越界暗示
 narrative_guardrails:
   perspective_mode: third_party_hearsay
   no_spoilers: true

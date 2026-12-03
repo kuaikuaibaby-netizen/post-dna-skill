@@ -131,6 +131,14 @@ class Validator:
         # 10. 场景变化检查：theme bundle 是否换了场景
         self._check_scene_variation(dna, r)
 
+        # 11. 题材包覆盖率：无 theme_bundles 的模板给 warning
+        if not dna.theme_bundles:
+            r.add_warning("缺少 theme_bundles：至少应有一个题材包（即使是与原帖相同的原始题材）。deconstructor 产出或 expand 生成。")
+
+        # 12. 发动机类型：engine_type 为空则 warning
+        if not dna.engine_and_fuel.engine_type:
+            r.add_warning("缺少 engine_type：应从 engines.md 选取枚举值（越界暗示 | 权力反转 | 善意被误解 | 身份错位 | 延迟顿悟）")
+
         return r
 
     # ---- 备选池自洽性 ----
@@ -199,6 +207,9 @@ class Validator:
 
         # ── 防线 4: 节奏与字数 ──
         self._check_rhythm(text, r)
+
+        # ── 防线 5: 生成文本可读性 ──
+        self._check_readability(text, dna, overrides, r)
 
         return r
 
@@ -450,6 +461,43 @@ class Validator:
             lengths = [len(ln) for ln in lines]
             if max(lengths) / (min(lengths) + 1) > 6:
                 r.add_warning("句式长度差异过大，可能影响阅读流畅性")
+
+    def _check_readability(self, text: str, dna: PostDNA,
+                           overrides: dict[str, dict[str, str]], r: ValidationResult):
+        """生成文本可读性检查：防共指短称派生错位、重复碎片"""
+        # 1. 共指传播后的回读校验——检测短称出现在不兼容句法位置
+        garbled_patterns = [
+            (r"他\w{1,3}，\w{1,3}说", "疑似共指短称派生错位到称呼/主语位置"),
+            (r"\w{1,2}，\w{1,2}。", "疑似碎片化短称导致断句"),
+            (r"(\w)\1{4,}", "同字符异常重复"),
+        ]
+        for pat, desc in garbled_patterns:
+            if re.search(pat, text):
+                r.add_error(f"可读性检查：{desc}。文本可能因槽位值不兼容句法位置而损坏。")
+
+        # 2. 过短的行（少于3个字符）——通常是派生/传播错误
+        lines = [ln.strip() for ln in text.strip().split("\n") if ln.strip()]
+        for ln in lines:
+            if len(ln) < 3:
+                r.add_error(f"可读性检查：存在极短行「{ln}」，疑似共指传播产生碎片文本。")
+
+        # 3. 槽位值与固定文本拼接处检查：模板残留标记
+        if "{" in text or "$" in text:
+            r.add_error("可读性检查：生成文本包含模板残留符号 { 或 $，槽位未完全填充。")
+
+        # 4. 相似度门禁：与原帖逐字相同或高度相似
+        original = dna.render()
+        if text == original:
+            r.add_error("相似度门禁：生成文本与原帖逐字相同，这不是变体而是原版复刻。")
+        else:
+            # 字符级 n-gram 重合率
+            n = 3
+            orig_ngrams = {original[i:i+n] for i in range(len(original) - n + 1)}
+            text_ngrams = {text[i:i+n] for i in range(len(text) - n + 1)}
+            if orig_ngrams and text_ngrams:
+                overlap = len(orig_ngrams & text_ngrams) / max(len(orig_ngrams | text_ngrams), 1)
+                if overlap > 0.85:
+                    r.add_warning(f"相似度门禁：变体与原帖 3-gram 重合率 {overlap:.0%} (>85%)，近乎复刻。考虑换题材或调整更多变量。")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
