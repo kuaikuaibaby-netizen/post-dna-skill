@@ -13,6 +13,11 @@ engine_and_fuel:
     concrete_value: 老板命令员工给实习生倒酒
     implied_meaning: 极度的职场不尊重，将老员工工具化，同时暗示实习生地位更低或需要被‘伺候’，制造双重屈辱感。
     replace_risk: 若改为正常敬酒，则失去‘被逼反抗’的正当性，爽感大幅降低。
+    relation_structure:
+      mediated_by: 公司雇佣关系——老板对员工有管理权，员工无法避开
+      necessity: 结构必然
+      exit_cost: 离职 = 彻底放弃现有收入和职业，成本极高（所以他笑着说辞职才有力）
+      identity_boundary: 老板（有权指挥）/ 老员工（被工具化）——羞辱来自身份落差
   - factor_name: 信物与象征
     concrete_value: 白衬衫上的红酒渍
     implied_meaning: 无法清洗的污点，象征职场关系的破裂和不可挽回，也是决裂的物理证据。

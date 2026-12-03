@@ -44,12 +44,33 @@ class ViralDriver:
 
 
 @dataclass
+class RelationStructure:
+    """关系结构维度：接触的必然性、退出成本、身份边界"""
+    mediated_by: str = ""          # 接触由谁/什么安排促成（如：女儿的舞蹈课 / 工作分组 / 无中介）
+    necessity: str = ""            # 结构必然 | 习惯形成 | 自愿选择
+    exit_cost: str = ""            # 断联要打破什么既有安排、成本高低
+    identity_boundary: str = ""    # 双方各自的身份边界（如：已婚父亲 / 师长 / 上下级）
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "RelationStructure":
+        if not d:
+            return cls()
+        return cls(
+            mediated_by=d.get("mediated_by", ""),
+            necessity=d.get("necessity", ""),
+            exit_cost=d.get("exit_cost", ""),
+            identity_boundary=d.get("identity_boundary", ""),
+        )
+
+
+@dataclass
 class FuelFactor:
     """燃料要素：具体意象 → 推导含义 → 替换风险"""
     factor_name: str = ""
     concrete_value: str = ""
     implied_meaning: str = ""
     replace_risk: str = ""
+    relation_structure: RelationStructure | None = None  # ★ 仅「身份与关系」类要素填写
 
     @classmethod
     def from_dict(cls, d: dict) -> "FuelFactor":
@@ -58,6 +79,7 @@ class FuelFactor:
             concrete_value=d.get("concrete_value", ""),
             implied_meaning=d.get("implied_meaning", ""),
             replace_risk=d.get("replace_risk", ""),
+            relation_structure=RelationStructure.from_dict(d.get("relation_structure", {})),
         )
 
 
@@ -459,6 +481,12 @@ class PostDNA:
                         "concrete_value": f.concrete_value,
                         "implied_meaning": f.implied_meaning,
                         "replace_risk": f.replace_risk,
+                        "relation_structure": {
+                            "mediated_by": f.relation_structure.mediated_by,
+                            "necessity": f.relation_structure.necessity,
+                            "exit_cost": f.relation_structure.exit_cost,
+                            "identity_boundary": f.relation_structure.identity_boundary,
+                        } if f.relation_structure else None,
                     }
                     for f in self.engine_and_fuel.fuel_factors
                 ],

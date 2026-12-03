@@ -122,6 +122,9 @@ class Validator:
         #    （防止「红线只覆盖原文，一换备选词就被自己的门禁打回」）
         self._check_alternatives_consistency(dna, r)
 
+        # 8. 题材包关系结构检查：theme_bundle 是否保持了原帖的接触必然性/退出成本/身份边界
+        self._check_theme_bundle_consistency(dna, r)
+
         return r
 
     # ---- 备选池自洽性 ----
@@ -267,6 +270,33 @@ class Validator:
             r.add_error(f"要素缺失（{'/'.join(missed)}），张力不足")
 
     # ---- 防线 3 ----
+
+    def _check_theme_bundle_consistency(self, dna: PostDNA, r: ValidationResult):
+        """题材包关系结构检查：是否有原帖 relation_structure 但 theme_bundle 未覆盖"""
+        # 找出原帖的 relation_structure
+        orig_rs = None
+        for f in dna.engine_and_fuel.fuel_factors:
+            if f.relation_structure and f.relation_structure.necessity:
+                orig_rs = f.relation_structure
+                break
+        if not orig_rs:
+            return  # 原帖没有 relation_structure，不检查
+
+        for bundle in dna.theme_bundles:
+            sc = bundle.self_consistency
+            sc_text = " ".join(sc).lower()
+            missing = []
+            if "必然" not in sc_text and "安排" not in sc_text and "绑定" not in sc_text and "中介" not in sc_text:
+                missing.append("接触必然性来源")
+            if "退出" not in sc_text and "成本" not in sc_text and "放弃" not in sc_text and "换" not in sc_text:
+                missing.append("退出成本")
+            if "身份" not in sc_text and "边界" not in sc_text and "已婚" not in sc_text and "父亲" not in sc_text:
+                missing.append("身份边界")
+            if missing:
+                r.add_warning(
+                    f"题材「{bundle.name}」的 self_consistency 未覆盖关系结构维度（{'/'.join(missing)}）。"
+                    f"原帖有结构必然接触（{orig_rs.necessity}），新题材需说明等效的关系结构。"
+                )
 
     def _check_downgrade(
         self, text: str, overrides: dict[str, dict[str, str]], dna: PostDNA, r: ValidationResult
