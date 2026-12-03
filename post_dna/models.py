@@ -69,6 +69,8 @@ class ActionMechanics:
     cutoff_scope: str = ""         # 渠道级 | 关系级（仅断联类动作）
     preconditions: str = ""        # 共在场 / 短距离 / 同一时刻（仅即时反应类）
     cost_bearer: str = ""          # 成本落在谁身上、落在哪条渠道
+    departing_party: str = ""      # ★ 离开方是谁（如：她(客方)），仅即时反应类
+    space_ownership: str = ""      # ★ 离开的是谁控制的空间（如：他的车）
 
     @classmethod
     def from_dict(cls, d: dict) -> "ActionMechanics":
@@ -78,6 +80,8 @@ class ActionMechanics:
             cutoff_scope=d.get("cutoff_scope", ""),
             preconditions=d.get("preconditions", ""),
             cost_bearer=d.get("cost_bearer", ""),
+            departing_party=d.get("departing_party", ""),
+            space_ownership=d.get("space_ownership", ""),
         )
 
 
@@ -456,11 +460,13 @@ class RelationGraph:
 
 @dataclass
 class SceneSystem:
-    """场景系统——场景作为一等变量，记录接触空间、方式、信物滞留地、回收触发"""
-    contact_space: str = ""        # 接触发生的空间（如：车里 / 家中琴边 / 办公室）
-    contact_mode: str = ""         # 交集方式（如：搭车 / 上门授课 / 跑客户）
-    token_resting_place: str = ""  # 信物滞留地（如：后排 / 琴边 / 副驾储物格）
-    rediscovery_trigger: str = ""  # 回收触发（如：搬家 / 卖车 / 整理旧物）
+    """场景系统——场景作为一等变量"""
+    contact_space: str = ""
+    contact_mode: str = ""
+    token_resting_place: str = ""
+    rediscovery_trigger: str = ""
+    space_ownership: str = ""       # ★ 信物滞留空间归属：他方空间 | 她方空间 | 公共空间
+    custody_path: str = ""          # ★ 信物从遗落到回收的托管路径（如：后排→他清理自己的车→翻出）
 
     @classmethod
     def from_dict(cls, d: dict) -> "SceneSystem":
@@ -471,6 +477,8 @@ class SceneSystem:
             contact_mode=d.get("contact_mode", ""),
             token_resting_place=d.get("token_resting_place", ""),
             rediscovery_trigger=d.get("rediscovery_trigger", ""),
+            space_ownership=d.get("space_ownership", ""),
+            custody_path=d.get("custody_path", ""),
         )
 
 
@@ -551,6 +559,8 @@ class PostDNA:
                             "cutoff_scope": f.action_mechanics.cutoff_scope,
                             "preconditions": f.action_mechanics.preconditions,
                             "cost_bearer": f.action_mechanics.cost_bearer,
+                            "departing_party": f.action_mechanics.departing_party,
+                            "space_ownership": f.action_mechanics.space_ownership,
                         } if f.action_mechanics else None,
                     }
                     for f in self.engine_and_fuel.fuel_factors

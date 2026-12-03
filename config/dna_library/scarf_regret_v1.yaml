@@ -30,6 +30,8 @@ engine_and_fuel:
       cutoff_scope: 渠道级——只断私下搭车渠道，女儿的舞蹈课照上、老师照当。整段关系存续，这正是暧昧感的来源（她还在每周见他，只是把私下那部分收回去了）
       preconditions: 共在场——她刚下车、人还在车边，同一空间、短距离、同一时刻。他喊一声、她不回头，是个小而真实的动作
       cost_bearer: 断联成本由双方分担——他失去搭伴，她失去额外交集渠道
+      departing_party: 她（客方）——她下车离开
+      space_ownership: 他的车（他方空间）——空间由叙述者控制
   - factor_name: 信物与延迟回收
     concrete_value: 米白色围巾 / 多年后搬家翻出
     implied_meaning: 贴身柔软信物强化记忆锚点，多年后搬家让旧事在时间沉淀后显影
@@ -107,6 +109,10 @@ narrative_guardrails:
       - S02.SRC_01
       patterns:
       - (朋友|同事|同学|表哥|兄弟|邻居|亲戚|熟人)
+  gender_locks:
+    template_pronoun: 她
+    rel_default_gender: 女
+    conflict: false
 sentences:
 - id: S01
   raw: 人可以后知后觉到什么程度
@@ -645,3 +651,5 @@ scene_system:
   contact_mode: 搭车/顺风车
   token_resting_place: 后排/后座
   rediscovery_trigger: 搬家/整理旧物
+  space_ownership: 他方空间（他的车）
+  custody_path: 后排→他喊她没回头→围巾留在他车里→多年后他清理自己的车翻出

@@ -63,6 +63,10 @@ narrative_guardrails:
       - S03.ACTION_CLEAN
       patterns:
       - (收拾|干净|带走|消失|清空|搬|整理)
+  gender_locks:
+    template_pronoun: 他
+    rel_default_gender: 男
+    conflict: false
 sentences:
 - id: S01
   role: 冲突拐点与断联
@@ -426,3 +430,5 @@ scene_system:
   contact_mode: 老板指令/职场关系
   token_resting_place: 白衬衫上
   rediscovery_trigger: 离职消失
+  space_ownership: 公共空间（公司）
+  custody_path: 白衬衫→泼酒后留在公司→第二天HR说收拾干净
