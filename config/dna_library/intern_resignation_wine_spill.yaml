@@ -25,6 +25,7 @@ engine_and_fuel:
   - 具体细节：白衬衫、红酒、盆栽
   - 日常场景：公司聚餐
   - 转述外壳：HR说
+  core_implication: 权力反转——弱者在不被看好的情境下突然翻盘，羞辱强势方：读者代入被羞辱的实习生，享受「不动声色地赢了」的快感。泼酒是引爆点，辞职+彻底消失是反转的完成。
 narrative_guardrails:
   perspective_mode: first_person
   no_spoilers: true
@@ -356,3 +357,50 @@ kind_registry:
   名词·细节信物:
     label: 名词·细节信物
     color: bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30
+theme_bundles:
+- name: 红酒·实习生反杀
+  description: 原始题材：老板羞辱→泼酒引爆→辞职消失
+  psychological_core: 老板让倒酒=把老员工当服务员羞辱 → 泼酒=意外制造了引爆窗口 → 笑着说辞职=极致的冷静反杀 → 彻底消失=不给对方任何挽回空间
+  tension_level: original
+  from_engine: 权力反转
+  self_consistency:
+  - 倒酒=把专业关系降格为伺候关系 → 羞辱感最大化
+  - 红酒+白衬衫=视觉冲击 → 读者脑中有画面
+  - 笑着说=冷静克制 → 反差制造张力（被泼的人反而道歉）
+  - 收拾干净+带走盆栽=彻底 → 不给任何余地
+  slots:
+    S01:
+      ROLE_01: 老板
+      ACT_01: 让我给新来的实习生倒酒
+      RESULT_01: 手一抖，整杯红酒泼在他白衬衫上
+    S02:
+      REACT_01: 全场安静
+      REACT_02: 低头看了看
+      SAY_01: 笑着说：没事，我本来就打算今天辞职
+    S03:
+      ACT_02: 第二天他真的没来了
+      EVID_01: HR说他把工位收拾得干干净净
+      DETAIL_01: 连盆栽都带走了
+- name: 加班·甲方反杀
+  description: 乙方被甲方羞辱→发错群聊引爆→集体离职
+  psychological_core: 甲方要求周末改第8版=极致压榨 → 错发到甲方群=意外自曝 → 带团队走人=集体力量反杀
+  tension_level: variant
+  from_engine: 权力反转
+  self_consistency:
+  - 改第8版+周末=压榨阈值拉满 → 读者自发代入
+  - 错发群聊=不可控意外 → 让反转有合理性
+  - 整个团队一起走=权力彻底反转 → 比单人离职更有冲击力
+  - 甲方慌了=惩罚被看见 → 读者获得满足感
+  slots:
+    S01:
+      ROLE_01: 甲方负责人
+      ACT_01: 在群里说周末改完第8版发我
+      RESULT_01: 手滑把吐槽消息发到了甲方群里
+    S02:
+      REACT_01: 群里沉默了半分钟
+      REACT_02: 甲方负责人打了三个电话
+      SAY_01: 消息撤不回。我想了想，回复：好的，顺便通知一下，我和团队下周五走
+    S03:
+      ACT_02: 下周五整个设计组消失了
+      EVID_01: 据说甲方负责人对着空荡荡的工位
+      DETAIL_01: 愣了很久

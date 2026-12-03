@@ -31,6 +31,7 @@ from post_dna.models import (
     SentenceSlot,
     SlotValue,
     GeneratedPost,
+    ThemeBundle,
 )
 from post_dna.validator import Validator, ValidationResult
 
@@ -119,6 +120,83 @@ class Generator:
             ))
 
         return results
+
+    def generate_with_bundle(
+        self,
+        bundle: ThemeBundle | None = None,
+        bundle_name: str | None = None,
+    ) -> GeneratedPost:
+        """用指定题材 bundle 生成一条变体，所有变量一起切，保持融洽。"""
+        if bundle is None and bundle_name:
+            bundle = self._find_bundle(bundle_name)
+        if bundle is None:
+            # 随机选一个 bundle
+            bundles = self.dna.theme_bundles
+            if bundles:
+                bundle = random.choice(bundles)
+            else:
+                # 无 bundle，回退到普通生成
+                return self.generate_one()
+
+        # bundle 的 slots 是按 {S01: {SUBJ_01: "值", ...}} 组织的
+        resolved = self._resolve_overrides(bundle.slots)
+        text = self._render(resolved)
+        validation = self.validator.validate_post(text, self.dna, resolved)
+
+        return GeneratedPost(
+            index=0,
+            text=text,
+            overrides_used=resolved,
+            validation=validation,
+        )
+
+    def generate_many_with_bundles(
+        self,
+        count: int = 10,
+        bundle_name: str | None = None,
+    ) -> list[GeneratedPost]:
+        """每个变体从一个 theme bundle 生成，所有变量一起切。"""
+        bundles = self.dna.theme_bundles
+        if not bundles:
+            return self.generate_many(count=count, validate=True)
+
+        results: list[GeneratedPost] = []
+        for i in range(count):
+            if bundle_name:
+                b = self._find_bundle(bundle_name)
+                if b is None:
+                    continue
+            else:
+                b = random.choice(bundles)
+
+            resolved = self._resolve_overrides(b.slots)
+            text = self._render(resolved)
+            validation = self.validator.validate_post(text, self.dna, resolved)
+
+            # 失败的降级重试
+            if validation and validation.errors:
+                for _ in range(3):
+                    b2 = random.choice(bundles)
+                    resolved2 = self._resolve_overrides(b2.slots)
+                    text2 = self._render(resolved2)
+                    v2 = self.validator.validate_post(text2, self.dna, resolved2)
+                    if not v2.errors:
+                        resolved, text, validation = resolved2, text2, v2
+                        break
+
+            results.append(GeneratedPost(
+                index=i + 1,
+                text=text,
+                overrides_used=resolved,
+                validation=validation,
+            ))
+        return results
+
+    def _find_bundle(self, name: str) -> ThemeBundle | None:
+        for b in self.dna.theme_bundles:
+            if b.name == name:
+                return b
+        return None
 
     # ══════════════════════════════════════════
     # 内部

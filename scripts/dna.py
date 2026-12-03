@@ -31,7 +31,7 @@ if str(_SKILL_ROOT) not in sys.path:
     sys.path.insert(0, str(_SKILL_ROOT))
 
 from post_dna.paths import DNA_LIBRARY, PROMPTS_DIR, CONFIG_DIR, ensure_dirs
-from post_dna.models import PostDNA
+from post_dna.models import PostDNA, ThemeBundle
 from post_dna.validator import Validator, ValidationResult, validate_dna
 from post_dna.generator import Generator
 from post_dna.deconstructor import (
@@ -253,7 +253,15 @@ def cmd_generate(args: argparse.Namespace) -> int:
         fail(f"--overrides 解析失败: {exc}", code=2)
 
     gen = Generator(dna, random_seed=args.seed)
-    results = gen.generate_many(count=args.count, base_overrides=overrides, validate=True)
+
+    # ★ theme bundle 模式：整体系列一起切
+    if args.theme or (dna.theme_bundles and not overrides):
+        results = gen.generate_many_with_bundles(
+            count=args.count,
+            bundle_name=args.theme if args.theme != "random" else None,
+        )
+    else:
+        results = gen.generate_many(count=args.count, base_overrides=overrides, validate=True)
 
     variants = []
     for item in results:
@@ -284,6 +292,119 @@ def cmd_generate(args: argparse.Namespace) -> int:
         payload["out"] = str(out)
     emit(payload)
     return 0 if payload["ok"] else 1
+
+
+def cmd_expand(args: argparse.Namespace) -> int:
+    """LLM 扩展题材：读取 DNA 发动机分析，让 LLM 生成新 theme_bundles"""
+    dna = load_dna(args.dna)
+    key_configured = bool(os.getenv("CCS_CODING_API_KEY"))
+    if not key_configured:
+        fail("缺少 CCS_CODING_API_KEY，无法调用 LLM 扩展题材", code=2)
+
+    from post_dna.llm_client import llm_chat
+
+    # 构建 prompt：发动机 + 要素分析 + 变量关系
+    ef = dna.engine_and_fuel
+    prompt = f"""你是一个爆款帖结构分析师。以下是帖子的核心发动机和燃料分析，请基于同一个心理发动机，生成 {args.count} 个全新的题材（theme bundle）。
+
+## 心理发动机（不可变）
+{ef.core_implication}
+
+## 情节发动机
+{ef.engine}
+
+## 燃料要素（每个要素在心理推导链上的位置和替换风险）
+{chr(10).join(f'- {f.factor_name}: {f.implied_meaning}（替换风险：{f.replace_risk}）' for f in ef.fuel_factors)}
+
+## 现有 theme bundles（作为参考，不要重复）
+{chr(10).join(f'- {b.name}: {b.description}' for b in dna.theme_bundles) if dna.theme_bundles else '（无已有案例）'}
+
+## 要求
+1. 生成{args.count}个全新题材，每个题材：
+   - 换场景、换人物、换信物、换否认逻辑——整条心理推导链一起切
+   - 保持同一个心理发动机（{ef.core_implication[:20]}...）
+   - 每个变量的新值必须与题材融洽
+   - self_consistency 必须说明变量间的连锁关系
+2. 每个题材必须覆盖所有句子所有槽位，从现有 slots 的 alternatives 中选取最匹配的值
+3. tension_level 诚实标注（original=不能超过原帖，variant=同等张力，weaker=明显不如）
+4. 只输出 JSON 数组，不要解释：
+
+```json
+[
+  {{
+    "name": "题材简称",
+    "description": "一句话说明",
+    "psychological_core": "推导链：身份→信物属性→否认逻辑→读者推导",
+    "tension_level": "variant",
+    "from_engine": "越界暗示",
+    "self_consistency": [
+      "信物属性X → 否认逻辑Y → 和身份Z一致",
+      ...
+    ],
+    "slots": {{
+      "S01": {{"SUBJ_01": "值", ...}},
+      "S02": {{...}},
+      ...
+    }}
+  }}
+]
+```
+
+务必覆盖所有句子的所有槽位。只输出 JSON 数组。"""
+
+    try:
+        raw = asyncio.run(llm_chat(
+            system_prompt="你是爆款帖题材扩展专家。只输出 JSON，不要解释。",
+            user_message=prompt,
+            temperature=0.8,
+            max_tokens=8000,
+        ))
+    except Exception as exc:
+        fail(f"LLM 调用失败: {exc}", code=1)
+
+    # 解析
+    text = raw.strip()
+    if "```" in text:
+        text = text.split("```")[1]
+        if text.startswith("json"):
+            text = text[4:]
+        text = text.strip()
+
+    try:
+        bundles_data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        fail(f"LLM 返回 JSON 解析失败: {exc}", code=1, raw=text[:500])
+
+    if not isinstance(bundles_data, list):
+        fail("LLM 返回的不是数组", raw=text[:500])
+
+    # 合并到 DNA
+    new_bundles = [ThemeBundle.from_dict(b) for b in bundles_data]
+    valid_bundles = [b for b in new_bundles if b.name and b.slots]
+    skipped = len(new_bundles) - len(valid_bundles)
+
+    payload = {
+        "ok": len(valid_bundles) > 0,
+        "dna_id": dna.dna_id,
+        "added": len(valid_bundles),
+        "skipped": skipped,
+        "new_bundles": [
+            {"name": b.name, "description": b.description, "tension_level": b.tension_level}
+            for b in valid_bundles
+        ],
+    }
+
+    if valid_bundles and args.save:
+        dna.theme_bundles.extend(valid_bundles)
+        dest = DNA_LIBRARY / f"{dna.dna_id}.yaml"
+        dna.to_yaml(dest)
+        payload["saved"] = str(dest)
+    elif valid_bundles:
+        payload["preview_slots"] = {b.name: b.slots for b in valid_bundles}
+        payload["hint"] = "加 --save 写入 dna_library"
+
+    emit(payload)
+    return 0 if valid_bundles else 1
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -467,10 +588,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-n", "--count", type=int, default=10)
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--overrides")
+    p.add_argument("--theme", help="指定题材名称 或 'random' 随机选")
     p.add_argument("--only-passed", action="store_true")
     p.add_argument("--include-overrides", action="store_true")
     p.add_argument("--out")
     p.set_defaults(func=cmd_generate)
+
+    p = sub.add_parser("expand", help="LLM 扩展题材：基于心理发动机生成新 theme bundles")
+    p.add_argument("dna")
+    p.add_argument("-n", "--count", type=int, default=3)
+    p.add_argument("--save", action="store_true", help="写入 dna_library")
+    p.set_defaults(func=cmd_expand)
 
     p = sub.add_parser("deconstruct", help="LLM 拆解帖子为 DNA")
     p.add_argument("text", nargs="?")

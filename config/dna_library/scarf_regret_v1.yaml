@@ -1,463 +1,630 @@
-# 围巾故事 · 爆款帖子 DNA
-# ================================
-# 原始帖：
-#   人可以后知后觉到什么程度
-#   朋友说女儿的舞蹈老师经常搭他顺风车、总默默坐后排；
-#   有次她把米白色围巾落在后排，他喊她没回头；
-#   第二天还围巾，她却说不是她的、自己从不戴这种颜色；从此再没搭过车。
-#   多年后搬家翻出围巾，他才懂当时的弦外之音。
-#
-# 说明：本文件所有内容均由 LLM 拆解产生，由程序序列化落盘。
-#       所有红线/要素/类型标签均为配置，代码不兜底。
-
-dna_id: "scarf_regret_v1"
-topic: "已婚男转述女儿舞蹈老师乘车落物、否认并断联，多年后搬家才领悟弦外之音的后知后觉故事"
-
+dna_id: scarf_regret_v1
+topic: 已婚男转述女儿舞蹈老师乘车落物、否认并断联，多年后搬家才领悟弦外之音的后知后觉故事
 viral_drivers:
-  hook_type: "认知上限发问"
-  ambiguity_gap: "她明知是自己的围巾却否认，构成了核心谜题——为什么说谎？读者必须自己猜"
-  shock_contrast: "日常顺风车突然以否认和断联收场，再叠加多年后搬家才懂的延迟顿悟，三重反差"
-  comment_trigger: "引发读者对细节动机（她是不是在试探？他错过了什么？）、人物心思与类似经历的猜测和讨论"
-  rhythm: "递进悬念式"
-
+  hook_type: 认知上限发问
+  ambiguity_gap: 她明知是自己的围巾却否认，构成了核心谜题——为什么说谎？读者必须自己猜
+  shock_contrast: 日常顺风车突然以否认和断联收场，再叠加多年后搬家才懂的延迟顿悟，三重反差
+  comment_trigger: 引发读者对细节动机（她是不是在试探？他错过了什么？）、人物心思与类似经历的猜测和讨论
+  rhythm: 递进悬念式
 engine_and_fuel:
-  engine: "熟人圈层内的边界模糊 + 关键节点断联 + 跨年延迟回收"
+  engine: 熟人圈层内的边界模糊 + 关键节点断联 + 跨年延迟回收
   fuel_factors:
-    - factor_name: "身份与关系"
-      concrete_value: "女儿的舞蹈老师"
-      implied_meaning: "兼顾艺术/柔弱感与熟人家庭边界，替换成普通路人或强权关系会削弱张力"
-      replace_risk: "换成无关路人会失去持续交集与边界感；换成职场上下级会跑偏到权责博弈"
-    - factor_name: "空间与站位"
-      concrete_value: "车里 / 后排"
-      implied_meaning: "密闭移动空间制造共处张力，后排兼具守礼克制与疏离观察感"
-      replace_risk: "换成开放公共场合会减弱私密性与持续压迫感"
-    - factor_name: "沉默与否认"
-      concrete_value: "总默默坐后排 / 喊没回头 / 说不是她的、从不戴这种颜色 / 从此再没搭过车"
-      implied_meaning: "沉默增加解读空间，否认与断联制造逻辑断层，逼迫读者脑补"
-      replace_risk: "把话挑明或解释清楚会瞬间消灭留白与讨论空间"
-    - factor_name: "信物与延迟回收"
-      concrete_value: "米白色围巾 / 多年后搬家翻出"
-      implied_meaning: "贴身柔软信物强化记忆锚点，多年后搬家让旧事在时间沉淀后显影"
-      replace_risk: "当天或次日就想明白会失去后知后觉的宿命与余味"
+  - factor_name: 身份与关系
+    concrete_value: 女儿的舞蹈老师
+    implied_meaning: 兼顾艺术/柔弱感与熟人家庭边界，替换成普通路人或强权关系会削弱张力
+    replace_risk: 换成无关路人会失去持续交集与边界感；换成职场上下级会跑偏到权责博弈
+  - factor_name: 空间与站位
+    concrete_value: 车里 / 后排
+    implied_meaning: 密闭移动空间制造共处张力，后排兼具守礼克制与疏离观察感
+    replace_risk: 换成开放公共场合会减弱私密性与持续压迫感
+  - factor_name: 沉默与否认
+    concrete_value: 总默默坐后排 / 喊没回头 / 说不是她的、从不戴这种颜色 / 从此再没搭过车
+    implied_meaning: 沉默增加解读空间，否认与断联制造逻辑断层，逼迫读者脑补
+    replace_risk: 把话挑明或解释清楚会瞬间消灭留白与讨论空间
+  - factor_name: 信物与延迟回收
+    concrete_value: 米白色围巾 / 多年后搬家翻出
+    implied_meaning: 贴身柔软信物强化记忆锚点，多年后搬家让旧事在时间沉淀后显影
+    replace_risk: 当天或次日就想明白会失去后知后觉的宿命与余味
   trust_signals:
-    - "朋友说转述外壳"
-    - "具体细节（米白色围巾而非一条围巾）"
-    - "日常顺风车场景"
-    - "多年后搬家旧物清算"
-
+  - 朋友说转述外壳
+  - 具体细节（米白色围巾而非一条围巾）
+  - 日常顺风车场景
+  - 多年后搬家旧物清算
+  core_implication: 越界暗示——已婚男性与年轻女性的私密交集：读者不是在看围巾的故事，而是在脑补「她是不是喜欢他」「他错过了什么」。原文一个字没说破，全部留给读者推导。
 narrative_guardrails:
-  perspective_mode: "third_party_hearsay"
+  perspective_mode: third_party_hearsay
   no_spoilers: true
-  style: "克制、简短、留白、不替读者下定论"
+  style: 克制、简短、留白、不替读者下定论
   downgrade_spoilers:
-    - "其实是想勾引"
-    - "就是喜欢"
-    - "暗恋他"
-    - "想出轨"
-    - "就是想追他"
-    - "在试探他"
+  - 其实是想勾引
+  - 就是喜欢
+  - 暗恋他
+  - 想出轨
+  - 就是想追他
+  - 在试探他
   downgrade_moral_closers:
-    - "这大概就是"
-    - "由此可见"
-    - "其实人生就是这样"
-    - "所以我们要珍惜"
+  - 这大概就是
+  - 由此可见
+  - 其实人生就是这样
+  - 所以我们要珍惜
   downgrade_official_openers:
-    - "据了解"
-    - "据悉"
-    - "需要指出的是"
-    - "不得不说"
+  - 据了解
+  - 据悉
+  - 需要指出的是
+  - 不得不说
   hearsay_markers:
-    - "朋友说"
-    - "同事说"
-    - "同学说"
-    - "表哥说"
-    - "兄弟说"
-  # 要素完整度：槽位绑定形态——只检查这些槽位的取值，不受其它槽位组合影响
+  - 朋友说
+  - 同事说
+  - 同学说
+  - 表哥说
+  - 兄弟说
   element_patterns:
     身份张力:
-      slots: ["S02.REL_01"]
-      patterns: ["(老师|同事|教练|陪练|邻居|上司|下属)"]
+      slots:
+      - S02.REL_01
+      patterns:
+      - (老师|教练|同事|邻居|上司|下属|陪练|家教|客户|代表|室友|合租)
     空间站位:
-      slots: ["S02.SPACE_01", "S03.SPACE_01"]
-      patterns: ["(后排|后座|副驾|车上|车里|边上|角落)"]
+      slots:
+      - S02.SPACE_01
+      - S03.SPACE_01
+      patterns:
+      - (后排|后座|副驾|车里|边上|角落|旁边)
     沉默与否认:
-      slots: ["S02.ACT_03"]
-      patterns: ["(默默|安静|不作声|低头|独自)"]
+      slots:
+      - S02.ACT_03
+      patterns:
+      - (默默|安静|不作声|低头|独自|轻声|不吭声)
     否认行为:
-      slots: ["S04.STMT_DENY", "S04.STMT_COLOR"]
-      patterns: ["(不是|不认识|认错|搞错|没看见|不喜欢|不戴|丢了)"]
+      slots:
+      - S04.STMT_DENY
+      - S04.STMT_COLOR
+      patterns:
+      - (不是|不认识|认错|搞错|没看见|不喜欢|不戴|不用|丢了|不买|过敏|讨厌|没用)
     延迟回收:
-      slots: ["S05.REALIZE", "S05.ACT_06"]
-      patterns: ["(懂|明白|反应|搬家|整理|收拾)"]
+      slots:
+      - S05.REALIZE
+      - S05.ACT_06
+      patterns:
+      - (懂|明白|反应|搬家|整理|收拾|翻出|想起|发现)
     信物:
-      slots: ["S03.PROP_FULL"]
-      patterns: ["(围巾|手套|丝巾|发圈|发卡|项链|帽子|耳环|手链)"]
+      slots:
+      - S03.PROP_FULL
+      patterns:
+      - (围巾|手套|丝巾|发圈|发卡|项链|帽子|耳环|手链|手表|手镯|戒指|徽章|钥匙扣|吊坠|胸针)
     转述者:
-      slots: ["S02.SRC_01"]
-      patterns: ["(朋友|同事|同学|表哥|兄弟)"]
-
+      slots:
+      - S02.SRC_01
+      patterns:
+      - (朋友|同事|同学|表哥|兄弟|邻居|亲戚|熟人)
 sentences:
-  - id: "S01"
-    raw: "人可以后知后觉到什么程度"
-    role: "悬念钩子"
-    hook_type: "认知上限发问"
-    emotional_function: "自我投射——每个读者都觉得自己错过过什么"
-    template: "{SUBJ_01}可以{ACT_01}到{DEGREE_01}"
-    slots:
-      SUBJ_01:
-        value: "人"
-        alternatives: ["人", "一个人", "男人"]
-        constraint: "泛指人称，2字以内，所有人能代入"
-      ACT_01:
-        value: "后知后觉"
-        alternatives: ["后知后觉", "迟钝", "不解风情", "看不出来"]
-        constraint: "含'晚/后/迟'语义的四字惯用语"
-      DEGREE_01:
-        value: "什么程度"
-        alternatives: ["什么程度", "什么地步", "多离谱"]
-        constraint: "表示极限的问法"
-    align:
-      SUBJ_01:
-        span: "人"
-        kind: "entity"
-        lock: "泛化主体：所有人能代入"
-        granularity: "词"
-        info_gain: "无新增信息，仅提供代入锚点"
-      ACT_01:
-        span: "后知后觉"
-        kind: "state"
-        lock: "核心悬念词，需与 S05 INSIGHT_01 呼应"
-        granularity: "词组"
-        info_gain: "点明全篇主题是'迟来的明白'"
-      DEGREE_01:
-        span: "什么程度"
-        kind: "degree"
-        lock: "极限追问：降低点击决策成本"
-        granularity: "词组"
-        info_gain: "把主题升级为开放问题，制造好奇缺口"
-    echo_targets: ["S05"]
-
-  - id: "S02"
-    raw: "朋友说女儿的舞蹈老师经常搭他顺风车、总默默坐后排；"
-    role: "身份与空间铺垫"
-    hook_type: "转述降维 + 边界意象"
-    emotional_function: "道德警觉——已婚男性 + 年轻女教师 = 天然敏感关系"
-    template: "{SRC_01}{REL_01}经常{ACT_02}、总{ACT_03}{SPACE_01}；"
-    slots:
-      SRC_01:
-        value: "朋友说"
-        alternatives: ["朋友说", "同事说", "表哥说", "同学说", "兄弟说"]
-        constraint: "转述外壳，隔离当事人，增强真实感"
-      REL_01:
-        value: "女儿的舞蹈老师"
-        alternatives: ["儿子的钢琴老师", "女儿的舞蹈老师", "孩子的画画老师", "侄女的声乐老师", "新来的女同事", "隔壁的女邻居"]
-        constraint: "年轻女性职业者 + 通过孩子/职场建立的熟人关系"
-      ACT_02:
-        value: "搭他顺风车"
-        alternatives: ["搭他顺风车", "坐他的车回家", "顺路一起走"]
-        constraint: "半私密互动，有频率暗示"
-      ACT_03:
-        value: "默默坐"
-        alternatives: ["默默坐", "安静坐在", "不作声坐", "低头坐"]
-        constraint: "沉默/克制的动作，多义留白"
-      SPACE_01:
-        value: "后排"
-        alternatives: ["后排", "后座", "副驾", "边上", "角落"]
-        constraint: "车内位置——守礼克制 + 疏离观察"
-    align:
-      SRC_01:
-        span: "朋友说"
-        kind: "narrator_shield"
-        lock: "转述隔离当事人：避免第一人称直述"
-        granularity: "词组"
-        info_gain: "把故事推远一层，读者不觉得是炫耀或自曝"
-      REL_01:
-        span: "女儿的舞蹈老师"
-        kind: "role_tie"
-        lock: "熟人圈层 + 柔弱/边界张力"
-        granularity: "短语"
-        info_gain: "建立敏感关系：既有交集又有道德边界"
-      ACT_02:
-        span: "搭他顺风车"
-        kind: "routine_act"
-        lock: "半私密互动模式：与 S04 ACT_05 断联动词形成闭合环"
-        granularity: "短语"
-        info_gain: "给出持续共处的合理场景"
-      ACT_03:
-        span: "默默坐"
-        kind: "silent_act"
-        lock: "沉默多义留白：可解读为内敛/克制/心事"
-        granularity: "词组"
-        info_gain: "第一次暗示她有心事，但不点明"
-      SPACE_01:
-        span: "后排"
-        kind: "space_pos"
-        lock: "与 S03 SPACE_01 共指"
-        granularity: "词"
-        info_gain: "后排=保持距离，暗示她刻意不越界"
-    echo_targets: ["S03", "S04", "S05"]
-
-  - id: "S03"
-    raw: "有次她把米白色围巾落在后排，他喊她没回头；"
-    role: "异常信号埋点"
-    hook_type: "留物与失联细节"
-    emotional_function: "遗憾感——喊了没回头，制造擦肩而过的失落"
-    template: "{TIME_01}她把{PROP_FULL}落在{SPACE_01}，他{ACT_04}；"
-    slots:
-      TIME_01:
-        value: "有次"
-        alternatives: ["有次", "那天", "有一回"]
-        constraint: "不精确时间，制造日常感"
-      PROP_FULL:
-        value: "米白色围巾"
-        alternatives: ["米白色围巾", "浅灰色手套", "奶白色丝巾", "淡蓝色发圈", "粉色手套", "蓝色丝巾"]
-        constraint: "全篇主信物(全称)——女性化、贴身、带颜色"
-      SPACE_01:
-        value: "后排"
-        alternatives: ["后排", "后座", "副驾", "边上", "角落"]
-        constraint: "与 S02 SPACE_01 共指"
-      ACT_04:
-        value: "喊她没回头"
-        alternatives: ["喊她没回头", "叫她没回头", "追上去她没停", "喊了几声没反应"]
-        constraint: "试图归还+对方没回应，制造信息差"
-    align:
-      TIME_01:
-        span: "有次"
-        kind: "time_marker"
-        lock: "不精确时间：让事件有日常感"
-        granularity: "词"
-        info_gain: "把'那次'降级成日常小事，反衬后续反常"
-      PROP_FULL:
-        span: "米白色围巾"
-        kind: "token_item"
-        lock: "全篇主信物(全称)，S04/S05 用 PROP_REF 引用简称"
-        granularity: "词组"
-        info_gain: "提供颜色+品类两个可被后续否认利用的属性"
-      SPACE_01:
-        span: "后排"
-        kind: "space_pos"
-        lock: "引用 S02 的 SPACE_01"
-        granularity: "词"
-        info_gain: "无新增信息，仅承接前文空间"
-      ACT_04:
-        span: "喊她没回头"
-        kind: "action_gap"
-        lock: "错位/未接住信号"
-        granularity: "短语"
-        info_gain: "第一次出现'她没回应'——悬念从物转向人"
-    echo_targets: ["S04", "S05"]
-
-  - id: "S04"
-    raw: "第二天还围巾，她却说不是她的、自己从不戴这种颜色；从此再没搭过车。"
-    role: "冲突拐点与断联"
-    hook_type: "反常否认 + 行为撤退"
-    emotional_function: "困惑+震惊——她为什么要撒谎？为什么从此消失？"
-    template: "{TIME_02}还{PROP_REF}，她却{STMT_DENY}、{STMT_COLOR}；从此{ACT_05}。"
-    slots:
-      TIME_02:
-        value: "第二天"
-        alternatives: ["第二天", "隔天", "次日"]
-        constraint: "合理归还时间"
-      PROP_REF:
-        value: "围巾"
-        alternatives: []
-        constraint: "与 S03 PROP_FULL 共指（全称→简称）"
-      STMT_DENY:
-        value: "说不是她的"
-        alternatives: ["说不是她的", "说认错了", "说搞错了", "说不认识"]
-        constraint: "否认物主——制造逻辑矛盾：明明看见她戴过"
-      STMT_COLOR:
-        value: "自己从不戴这种颜色"
-        alternatives: ["自己从不戴这种颜色", "她从来不买这个色", "自己不喜欢这个款式", "自己对羊毛过敏"]
-        constraint: "用偏好/体质佐证否认——呼应 S03 PROP_FULL 的属性"
-      ACT_05:
-        value: "再没搭过车"
-        alternatives: ["再没搭过车", "再没坐过他的车", "再没顺路过"]
-        constraint: "行为撤退，呼应 S02 的搭车互动"
-    align:
-      TIME_02:
-        span: "第二天"
-        kind: "time_marker"
-        lock: "次日归还：正常人的归还节奏"
-        granularity: "词"
-        info_gain: "无新增，仅推进时间线"
-      PROP_REF:
-        span: "围巾"
-        kind: "token_ref"
-        lock: "引用 S03 PROP_FULL 的简称"
-        granularity: "词"
-        info_gain: "无新增，承接信物"
-      STMT_DENY:
-        span: "说不是她的"
-        kind: "denial"
-        lock: "否认物主：她明明上车时还围着"
-        granularity: "短语"
-        info_gain: "制造第一个逻辑断裂：物证与口供矛盾"
-      STMT_COLOR:
-        span: "自己从不戴这种颜色"
-        kind: "denial"
-        lock: "用偏好佐证否认——呼应 S03 PROP_FULL 的颜色"
-        granularity: "短语"
-        info_gain: "把否认从'不是我的'升级到'不符合我的偏好'，疑问加深"
-      ACT_05:
-        span: "再没搭过车"
-        kind: "disconnect"
-        lock: "行为撤退锁死悬念：呼应 S02 ACT_02，形成闭合环"
-        granularity: "短语"
-        info_gain: "用行为补刀：她主动切断关系，读者必须自己解释原因"
-    echo_targets: ["S05"]
-
-  - id: "S05"
-    raw: "多年后搬家翻出围巾，他才懂当时的弦外之音。"
-    role: "延迟回收与留白收束"
-    hook_type: "跨年旧物触发顿悟"
-    emotional_function: "怅然+余味——错过就是错过了，答案永远不会说出口"
-    template: "{TIME_03}{ACT_06}翻出{PROP_REF}，{REALIZE}{INSIGHT_01}。"
-    slots:
-      TIME_03:
-        value: "多年后"
-        alternatives: ["多年后", "几年后", "很久以后"]
-        constraint: "长时间跨度"
-      ACT_06:
-        value: "搬家"
-        alternatives: ["搬家", "整理旧物", "收拾房间"]
-        constraint: "旧物清算场景"
-      PROP_REF:
-        value: "围巾"
-        alternatives: []
-        constraint: "与 S03 PROP_FULL 共指，形成闭环"
-      REALIZE:
-        value: "他才懂当时的"
-        alternatives: ["他才懂当时的", "他才明白当时的", "他才反应过来", "他突然懂了"]
-        constraint: "延迟顿悟时刻"
-      INSIGHT_01:
-        value: "弦外之音"
-        alternatives: ["弦外之音", "没说出口的话", "潜台词", "未尽之言"]
-        constraint: "永远不点明的成语，多义留白"
-    align:
-      TIME_03:
-        span: "多年后"
-        kind: "time_lag"
-        lock: "跨年延迟回收：禁止当天/次日就想明白"
-        granularity: "词"
-        info_gain: "把'一时糊涂'升级为'人生切片里的后知后觉'"
-      ACT_06:
-        span: "搬家"
-        kind: "recall_act"
-        lock: "旧物清算场景：空间变动触发记忆回溯"
-        granularity: "词"
-        info_gain: "提供自然的旧物重现场景"
-      PROP_REF:
-        span: "围巾"
-        kind: "token_ref"
-        lock: "引用 S03 PROP_FULL 的简称：信物第三次出现形成闭环"
-        granularity: "词"
-        info_gain: "无新增，完成信物回收"
-      REALIZE:
-        span: "他才懂当时的"
-        kind: "realize"
-        lock: "延迟顿悟时刻——时间跨度 + 旧物触发 → 终于明白"
-        granularity: "短语"
-        info_gain: "点明顿悟发生，但不说懂的是什么"
-      INSIGHT_01:
-        span: "弦外之音"
-        kind: "implicit_meaning"
-        lock: "留白收束：永远不点明，与 S01 ACT_01 首尾呼应"
-        granularity: "词组"
-        info_gain: "给出'有未说出口的话'这个结论，但内容留空——评论区的燃料"
-    echo_targets: ["S01", "S02", "S03", "S04"]
-
+- id: S01
+  raw: 人可以后知后觉到什么程度
+  role: 悬念钩子
+  hook_type: 认知上限发问
+  emotional_function: 自我投射——每个读者都觉得自己错过过什么
+  template: '{SUBJ_01}可以{ACT_01}到{DEGREE_01}'
+  slots:
+    SUBJ_01:
+      value: 人
+      alternatives:
+      - 人
+      - 一个人
+      - 男人
+      constraint: 泛指人称，2字以内，所有人能代入
+    ACT_01:
+      value: 后知后觉
+      alternatives:
+      - 后知后觉
+      - 迟钝
+      - 不解风情
+      - 看不出来
+      constraint: 含'晚/后/迟'语义的四字惯用语
+    DEGREE_01:
+      value: 什么程度
+      alternatives:
+      - 什么程度
+      - 什么地步
+      - 多离谱
+      constraint: 表示极限的问法
+  align:
+    SUBJ_01:
+      span: 人
+      kind: entity
+      lock: 泛化主体：所有人能代入
+      granularity: 词
+      info_gain: 无新增信息，仅提供代入锚点
+    ACT_01:
+      span: 后知后觉
+      kind: state
+      lock: 核心悬念词，需与 S05 INSIGHT_01 呼应
+      granularity: 词组
+      info_gain: 点明全篇主题是'迟来的明白'
+    DEGREE_01:
+      span: 什么程度
+      kind: degree
+      lock: 极限追问：降低点击决策成本
+      granularity: 词组
+      info_gain: 把主题升级为开放问题，制造好奇缺口
+  echo_targets:
+  - S05
+- id: S02
+  raw: 朋友说女儿的舞蹈老师经常搭他顺风车、总默默坐后排；
+  role: 身份与空间铺垫
+  hook_type: 转述降维 + 边界意象
+  emotional_function: 道德警觉——已婚男性 + 年轻女教师 = 天然敏感关系
+  template: '{SRC_01}{REL_01}经常{ACT_02}、总{ACT_03}{SPACE_01}；'
+  slots:
+    SRC_01:
+      value: 朋友说
+      alternatives:
+      - 朋友说
+      - 同事说
+      - 表哥说
+      - 同学说
+      - 兄弟说
+      constraint: 转述外壳，隔离当事人，增强真实感
+    REL_01:
+      value: 女儿的舞蹈老师
+      alternatives:
+      - 儿子的钢琴老师
+      - 女儿的舞蹈老师
+      - 孩子的画画老师
+      - 侄女的声乐老师
+      - 新来的女同事
+      - 隔壁的女邻居
+      constraint: 年轻女性职业者 + 通过孩子/职场建立的熟人关系
+    ACT_02:
+      value: 搭他顺风车
+      alternatives:
+      - 搭他顺风车
+      - 坐他的车回家
+      - 顺路一起走
+      constraint: 半私密互动，有频率暗示
+    ACT_03:
+      value: 默默坐
+      alternatives:
+      - 默默坐
+      - 安静坐在
+      - 不作声坐
+      - 低头坐
+      constraint: 沉默/克制的动作，多义留白
+    SPACE_01:
+      value: 后排
+      alternatives:
+      - 后排
+      - 后座
+      - 副驾
+      - 边上
+      - 角落
+      constraint: 车内位置——守礼克制 + 疏离观察
+  align:
+    SRC_01:
+      span: 朋友说
+      kind: narrator_shield
+      lock: 转述隔离当事人：避免第一人称直述
+      granularity: 词组
+      info_gain: 把故事推远一层，读者不觉得是炫耀或自曝
+    REL_01:
+      span: 女儿的舞蹈老师
+      kind: role_tie
+      lock: 熟人圈层 + 柔弱/边界张力
+      granularity: 短语
+      info_gain: 建立敏感关系：既有交集又有道德边界
+    ACT_02:
+      span: 搭他顺风车
+      kind: routine_act
+      lock: 半私密互动模式：与 S04 ACT_05 断联动词形成闭合环
+      granularity: 短语
+      info_gain: 给出持续共处的合理场景
+    ACT_03:
+      span: 默默坐
+      kind: silent_act
+      lock: 沉默多义留白：可解读为内敛/克制/心事
+      granularity: 词组
+      info_gain: 第一次暗示她有心事，但不点明
+    SPACE_01:
+      span: 后排
+      kind: space_pos
+      lock: 与 S03 SPACE_01 共指
+      granularity: 词
+      info_gain: 后排=保持距离，暗示她刻意不越界
+  echo_targets:
+  - S03
+  - S04
+  - S05
+- id: S03
+  raw: 有次她把米白色围巾落在后排，他喊她没回头；
+  role: 异常信号埋点
+  hook_type: 留物与失联细节
+  emotional_function: 遗憾感——喊了没回头，制造擦肩而过的失落
+  template: '{TIME_01}她把{PROP_FULL}落在{SPACE_01}，他{ACT_04}；'
+  slots:
+    TIME_01:
+      value: 有次
+      alternatives:
+      - 有次
+      - 那天
+      - 有一回
+      constraint: 不精确时间，制造日常感
+    PROP_FULL:
+      value: 米白色围巾
+      alternatives:
+      - 米白色围巾
+      - 浅灰色手套
+      - 奶白色丝巾
+      - 淡蓝色发圈
+      - 粉色手套
+      - 蓝色丝巾
+      constraint: 全篇主信物(全称)——女性化、贴身、带颜色
+    SPACE_01:
+      value: 后排
+      alternatives:
+      - 后排
+      - 后座
+      - 副驾
+      - 边上
+      - 角落
+      constraint: 与 S02 SPACE_01 共指
+    ACT_04:
+      value: 喊她没回头
+      alternatives:
+      - 喊她没回头
+      - 叫她没回头
+      - 追上去她没停
+      - 喊了几声没反应
+      constraint: 试图归还+对方没回应，制造信息差
+  align:
+    TIME_01:
+      span: 有次
+      kind: time_marker
+      lock: 不精确时间：让事件有日常感
+      granularity: 词
+      info_gain: 把'那次'降级成日常小事，反衬后续反常
+    PROP_FULL:
+      span: 米白色围巾
+      kind: token_item
+      lock: 全篇主信物(全称)，S04/S05 用 PROP_REF 引用简称
+      granularity: 词组
+      info_gain: 提供颜色+品类两个可被后续否认利用的属性
+    SPACE_01:
+      span: 后排
+      kind: space_pos
+      lock: 引用 S02 的 SPACE_01
+      granularity: 词
+      info_gain: 无新增信息，仅承接前文空间
+    ACT_04:
+      span: 喊她没回头
+      kind: action_gap
+      lock: 错位/未接住信号
+      granularity: 短语
+      info_gain: 第一次出现'她没回应'——悬念从物转向人
+  echo_targets:
+  - S04
+  - S05
+- id: S04
+  raw: 第二天还围巾，她却说不是她的、自己从不戴这种颜色；从此再没搭过车。
+  role: 冲突拐点与断联
+  hook_type: 反常否认 + 行为撤退
+  emotional_function: 困惑+震惊——她为什么要撒谎？为什么从此消失？
+  template: '{TIME_02}还{PROP_REF}，她却{STMT_DENY}、{STMT_COLOR}；从此{ACT_05}。'
+  slots:
+    TIME_02:
+      value: 第二天
+      alternatives:
+      - 第二天
+      - 隔天
+      - 次日
+      constraint: 合理归还时间
+    PROP_REF:
+      value: 围巾
+      alternatives: []
+      constraint: 与 S03 PROP_FULL 共指（全称→简称）
+    STMT_DENY:
+      value: 说不是她的
+      alternatives:
+      - 说不是她的
+      - 说认错了
+      - 说搞错了
+      - 说不认识
+      constraint: 否认物主——制造逻辑矛盾：明明看见她戴过
+    STMT_COLOR:
+      value: 自己从不戴这种颜色
+      alternatives:
+      - 自己从不戴这种颜色
+      - 她从来不买这个色
+      - 自己不喜欢这个款式
+      - 自己对羊毛过敏
+      constraint: 用偏好/体质佐证否认——呼应 S03 PROP_FULL 的属性
+    ACT_05:
+      value: 再没搭过车
+      alternatives:
+      - 再没搭过车
+      - 再没坐过他的车
+      - 再没顺路过
+      constraint: 行为撤退，呼应 S02 的搭车互动
+  align:
+    TIME_02:
+      span: 第二天
+      kind: time_marker
+      lock: 次日归还：正常人的归还节奏
+      granularity: 词
+      info_gain: 无新增，仅推进时间线
+    PROP_REF:
+      span: 围巾
+      kind: token_ref
+      lock: 引用 S03 PROP_FULL 的简称
+      granularity: 词
+      info_gain: 无新增，承接信物
+    STMT_DENY:
+      span: 说不是她的
+      kind: denial
+      lock: 否认物主：她明明上车时还围着
+      granularity: 短语
+      info_gain: 制造第一个逻辑断裂：物证与口供矛盾
+    STMT_COLOR:
+      span: 自己从不戴这种颜色
+      kind: denial
+      lock: 用偏好佐证否认——呼应 S03 PROP_FULL 的颜色
+      granularity: 短语
+      info_gain: 把否认从'不是我的'升级到'不符合我的偏好'，疑问加深
+    ACT_05:
+      span: 再没搭过车
+      kind: disconnect
+      lock: 行为撤退锁死悬念：呼应 S02 ACT_02，形成闭合环
+      granularity: 短语
+      info_gain: 用行为补刀：她主动切断关系，读者必须自己解释原因
+  echo_targets:
+  - S05
+- id: S05
+  raw: 多年后搬家翻出围巾，他才懂当时的弦外之音。
+  role: 延迟回收与留白收束
+  hook_type: 跨年旧物触发顿悟
+  emotional_function: 怅然+余味——错过就是错过了，答案永远不会说出口
+  template: '{TIME_03}{ACT_06}翻出{PROP_REF}，{REALIZE}{INSIGHT_01}。'
+  slots:
+    TIME_03:
+      value: 多年后
+      alternatives:
+      - 多年后
+      - 几年后
+      - 很久以后
+      constraint: 长时间跨度
+    ACT_06:
+      value: 搬家
+      alternatives:
+      - 搬家
+      - 整理旧物
+      - 收拾房间
+      constraint: 旧物清算场景
+    PROP_REF:
+      value: 围巾
+      alternatives: []
+      constraint: 与 S03 PROP_FULL 共指，形成闭环
+    REALIZE:
+      value: 他才懂当时的
+      alternatives:
+      - 他才懂当时的
+      - 他才明白当时的
+      - 他才反应过来
+      - 他突然懂了
+      constraint: 延迟顿悟时刻
+    INSIGHT_01:
+      value: 弦外之音
+      alternatives:
+      - 弦外之音
+      - 没说出口的话
+      - 潜台词
+      - 未尽之言
+      constraint: 永远不点明的成语，多义留白
+  align:
+    TIME_03:
+      span: 多年后
+      kind: time_lag
+      lock: 跨年延迟回收：禁止当天/次日就想明白
+      granularity: 词
+      info_gain: 把'一时糊涂'升级为'人生切片里的后知后觉'
+    ACT_06:
+      span: 搬家
+      kind: recall_act
+      lock: 旧物清算场景：空间变动触发记忆回溯
+      granularity: 词
+      info_gain: 提供自然的旧物重现场景
+    PROP_REF:
+      span: 围巾
+      kind: token_ref
+      lock: 引用 S03 PROP_FULL 的简称：信物第三次出现形成闭环
+      granularity: 词
+      info_gain: 无新增，完成信物回收
+    REALIZE:
+      span: 他才懂当时的
+      kind: realize
+      lock: 延迟顿悟时刻——时间跨度 + 旧物触发 → 终于明白
+      granularity: 短语
+      info_gain: 点明顿悟发生，但不说懂的是什么
+    INSIGHT_01:
+      span: 弦外之音
+      kind: implicit_meaning
+      lock: 留白收束：永远不点明，与 S01 ACT_01 首尾呼应
+      granularity: 词组
+      info_gain: 给出'有未说出口的话'这个结论，但内容留空——评论区的燃料
+  echo_targets:
+  - S01
+  - S02
+  - S03
+  - S04
 relation_graph:
   coref_edges:
-    - entity_name: "信物-围巾"
-      slot_paths: ["S03.PROP_FULL", "S04.PROP_REF", "S05.PROP_REF"]
-      shorten_from: "S03.PROP_FULL"
-    - entity_name: "空间-后排"
-      slot_paths: ["S02.SPACE_01", "S03.SPACE_01"]
-      shorten_from: "S02.SPACE_01"
+  - entity_name: 信物-围巾
+    slot_paths:
+    - S03.PROP_FULL
+    - S04.PROP_REF
+    - S05.PROP_REF
+    shorten_from: S03.PROP_FULL
+  - entity_name: 空间-后排
+    slot_paths:
+    - S02.SPACE_01
+    - S03.SPACE_01
+    shorten_from: S02.SPACE_01
   progression_edges:
-    - from_sentence: "S01"
-      to_sentence: "S02"
-      function: "钩子发问 → 身份与空间铺垫：从抽象问题落到具体人物场景"
-    - from_sentence: "S02"
-      to_sentence: "S03"
-      function: "身份铺垫 → 异常信号：在铺垫好的关系中注入第一个异常事件"
-    - from_sentence: "S03"
-      to_sentence: "S04"
-      function: "异常信号 → 冲突拐点：从落物过渡到否认和断联，完成反转"
-    - from_sentence: "S04"
-      to_sentence: "S05"
-      function: "冲突拐点 → 延迟回收：从断联跳跃到多年后顿悟，完成时间闭环"
+  - from_sentence: S01
+    to_sentence: S02
+    function: 钩子发问 → 身份与空间铺垫：从抽象问题落到具体人物场景
+  - from_sentence: S02
+    to_sentence: S03
+    function: 身份铺垫 → 异常信号：在铺垫好的关系中注入第一个异常事件
+  - from_sentence: S03
+    to_sentence: S04
+    function: 异常信号 → 冲突拐点：从落物过渡到否认和断联，完成反转
+  - from_sentence: S04
+    to_sentence: S05
+    function: 冲突拐点 → 延迟回收：从断联跳跃到多年后顿悟，完成时间闭环
   echo_edges:
-    - source_sentence: "S01"
-      target_sentence: "S05"
-      echo_slot: "INSIGHT_01"
-      description: "开篇问'后知后觉到什么程度' → 结尾答'弦外之音'（不点明），首尾呼应"
-    - source_sentence: "S02"
-      target_sentence: "S04"
-      echo_slot: "ACT_05"
-      description: "S02 铺垫'搭顺风车' → S04 断联'再没搭过车'，互动模式闭合"
-    - source_sentence: "S03"
-      target_sentence: "S04"
-      echo_slot: "STMT_COLOR"
-      description: "S03 物件有颜色 → S04 否认颜色，物证与口供矛盾"
-    - source_sentence: "S03"
-      target_sentence: "S05"
-      echo_slot: "PROP_REF"
-      description: "落下的围巾在多年后搬家时翻出，信物穿越时间完成回收"
-
+  - source_sentence: S01
+    target_sentence: S05
+    echo_slot: INSIGHT_01
+    description: 开篇问'后知后觉到什么程度' → 结尾答'弦外之音'（不点明），首尾呼应
+  - source_sentence: S02
+    target_sentence: S04
+    echo_slot: ACT_05
+    description: S02 铺垫'搭顺风车' → S04 断联'再没搭过车'，互动模式闭合
+  - source_sentence: S03
+    target_sentence: S04
+    echo_slot: STMT_COLOR
+    description: S03 物件有颜色 → S04 否认颜色，物证与口供矛盾
+  - source_sentence: S03
+    target_sentence: S05
+    echo_slot: PROP_REF
+    description: 落下的围巾在多年后搬家时翻出，信物穿越时间完成回收
 kind_registry:
   entity:
-    label: "名词·主体"
-    color: "bg-rose-500/20 text-rose-300 border-rose-500/30"
+    label: 名词·主体
+    color: bg-rose-500/20 text-rose-300 border-rose-500/30
   state:
-    label: "形容词·状态"
-    color: "bg-violet-500/20 text-violet-300 border-violet-500/30"
+    label: 形容词·状态
+    color: bg-violet-500/20 text-violet-300 border-violet-500/30
   degree:
-    label: "疑问词·程度"
-    color: "bg-sky-500/20 text-sky-300 border-sky-500/30"
+    label: 疑问词·程度
+    color: bg-sky-500/20 text-sky-300 border-sky-500/30
   narrator_shield:
-    label: "名词·转述者"
-    color: "bg-amber-500/20 text-amber-300 border-amber-500/30"
+    label: 名词·转述者
+    color: bg-amber-500/20 text-amber-300 border-amber-500/30
   role_tie:
-    label: "名词·身份"
-    color: "bg-pink-500/20 text-pink-300 border-pink-500/30"
+    label: 名词·身份
+    color: bg-pink-500/20 text-pink-300 border-pink-500/30
   space_pos:
-    label: "名词·位置"
-    color: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+    label: 名词·位置
+    color: bg-cyan-500/20 text-cyan-300 border-cyan-500/30
   routine_act:
-    label: "动词·行为"
-    color: "bg-teal-500/20 text-teal-300 border-teal-500/30"
+    label: 动词·行为
+    color: bg-teal-500/20 text-teal-300 border-teal-500/30
   silent_act:
-    label: "动词·状态"
-    color: "bg-slate-500/20 text-slate-300 border-slate-500/30"
+    label: 动词·状态
+    color: bg-slate-500/20 text-slate-300 border-slate-500/30
   time_marker:
-    label: "名词·时间"
-    color: "bg-blue-500/20 text-blue-300 border-blue-500/30"
+    label: 名词·时间
+    color: bg-blue-500/20 text-blue-300 border-blue-500/30
   token_item:
-    label: "名词·信物(全称)"
-    color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+    label: 名词·信物(全称)
+    color: bg-emerald-500/20 text-emerald-300 border-emerald-500/30
   token_ref:
-    label: "名词·信物(简称)"
-    color: "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20"
+    label: 名词·信物(简称)
+    color: bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20
   action_gap:
-    label: "动词·错位"
-    color: "bg-orange-500/20 text-orange-300 border-orange-500/30"
+    label: 动词·错位
+    color: bg-orange-500/20 text-orange-300 border-orange-500/30
   denial:
-    label: "动词·否认"
-    color: "bg-red-500/20 text-red-300 border-red-500/30"
+    label: 动词·否认
+    color: bg-red-500/20 text-red-300 border-red-500/30
   disconnect:
-    label: "动词·断联"
-    color: "bg-red-500/20 text-red-300 border-red-500/30"
+    label: 动词·断联
+    color: bg-red-500/20 text-red-300 border-red-500/30
   time_lag:
-    label: "名词·时间跨度"
-    color: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
+    label: 名词·时间跨度
+    color: bg-indigo-500/20 text-indigo-300 border-indigo-500/30
   recall_act:
-    label: "动词·触发"
-    color: "bg-purple-500/20 text-purple-300 border-purple-500/30"
+    label: 动词·触发
+    color: bg-purple-500/20 text-purple-300 border-purple-500/30
   realize:
-    label: "动词·顿悟"
-    color: "bg-lime-500/20 text-lime-300 border-lime-500/30"
+    label: 动词·顿悟
+    color: bg-lime-500/20 text-lime-300 border-lime-500/30
   implicit_meaning:
-    label: "名词·留白"
-    color: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30"
+    label: 名词·留白
+    color: bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30
+theme_bundles:
+- name: 围巾·颜色否认
+  description: 原始题材：女性教师 + 贴身软信物 + 颜色属性否认
+  psychological_core: 年轻女教师=柔弱+边界感 → 贴身信物(围巾)=女性化+有颜色 → 否认逻辑=从颜色切入 → 推导链：她在遮掩什么
+  tension_level: original
+  from_engine: 越界暗示
+  self_consistency:
+  - 围巾有颜色属性 → 否认逻辑是「从不戴这种颜色」
+  - 舞蹈老师=艺术感+柔弱 → 围巾比电子/金属物品更符合身份
+  - 颜色否认偏女性化 → 和教师身份一致
+  - 围巾贴身柔软 → 暗示亲密度，读者自动联想
+  slots:
+    S01:
+      SUBJ_01: 人
+      ACT_01: 后知后觉
+      DEGREE_01: 什么程度
+    S02:
+      SRC_01: 朋友说
+      REL_01: 女儿的舞蹈老师
+      ACT_02: 搭他顺风车
+      ACT_03: 默默坐
+      SPACE_01: 后排
+    S03:
+      TIME_01: 有次
+      PROP_FULL: 米白色围巾
+      SPACE_01: 后排
+      ACT_04: 喊她没回头
+    S04:
+      TIME_02: 第二天
+      PROP_REF: 围巾
+      STMT_DENY: 说不是她的
+      STMT_COLOR: 自己从不戴这种颜色
+      ACT_05: 再没搭过车
+    S05:
+      TIME_03: 多年后
+      ACT_06: 搬家
+      PROP_REF: 围巾
+      REALIZE: 他才懂当时的
+      INSIGHT_01: 弦外之音
+- name: 手表·品牌否认
+  description: 男性健身教练 + 运动电子产品 + 品牌属性否认
+  psychological_core: 男教练=力量感+身体接触 → 手表=高价值+有品牌 → 否认逻辑=从品牌切入 → 推导链：他为什么装作不认识自己的表
+  tension_level: variant
+  from_engine: 越界暗示
+  self_consistency:
+  - 手表有品牌属性 → 否认逻辑是「从不用这个牌子」
+  - 健身教练=身体接触+私教场景 → 手表比围巾更符合男性身份
+  - 品牌否认偏男性化 → 和教练身份一致
+  - ⚠️ 男性否认不如女性否认有「遮掩」暗示力，张力略降
+  slots:
+    S01:
+      SUBJ_01: 人
+      ACT_01: 后知后觉
+      DEGREE_01: 什么程度
+    S02:
+      SRC_01: 表哥说
+      REL_01: 他的健身教练
+      ACT_02: 蹭他的车
+      ACT_03: 安静坐在
+      SPACE_01: 后座
+    S03:
+      TIME_01: 那天
+      PROP_FULL: 运动手表
+      SPACE_01: 后座
+      ACT_04: 叫他没回头
+    S04:
+      TIME_02: 次日
+      PROP_REF: 手表
+      STMT_DENY: 说认错了
+      STMT_COLOR: 自己从不用这个牌子
+      ACT_05: 再没联系过他
+    S05:
+      TIME_03: 很久以后
+      ACT_06: 整理旧物
+      PROP_REF: 手表
+      REALIZE: 他才反应过来
+      INSIGHT_01: 没说出口的话

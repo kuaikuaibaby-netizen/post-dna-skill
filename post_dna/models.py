@@ -64,14 +64,16 @@ class FuelFactor:
 @dataclass
 class EngineAndFuel:
     """发动机与燃料体系"""
-    engine: str = ""
+    engine: str = ""                          # 情节进程描述
+    core_implication: str = ""                # ★ 心理发动机：读者为什么被抓住
     fuel_factors: list[FuelFactor] = field(default_factory=list)
-    trust_signals: list[str] = field(default_factory=list)   # 真实感来源：转述外壳/具体细节/日常感/身份背书
+    trust_signals: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict) -> "EngineAndFuel":
         return cls(
             engine=d.get("engine", ""),
+            core_implication=d.get("core_implication", ""),
             fuel_factors=[FuelFactor.from_dict(f) for f in d.get("fuel_factors", [])],
             trust_signals=d.get("trust_signals", []),
         )
@@ -388,6 +390,35 @@ class RelationGraph:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# ThemeBundle：一组融洽的题材替换
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+@dataclass
+class ThemeBundle:
+    """一组融洽的题材替换 —— 所有槽位一起切，保持心理推导链完整"""
+    name: str = ""                                    # 题材名，如 "健身教练·手表"
+    description: str = ""                             # 一句话说明
+    psychological_core: str = ""                      # 这组替换如何保持心理发动机等效
+    tension_level: str = "variant"                    # original | variant | weaker
+    slots: dict[str, dict[str, str]] = field(default_factory=dict)  # {S01: {SUBJ_01: "男人", ...}, S02: {...}}
+    self_consistency: list[str] = field(default_factory=list)       # 为什么这组搭配自洽
+    from_engine: str = ""                             # 对应的发动机名称
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "ThemeBundle":
+        return cls(
+            name=d.get("name", ""),
+            description=d.get("description", ""),
+            psychological_core=d.get("psychological_core", ""),
+            tension_level=d.get("tension_level", "variant"),
+            slots=d.get("slots", {}),
+            self_consistency=d.get("self_consistency", []),
+            from_engine=d.get("from_engine", ""),
+        )
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # 顶层 PostDNA
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -402,7 +433,8 @@ class PostDNA:
     narrative_guardrails: NarrativeGuardrail = field(default_factory=NarrativeGuardrail)
     sentences: list[SentenceSlot] = field(default_factory=list)
     relation_graph: RelationGraph = field(default_factory=RelationGraph)
-    kind_registry: dict[str, dict] = field(default_factory=dict)  # kind → {label, color}，前端动态渲染
+    kind_registry: dict[str, dict] = field(default_factory=dict)
+    theme_bundles: list[ThemeBundle] = field(default_factory=list)  # ★ 题材包袱
 
     # ---- 序列化 ----
 
@@ -420,6 +452,7 @@ class PostDNA:
             },
             "engine_and_fuel": {
                 "engine": self.engine_and_fuel.engine,
+                "core_implication": self.engine_and_fuel.core_implication,
                 "fuel_factors": [
                     {
                         "factor_name": f.factor_name,
@@ -485,6 +518,18 @@ class PostDNA:
                 ],
             },
             "kind_registry": self.kind_registry,
+            "theme_bundles": [
+                {
+                    "name": b.name,
+                    "description": b.description,
+                    "psychological_core": b.psychological_core,
+                    "tension_level": b.tension_level,
+                    "slots": b.slots,
+                    "self_consistency": b.self_consistency,
+                    "from_engine": b.from_engine,
+                }
+                for b in self.theme_bundles
+            ],
         }
 
     def to_json(self, indent: int = 2) -> str:
@@ -517,6 +562,7 @@ class PostDNA:
             sentences=[SentenceSlot.from_dict(s) for s in d.get("sentences", [])],
             relation_graph=RelationGraph.from_dict(d.get("relation_graph", {})),
             kind_registry=d.get("kind_registry", {}),
+            theme_bundles=[ThemeBundle.from_dict(b) for b in d.get("theme_bundles", [])],
         )
 
     @classmethod

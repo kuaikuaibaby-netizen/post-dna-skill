@@ -25,6 +25,7 @@ engine_and_fuel:
   - 转述外壳
   - 具体细节
   - 日常场景
+  core_implication: 越界暗示——已婚男性与年轻女性的私密交集：读者不是在看信物的故事，而是在脑补「她是不是喜欢他」「他错过了什么」。原文一个字没说破。
 narrative_guardrails:
   perspective_mode: third_party_hearsay
   no_spoilers: true
@@ -330,3 +331,4 @@ kind_registry:
   noun_abstract:
     label: 名词·抽象概念
     color: bg-indigo-500/20 text-indigo-300 border-indigo-500/30
+theme_bundles: []

@@ -48,7 +48,8 @@ post-dna-skill/
 │
 └── references/
     ├── dna-schema.md                 # PostDNA 完整 Schema 参考
-    └── architecture.md               # 架构设计文档（AGENTS.md）
+    ├── architecture.md               # 架构设计文档（AGENTS.md）
+    └── engines.md                    # ★ 心理发动机分类与可扩展题材目录
 ```
 
 ## Quick start

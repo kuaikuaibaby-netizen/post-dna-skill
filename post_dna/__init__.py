@@ -26,6 +26,7 @@ from post_dna.models import (
     EchoEdge,
     RelationGraph,
     GeneratedPost,
+    ThemeBundle,
 )
 from post_dna.generator import Generator, generate_variants
 from post_dna.validator import (
@@ -41,7 +42,7 @@ from post_dna.deconstructor import (
 __all__ = [
     "PostDNA", "ViralDriver", "FuelFactor", "NarrativeGuardrail",
     "SentenceSlot", "SlotValue", "CorefEdge", "ProgressionEdge",
-    "EchoEdge", "RelationGraph", "GeneratedPost",
+    "EchoEdge", "RelationGraph", "GeneratedPost", "ThemeBundle",
     "Generator", "generate_variants",
     "Validator", "ValidationResult", "validate_post",
     "Deconstructor", "deconstruct_post",
