@@ -1,0 +1,347 @@
+"""
+post_dna.validator — 自动化硬校验流水线
+
+四道防线：
+  1. 视角隔离检查   — 转述外壳完整性
+  2. 要素完整度检查 — 身份张力/空间站位/沉默异常/否认断联/延迟回收 五环齐全
+  3. 降级防线检查   — 替换后是否还保留多义留白
+  4. 节奏与字数检查 — 防小作文化
+
+原则：零硬编码。所有降级词库、校验参数从 YAML 配置读取。
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Optional
+
+from post_dna.models import PostDNA, SentenceSlot
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 校验结果
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@dataclass
+class ValidationResult:
+    passed: bool = True
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    scores: dict[str, float] = field(default_factory=dict)
+
+    def __bool__(self) -> bool:
+        return self.passed and len(self.errors) == 0
+
+    def add_error(self, msg: str):
+        self.errors.append(msg)
+        self.passed = False
+
+    def add_warning(self, msg: str):
+        self.warnings.append(msg)
+
+    def summary(self) -> str:
+        lines = []
+        status = "✅ 通过" if self else "❌ 不通过"
+        lines.append(f"校验结果: {status}")
+        if self.errors:
+            lines.append(f"  错误 ({len(self.errors)}):")
+            for e in self.errors:
+                lines.append(f"    - {e}")
+        if self.warnings:
+            lines.append(f"  警告 ({len(self.warnings)}):")
+            for w in self.warnings:
+                lines.append(f"    - {w}")
+        if self.scores:
+            lines.append("  评分:")
+            for k, v in self.scores.items():
+                lines.append(f"    {k}: {v:.1f}")
+        return "\n".join(lines)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 校验器
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class Validator:
+    """四道防线硬校验"""
+
+    def validate_dna(self, dna: PostDNA) -> ValidationResult:
+        """验证 DNA 模板本身的结构完整性"""
+        r = ValidationResult()
+
+        # 1. 句子编号连续
+        sids = [s.id for s in dna.sentences]
+        expected = [f"S{i:02d}" for i in range(1, len(dna.sentences) + 1)]
+        if sids != expected:
+            r.add_error(f"句子编号不连续：期望 {expected}，实际 {sids}")
+
+        # 2. 必须有 3~8 句
+        if len(dna.sentences) < 3:
+            r.add_error(f"句子太少（{len(dna.sentences)}），至少需要 3 句")
+        if len(dna.sentences) > 12:
+            r.add_warning(f"句子偏多（{len(dna.sentences)}），移动端可能看不完")
+
+        # 3. 每句至少有一个槽位
+        for s in dna.sentences:
+            if not s.slots:
+                r.add_error(f"{s.id} 没有任何槽位")
+            # 模板中的占位符必须全在 slots 里有对应
+            placeholders = re.findall(r"\{(\w+)\}", s.template)
+            for ph in placeholders:
+                if ph not in s.slots:
+                    r.add_error(f"{s.id} 模板引用了未定义的槽位 {{{ph}}}")
+
+        # 4. 共指边指向的槽位必须存在
+        for edge in dna.relation_graph.coref_edges:
+            for path in edge.slot_paths:
+                if dna.get_slot(path) is None:
+                    r.add_error(f"共指边引用不存在的槽位: {path}")
+
+        # 5. 降级红线必须显式配置（禁止兜底/降级，缺配置直接报错）
+        guard = dna.narrative_guardrails
+        if not guard.downgrade_spoilers:
+            r.add_error("未配置 narrative_guardrails.downgrade_spoilers（写死悬念的词），拒绝使用兜底词库")
+        if not guard.downgrade_moral_closers:
+            r.add_error("未配置 narrative_guardrails.downgrade_moral_closers（替读者下定论的结尾）")
+        if not guard.downgrade_official_openers:
+            r.add_error("未配置 narrative_guardrails.downgrade_official_openers（官方腔开头）")
+        if not guard.element_patterns:
+            r.add_error("未配置 narrative_guardrails.element_patterns（五环要素检测规则）")
+        if guard.perspective_mode == "third_party_hearsay" and not guard.hearsay_markers:
+            r.add_error("perspective_mode=third_party_hearsay 时必须配置 narrative_guardrails.hearsay_markers")
+
+        # 6. kind_registry 必须覆盖 align 中出现的所有 kind
+        declared = set(dna.kind_registry.keys())
+        used = {a.kind for s in dna.sentences for a in s.align.values() if a.kind}
+        missing = used - declared
+        if missing:
+            r.add_error(f"align 使用了未在 kind_registry 声明的 kind: {sorted(missing)}")
+
+        # 7. 备选池可生成性检查：每个 alternatives 值替换后仍须通过四道防线
+        #    （防止「红线只覆盖原文，一换备选词就被自己的门禁打回」）
+        self._check_alternatives_consistency(dna, r)
+
+        return r
+
+    # ---- 备选池自洽性 ----
+
+    def _render_with(self, dna: PostDNA, overrides: dict[str, str]) -> str:
+        """按 S03.PROP_FULL → 值 的展平覆盖渲染；共指实体自动传播短称。"""
+        flat = dict(overrides)
+        # 共指传播
+        for edge in dna.relation_graph.coref_edges:
+            touched = [p for p in edge.slot_paths if p in flat]
+            if not touched:
+                continue
+            full = flat[touched[0]]
+            for p in edge.slot_paths:
+                if edge.shorten_from and p != edge.shorten_from:
+                    flat[p] = edge.short_form(full)
+                else:
+                    flat[p] = full
+        by_sentence: dict[str, dict[str, str]] = {}
+        for path, val in flat.items():
+            sid, code = path.split(".", 1)
+            by_sentence.setdefault(sid, {})[code] = val
+        return dna.render_with_overrides(by_sentence)
+
+    def _check_alternatives_consistency(self, dna: PostDNA, r: ValidationResult):
+        """对每个槽位的每个备选值，模拟替换后跑一遍四道防线。"""
+        guard = dna.narrative_guardrails
+        if not guard.element_patterns:
+            # 已在前面报过缺配置，这里不重复
+            return
+
+        for s in dna.sentences:
+            for code, sv in s.slots.items():
+                for alt in sv.alternatives:
+                    if not alt or alt == sv.value:
+                        continue
+                    text = self._render_with(dna, {f"{s.id}.{code}": alt})
+                    probe = ValidationResult()
+                    ovr = {s.id: {code: alt}}
+                    self._check_perspective(text, dna, probe)
+                    self._check_elements(text, dna, probe, ovr)
+                    self._check_downgrade(text, ovr, dna, probe)
+                    if probe.errors:
+                        others = [a for a in sv.alternatives if a != alt][:5]
+                        r.add_error(
+                            f"{s.id}.{code} 的备选值「{alt}」替换后不合格："
+                            + "；".join(probe.errors[:2])
+                            + f"。该槽位其余备选值：{'、'.join(others) or '无'}"
+                            + "（应放宽 element_patterns / hearsay_markers 以覆盖全部备选值）"
+                        )
+
+    def validate_post(
+        self, text: str, dna: PostDNA, overrides: dict[str, dict[str, str]]
+    ) -> ValidationResult:
+        """验证一条生成的新帖是否满足全部防线"""
+        r = ValidationResult()
+
+        # ── 防线 1: 视角隔离 ──
+        self._check_perspective(text, dna, r)
+
+        # ── 防线 2: 要素完整度 ──
+        self._check_elements(text, dna, r, overrides)
+
+        # ── 防线 3: 降级防线 ──
+        self._check_downgrade(text, overrides, dna, r)
+
+        # ── 防线 4: 节奏与字数 ──
+        self._check_rhythm(text, r)
+
+        return r
+
+    # ---- 防线 1 ----
+
+    def _check_perspective(self, text: str, dna: PostDNA, r: ValidationResult):
+        mode = dna.narrative_guardrails.perspective_mode
+        if mode == "third_party_hearsay":
+            # 禁止以"我"开头的第一人称
+            if re.search(r"^我[^们]", text):
+                r.add_error("视角违规：third_party_hearsay 模式下禁止第一人称直述，请用转述外壳")
+            # 转述外壳必须存在（词表来自 YAML 配置）
+            markers = dna.narrative_guardrails.hearsay_markers
+            if not any(m and m in text for m in markers):
+                r.add_error(f"未检测到转述外壳（期望其一：{'/'.join(markers)}）")
+
+    # ---- 防线 2 ----
+
+    def _check_elements(self, text: str, dna: PostDNA, r: ValidationResult,
+                        overrides: dict[str, dict[str, str]] | None = None):
+        """检查要素是否齐全。element_patterns 支持两种配置形态：
+
+        形态 A（推荐，槽位绑定）：
+            element_patterns:
+              否认行为:
+                slots: ["S04.STMT_DENY"]
+                patterns: ["(不是|不认识|认错|搞错|没看见|不喜欢|不戴)"]
+          → 只检查指定槽位的实际取值，不受其他槽位组合影响。
+
+        形态 B（兼容，全文正则）：
+            element_patterns:
+              deny: ["(不是|不认识)"]
+          → 在整篇文章里搜索，容易因组合变化误判。
+        """
+        patterns = dna.narrative_guardrails.element_patterns
+        if not patterns:
+            r.add_error("未配置 element_patterns，无法检查要素完整度")
+            return
+
+        flat: dict[str, str] = {}
+        for sid, ovr in (overrides or {}).items():
+            for code, val in ovr.items():
+                flat[f"{sid}.{code}"] = val
+
+        missed = []
+        for element_name, spec in patterns.items():
+            if isinstance(spec, dict):
+                # 形态 A：槽位绑定
+                slots = spec.get("slots") or []
+                pats = spec.get("patterns") or []
+                if not slots:
+                    r.add_error(f"要素「{element_name}」配置了对象形态但没给 slots")
+                    continue
+                values = []
+                for path in slots:
+                    if "." not in path:
+                        r.add_error(f"要素「{element_name}」的槽位路径非法：{path}")
+                        continue
+                    if path in flat:
+                        values.append(flat[path])
+                    else:
+                        sv = dna.get_slot(path)
+                        if sv is not None:
+                            values.append(sv.value)
+                ok = bool(values) and (not pats or any(
+                    re.search(p, v) for p in pats if p for v in values))
+                if not ok:
+                    missed.append(element_name)
+            else:
+                # 形态 B：全文正则
+                if not any(re.search(p, text) for p in spec if p):
+                    missed.append(element_name)
+
+        if missed:
+            r.add_error(f"要素缺失（{'/'.join(missed)}），张力不足")
+
+    # ---- 防线 3 ----
+
+    def _check_downgrade(
+        self, text: str, overrides: dict[str, dict[str, str]], dna: PostDNA, r: ValidationResult
+    ):
+        """降级防线：全部降级词库从 DNA YAML 的 narrative_guardrails 读取"""
+        guard = dna.narrative_guardrails
+
+        for word in guard.downgrade_spoilers:
+            if word and word in text:
+                r.add_error(f"降级（写死悬念）：文本中出现「{word}」")
+
+        for phrase in guard.downgrade_official_openers:
+            if phrase and text.startswith(phrase):
+                r.add_error(f"降级（官方腔开头）：「{phrase}」")
+
+        for phrase in guard.downgrade_moral_closers:
+            if phrase and phrase in text:
+                r.add_error(f"降级（替读者下定论）：「{phrase}」")
+
+        # 3d. 检查替换的变量是否过于直白（与 dna 中定义的约束做对比）
+        for sid, ovr in overrides.items():
+            sent = dna.get_sentence(sid)
+            if not sent:
+                continue
+            for code, new_val in ovr.items():
+                sv = sent.slots.get(code)
+                if not sv or not sv.constraint:
+                    continue
+                # 如果原始约束说"多义留白"，但新值只有一个意思 → 警告
+                if "多义" in sv.constraint or "留白" in sv.constraint:
+                    if len(new_val) > 15:
+                        r.add_warning(
+                            f"{sid}.{code} 替换值「{new_val}」偏长，可能削弱留白效果"
+                        )
+
+    # ---- 防线 4 ----
+
+    def _check_rhythm(self, text: str, r: ValidationResult):
+        """字数与节奏"""
+        lines = [ln.strip() for ln in text.strip().split("\n") if ln.strip()]
+        total = len(text.replace("\n", "").replace(" ", ""))
+
+        # 总字数
+        if total < 40:
+            r.add_warning(f"字数偏少（{total}），信息量可能不够")
+        if total > 300:
+            r.add_error(f"字数过多（{total}），移动端读不完，请压到 200 以内")
+
+        # 单句长度
+        for i, ln in enumerate(lines):
+            n = len(ln)
+            if n > 60:
+                r.add_warning(f"第 {i+1} 句偏长（{n} 字），建议拆分: {ln[:30]}...")
+            if n > 100:
+                r.add_error(f"第 {i+1} 句过长（{n} 字），必须拆分")
+
+        # 句式多样性
+        if len(lines) >= 3:
+            lengths = [len(ln) for ln in lines]
+            if max(lengths) / (min(lengths) + 1) > 6:
+                r.add_warning("句式长度差异过大，可能影响阅读流畅性")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 快捷函数
+# ═══════════════════════════════════════════════════════════════════════════════
+
+_default_validator = Validator()
+
+
+def validate_post(
+    text: str, dna: PostDNA, overrides: dict[str, dict[str, str]] | None = None
+) -> ValidationResult:
+    return _default_validator.validate_post(text, dna, overrides or {})
+
+
+def validate_dna(dna: PostDNA) -> ValidationResult:
+    return _default_validator.validate_dna(dna)

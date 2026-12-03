@@ -1,0 +1,406 @@
+# 围巾故事 · $变量 语法版 DNA
+# ================================
+# 与 scarf_regret_v1.yaml 内容相同，但模板使用 {$name=value} 语法。
+# 跨句共指由解析器自动发现（同名 $变量），不再需要手动写 coref_edges。
+
+dna_id: "scarf_regret_v2"
+topic: "已婚男转述女儿舞蹈老师乘车落物、否认并断联，多年后搬家才领悟弦外之音的后知后觉故事"
+
+viral_drivers:
+  ambiguity_gap: "她明知是自己的围巾却否认，构成了核心谜题——为什么说谎？读者必须自己猜"
+  shock_contrast: "日常顺风车突然以否认和断联收场，再叠加多年后搬家才懂的延迟顿悟，三重反差"
+  comment_trigger: "引发读者对细节动机（她是不是在试探？他错过了什么？）、人物心思与类似经历的猜测和讨论"
+
+engine_and_fuel:
+  engine: "熟人圈层内的边界模糊 + 关键节点断联 + 跨年延迟回收"
+  fuel_factors:
+    - factor_name: "身份与关系"
+      concrete_value: "女儿的舞蹈老师"
+      implied_meaning: "兼顾艺术/柔弱感与熟人家庭边界，替换成普通路人或强权关系会削弱张力"
+      replace_risk: "换成无关路人会失去持续交集与边界感；换成职场上下级会跑偏到权责博弈"
+    - factor_name: "空间与站位"
+      concrete_value: "车里 / 后排"
+      implied_meaning: "密闭移动空间制造共处张力，后排兼具守礼克制与疏离观察感"
+      replace_risk: "换成开放公共场合会减弱私密性与持续压迫感"
+    - factor_name: "沉默与否认"
+      concrete_value: "总默默坐后排 / 喊没回头 / 说不是她的、从不戴这种颜色 / 从此再没搭过车"
+      implied_meaning: "沉默增加解读空间，否认与断联制造逻辑断层，逼迫读者脑补"
+      replace_risk: "把话挑明或解释清楚会瞬间消灭留白与讨论空间"
+    - factor_name: "信物与延迟回收"
+      concrete_value: "米白色围巾 / 多年后搬家翻出"
+      implied_meaning: "贴身柔软信物强化记忆锚点，多年后搬家让旧事在时间沉淀后显影"
+      replace_risk: "当天或次日就想明白会失去后知后觉的宿命与余味"
+
+narrative_guardrails:
+  perspective_mode: "third_party_hearsay"
+  no_spoilers: true
+  style: "克制、简短、留白、不替读者下定论"
+  downgrade_spoilers:
+    - "其实是想勾引"
+    - "就是喜欢"
+    - "暗恋他"
+    - "想出轨"
+    - "就是想追他"
+    - "在试探他"
+  downgrade_moral_closers:
+    - "这大概就是"
+    - "由此可见"
+    - "其实人生就是这样"
+    - "所以我们要珍惜"
+  downgrade_official_openers:
+    - "据了解"
+    - "据悉"
+    - "需要指出的是"
+    - "不得不说"
+  # 转述外壳词：perspective_mode=third_party_hearsay 时必须配置，缺了直接报错
+  hearsay_markers:
+    - "朋友说"
+    - "同事说"
+    - "同学说"
+    - "表哥说"
+  # 要素完整度检测规则：缺任一要素即打回。key=要素名，value=正则列表（命中其一即算具备）
+  element_patterns:
+    身份张力:
+      - "老师"
+      - "同事"
+      - "的.{1,4}老师"
+      - "教练"
+    空间站位:
+      - "后排"
+      - "副驾"
+      - "后座"
+      - "车上"
+      - "车里"
+    沉默与否认:
+      - "默默"
+      - "不[作做]声"
+      - "没回头"
+      - "安静"
+    否认与断联:
+      - "不是[他她]的"
+      - "从不"
+      - "再没"
+      - "从此"
+    延迟回收:
+      - "多年后"
+      - "搬家"
+      - "翻出"
+      - "整理旧物"
+
+# ═══════════════════════════════════════════
+# 模板 — 使用 $变量 语法
+#
+#  {$name=值}  = 定义变量（首次出现）
+#  {$name}     = 引用变量（复用，自动短称派生）
+#
+#  同名 $变量 跨句出现 = 自动共指绑定，
+#  不再需要手动声明 relation_graph.coref_edges。
+# ═══════════════════════════════════════════
+
+sentences:
+  - id: "S01"
+    raw: "人可以后知后觉到什么程度"
+    role: "悬念钩子"
+    hook_type: "认知上限发问"
+    # 旧语法: {SUBJ_01}可以{ACT_01}到{DEGREE_01}
+    template: "{$subj=人}可以{$trait=后知后觉}到{$degree=什么程度}"
+    slots:
+      SUBJ:
+        value: "人"
+        alternatives: ["人", "一个人", "男人"]
+        constraint: "泛指人称，2字以内，所有人能代入"
+      TRAIT:
+        value: "后知后觉"
+        alternatives: ["后知后觉", "迟钝", "不解风情", "看不出来"]
+        constraint: "核心悬念词，需与 L5 呼应"
+      DEGREE:
+        value: "什么程度"
+        alternatives: ["什么程度", "什么地步", "多离谱"]
+        constraint: "极限追问"
+    align:
+      SUBJ:
+        span: "人"
+        kind: "entity"
+        lock: "泛化主体：所有人能代入"
+      TRAIT:
+        span: "后知后觉"
+        kind: "state"
+        lock: "核心悬念词，需与 L5 的 INSIGHT 呼应"
+      DEGREE:
+        span: "什么程度"
+        kind: "degree"
+        lock: "极限追问：降低点击决策成本"
+    echo_targets: ["S05"]
+
+  - id: "S02"
+    raw: "朋友说女儿的舞蹈老师经常搭他顺风车、总默默坐后排；"
+    role: "身份与空间铺垫"
+    hook_type: "转述降维 + 边界意象"
+    # 旧语法: {SRC_01}{REL_01}经常{ACT_02}、总{ACT_03}{SPACE_01}；
+    template: "{$shield=朋友说}{$role=女儿的舞蹈老师}经常{$routine=搭他顺风车}、总{$silence=默默坐}{$zone=后排}；"
+    slots:
+      SHIELD:
+        value: "朋友说"
+        alternatives: ["朋友说", "同事说", "表哥说"]
+        constraint: "转述隔离当事人"
+      ROLE:
+        value: "女儿的舞蹈老师"
+        alternatives: ["儿子的钢琴老师", "女儿的舞蹈老师", "孩子的画画老师", "侄女的声乐老师"]
+        constraint: "年轻女性职业者 + 通过孩子建立的熟人关系"
+      ROUTINE:
+        value: "搭他顺风车"
+        alternatives: ["搭他顺风车", "坐他的车回家", "顺路一起走"]
+        constraint: "半私密互动模式"
+      SILENCE:
+        value: "默默坐"
+        alternatives: ["默默坐", "安静坐在", "不作声坐"]
+        constraint: "沉默多义留白"
+      ZONE:
+        value: "后排"
+        alternatives: ["后排", "后座"]
+        constraint: "车内后排克制/疏离站位"
+    align:
+      SHIELD:
+        span: "朋友说"
+        kind: "narrator_shield"
+        lock: "转述隔离当事人"
+      ROLE:
+        span: "女儿的舞蹈老师"
+        kind: "role_tie"
+        lock: "熟人圈层 + 柔弱/边界张力"
+      ROUTINE:
+        span: "搭他顺风车"
+        kind: "routine_act"
+        lock: "半私密互动：与 L4 的 CUT 动词形成闭合环"
+      SILENCE:
+        span: "默默坐"
+        kind: "silent_act"
+        lock: "沉默多义留白"
+      ZONE:
+        span: "后排"
+        kind: "space_pos"
+        lock: "与 L3 的 $zone 共指（同名自动绑定）"
+    echo_targets: ["S03", "S04", "S05"]
+
+  - id: "S03"
+    raw: "有次她把米白色围巾落在后排，他喊她没回头；"
+    role: "异常信号埋点"
+    hook_type: "留物与失联细节"
+    # 旧语法: {TIME_01}她把{PROP_01}落在{SPACE_01}，他{ACT_04}没回头；
+    # $prop 在此定义，$zone 引用 S02 的定义
+    template: "{$time1=有次}她把{$prop=米白色围巾}落在{$zone}，他{$miss=喊她}没回头；"
+    slots:
+      TIME1:
+        value: "有次"
+        alternatives: ["有次", "那天", "有一回"]
+        constraint: "不精确时间"
+      PROP:
+        value: "米白色围巾"
+        alternatives: ["米白色围巾", "浅灰色手套", "奶白色丝巾", "淡蓝色发圈"]
+        constraint: "全篇主信物(全称)：$prop 同名在 L4/L5 引用，自动共指"
+      ZONE:
+        value: "后排"
+        alternatives: []
+        constraint: "引用 S02 的 $zone（同名自动映射）"
+      MISS:
+        value: "喊她"
+        alternatives: ["喊她", "叫她", "追上去"]
+        constraint: "错位/未接住信号"
+    align:
+      TIME1:
+        span: "有次"
+        kind: "time_marker"
+        lock: "不精确时间"
+      PROP:
+        span: "米白色围巾"
+        kind: "token_item"
+        lock: "全篇主信物(全称)"
+      ZONE:
+        span: "后排"
+        kind: "space_pos"
+        lock: "引用 S02 的 $zone"
+      MISS:
+        span: "喊她"
+        kind: "action_gap"
+        lock: "错位/未接住信号"
+    echo_targets: ["S04", "S05"]
+
+  - id: "S04"
+    raw: "第二天还围巾，她却说不是她的、自己从不戴这种颜色；从此再没搭过车。"
+    role: "冲突拐点与断联"
+    hook_type: "反常否认 + 行为撤退"
+    # 旧语法: {TIME_02}还{PROP_01}，她却{STMT_01}；从此{ACT_05}。
+    # $prop 引用 S03（自动取短称"围巾"），$routine 引用 S02（自动呼应）
+    template: "{$time2=第二天}还{$prop}，她却{$denial=说不是她的、自己从不戴这种颜色}；从此{$cut=再没搭过车}。"
+    slots:
+      TIME2:
+        value: "第二天"
+        alternatives: ["第二天", "隔天", "次日"]
+        constraint: "合理归还时间"
+      PROP:
+        value: "围巾"
+        alternatives: []
+        constraint: "引用 S03 的 $prop（同名自动取短称）"
+      DENIAL:
+        value: "说不是她的、自己从不戴这种颜色"
+        alternatives: ["说不是她的、自己从不戴这种颜色", "说不是她的、她从来不买这个色", "说认错了、自己没这种东西"]
+        constraint: "否认物主 + 制造谜题"
+      CUT:
+        value: "再没搭过车"
+        alternatives: ["再没搭过车", "再没坐过他的车", "再没顺路过"]
+        constraint: "行为撤退锁死悬念"
+    align:
+      TIME2:
+        span: "第二天"
+        kind: "time_marker"
+        lock: "次日归还"
+      PROP:
+        span: "围巾"
+        kind: "token_ref"
+        lock: "引用 S03 的 $prop（同名自动取短称'围巾'）"
+      DENIAL:
+        span: "说不是她的、自己从不戴这种颜色"
+        kind: "denial"
+        lock: "否认物主 + 制造谜题"
+      CUT:
+        span: "再没搭过车"
+        kind: "disconnect"
+        lock: "行为撤退：呼应 S02 的 $routine"
+    echo_targets: ["S05"]
+
+  - id: "S05"
+    raw: "多年后搬家翻出围巾，他才懂当时的弦外之音。"
+    role: "延迟回收与留白收束"
+    hook_type: "跨年旧物触发顿悟"
+    # 旧语法: {TIME_03}{ACT_06}翻出{PROP_01}，他才懂当时的{INSIGHT_01}。
+    # $prop 引用 S03（再次取短称），$trait 引用 S01（首尾呼应）
+    template: "{$lag=多年后}{$recall=搬家}翻出{$prop}，他才懂当时的{$insight=弦外之音}。"
+    slots:
+      LAG:
+        value: "多年后"
+        alternatives: ["多年后", "几年后", "很久以后"]
+        constraint: "跨年延迟回收"
+      RECALL:
+        value: "搬家"
+        alternatives: ["搬家", "整理旧物", "收拾房间"]
+        constraint: "旧物清算场景"
+      PROP:
+        value: "围巾"
+        alternatives: []
+        constraint: "引用 S03 的 $prop（同名自动取短称，形成闭环）"
+      INSIGHT:
+        value: "弦外之音"
+        alternatives: ["弦外之音", "没说出口的话", "意思"]
+        constraint: "留白收束：与 L1 的 $trait 首尾呼应"
+    align:
+      LAG:
+        span: "多年后"
+        kind: "time_lag"
+        lock: "跨年延迟回收"
+      RECALL:
+        span: "搬家"
+        kind: "recall_act"
+        lock: "旧物清算场景"
+      PROP:
+        span: "围巾"
+        kind: "token_ref"
+        lock: "引用 S03 的 $prop（同名自动取短称）"
+      INSIGHT:
+        span: "弦外之音"
+        kind: "implicit_meaning"
+        lock: "留白收束：与 L1 的 $trait 首尾呼应"
+    echo_targets: ["S01", "S02", "S03", "S04"]
+
+# ═══════════════════════════════════════════
+# relation_graph: coref_edges 现在由 $变量 解析器自动生成
+# 手动声明的部分只保留 progression_edges 和 echo_edges
+# ═══════════════════════════════════════════
+
+relation_graph:
+  coref_edges: []   # ← 由 template_parser.discover_bindings() 自动填充
+  progression_edges:
+    - from_sentence: "S01"
+      to_sentence: "S02"
+      function: "钩子发问 → 身份与空间铺垫"
+    - from_sentence: "S02"
+      to_sentence: "S03"
+      function: "身份铺垫 → 异常信号"
+    - from_sentence: "S03"
+      to_sentence: "S04"
+      function: "异常信号 → 冲突拐点"
+    - from_sentence: "S04"
+      to_sentence: "S05"
+      function: "冲突拐点 → 延迟回收"
+  echo_edges:
+    - source_sentence: "S01"
+      target_sentence: "S05"
+      echo_slot: "INSIGHT"
+      description: "开篇问'后知后觉' → 结尾答'弦外之音'，首尾呼应"
+    - source_sentence: "S02"
+      target_sentence: "S04"
+      echo_slot: "CUT"
+      description: "S02 铺垫搭车 → S04 断联再没搭过车"
+    - source_sentence: "S03"
+      target_sentence: "S04"
+      echo_slot: "DENIAL"
+      description: "S03 物件有颜色 → S04 否认颜色"
+    - source_sentence: "S03"
+      target_sentence: "S05"
+      echo_slot: "PROP"
+      description: "落下的围巾在多年后翻出"
+
+kind_registry:
+  entity:
+    label: "名词·主体"
+    color: "bg-rose-500/20 text-rose-300 border-rose-500/30"
+  state:
+    label: "形容词·状态"
+    color: "bg-violet-500/20 text-violet-300 border-violet-500/30"
+  degree:
+    label: "疑问词·程度"
+    color: "bg-sky-500/20 text-sky-300 border-sky-500/30"
+  narrator_shield:
+    label: "名词·转述者"
+    color: "bg-amber-500/20 text-amber-300 border-amber-500/30"
+  role_tie:
+    label: "名词·身份"
+    color: "bg-pink-500/20 text-pink-300 border-pink-500/30"
+  space_pos:
+    label: "名词·位置"
+    color: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+  routine_act:
+    label: "动词·行为"
+    color: "bg-teal-500/20 text-teal-300 border-teal-500/30"
+  silent_act:
+    label: "动词·状态"
+    color: "bg-slate-500/20 text-slate-300 border-slate-500/30"
+  time_marker:
+    label: "名词·时间"
+    color: "bg-blue-500/20 text-blue-300 border-blue-500/30"
+  token_item:
+    label: "名词·信物(全称)"
+    color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+  token_ref:
+    label: "名词·信物(简称)"
+    color: "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20"
+  action_gap:
+    label: "动词·错位"
+    color: "bg-orange-500/20 text-orange-300 border-orange-500/30"
+  denial:
+    label: "动词·否认"
+    color: "bg-red-500/20 text-red-300 border-red-500/30"
+  disconnect:
+    label: "动词·断联"
+    color: "bg-red-500/20 text-red-300 border-red-500/30"
+  time_lag:
+    label: "名词·时间跨度"
+    color: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
+  recall_act:
+    label: "动词·触发"
+    color: "bg-purple-500/20 text-purple-300 border-purple-500/30"
+  implicit_meaning:
+    label: "名词·留白"
+    color: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30"
+  realize:
+    label: "动词·顿悟"
+    color: "bg-lime-500/20 text-lime-300 border-lime-500/30"
