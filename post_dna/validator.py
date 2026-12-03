@@ -159,6 +159,25 @@ class Validator:
             engine_list = _GATE.get("engine_types", ["越界暗示"])
             r.add_warning(f"缺少 engine_type：应从 engines.md 选取枚举值（{' | '.join(engine_list)}）")
 
+        # 13. 性别可读性：gender_locks 有冲突时 warning
+        gl = dna.narrative_guardrails.gender_locks
+        if gl and gl.get("conflict"):
+            r.add_warning(
+                f"性别可读性冲突：模板固定代词「{gl.get('template_pronoun', '?')}」"
+                f"与关系名词默认性别「{gl.get('rel_default_gender', '?')}」不匹配。"
+                f"建议在 REL 槽位值中显式标注性别（如「女校车司机」）。"
+            )
+
+        # 14. 托管链对齐：custody_path 与 rediscovery_trigger 是否一致
+        ss = dna.scene_system
+        if ss.custody_path and ss.rediscovery_trigger:
+            if ss.rediscovery_trigger not in ss.custody_path and ss.rediscovery_trigger[:2] not in ss.custody_path:
+                r.add_warning(
+                    f"信物托管链可能断裂：回收触发「{ss.rediscovery_trigger}」"
+                    f"与托管路径「{ss.custody_path[:40]}」不一致。"
+                    f"回收动作必须作用于信物滞留的那个空间/物件。"
+                )
+
         return r
 
     # ---- 备选池自洽性 ----

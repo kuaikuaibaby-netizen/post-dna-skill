@@ -129,15 +129,16 @@ class EngineAndFuel:
 
 @dataclass
 class NarrativeGuardrail:
-    """叙事红线 — 生成时不可越过的硬约束"""
+    """叙事红线"""
     perspective_mode: str = "third_party_hearsay"
     no_spoilers: bool = True
     style: str = "克制、简短、留白、不替读者下定论"
-    downgrade_spoilers: list[str] = field(default_factory=list)      # 写死悬念的词
-    downgrade_moral_closers: list[str] = field(default_factory=list)  # 替读者下定论的结尾
-    downgrade_official_openers: list[str] = field(default_factory=list) # 新闻腔/官方腔开头
-    element_patterns: dict[str, list[str]] = field(default_factory=dict)  # 五环要素的检测正则
-    hearsay_markers: list[str] = field(default_factory=list)          # 转述外壳词（朋友说/同事说…）
+    downgrade_spoilers: list[str] = field(default_factory=list)
+    downgrade_moral_closers: list[str] = field(default_factory=list)
+    downgrade_official_openers: list[str] = field(default_factory=list)
+    element_patterns: dict = field(default_factory=dict)
+    hearsay_markers: list[str] = field(default_factory=list)
+    gender_locks: dict = field(default_factory=dict)  # ★ {template_pronoun, rel_default_gender, conflict}
 
     @classmethod
     def from_dict(cls, d: dict) -> "NarrativeGuardrail":
@@ -150,6 +151,7 @@ class NarrativeGuardrail:
             downgrade_official_openers=d.get("downgrade_official_openers", []),
             element_patterns=d.get("element_patterns", {}),
             hearsay_markers=d.get("hearsay_markers", []),
+            gender_locks=d.get("gender_locks", {}),
         )
 
 
@@ -576,6 +578,7 @@ class PostDNA:
                 "downgrade_official_openers": self.narrative_guardrails.downgrade_official_openers,
                 "hearsay_markers": self.narrative_guardrails.hearsay_markers,
                 "element_patterns": self.narrative_guardrails.element_patterns,
+                "gender_locks": self.narrative_guardrails.gender_locks,
             },
             "sentences": [
                 {
@@ -626,6 +629,8 @@ class PostDNA:
                 "contact_mode": self.scene_system.contact_mode,
                 "token_resting_place": self.scene_system.token_resting_place,
                 "rediscovery_trigger": self.scene_system.rediscovery_trigger,
+                "space_ownership": self.scene_system.space_ownership,
+                "custody_path": self.scene_system.custody_path,
             },
             "theme_bundles": [
                 {
