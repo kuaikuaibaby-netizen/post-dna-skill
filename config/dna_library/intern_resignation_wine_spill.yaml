@@ -149,7 +149,7 @@ sentences:
       granularity: 短语
       info_gain: 量化破坏程度
     TARGET_CLOTHES:
-      span: 他白衬衫
+      span: 白衬衫
       kind: 名词短语·受损载体
       lock: 白衬衫与红酒形成强烈视觉对比
       granularity: 短语
@@ -232,7 +232,7 @@ sentences:
   role: 延迟回收留白收束
   hook_type: 结果先行
   emotional_function: 怅然余味与荒诞好笑
-  raw: 第二天他真的没来。HR说他把工位收拾得干干净净，连盆栽都带走了。
+  raw: 第二天他真的没来了。HR说他把工位收拾得干干净净，连盆栽都带走了。
   template: '{TIME_LAPSE}{ACTION_ABSENT}。{SOURCE}他{ACTION_CLEAN}，连{ITEM_TAKEN}都带走了。'
   slots:
     TIME_LAPSE:
@@ -243,14 +243,14 @@ sentences:
       - 隔天
       constraint: 紧接事发后的时间点
     ACTION_ABSENT:
-      value: 他真的没来
+      value: 他真的没来了
       alternatives:
       - 他消失了
       - 他请假了
       - 他旷工了
       constraint: 物理缺席
     SOURCE:
-      value: HR
+      value: HR说
       alternatives:
       - 同事
       - 行政
@@ -383,7 +383,7 @@ theme_bundles:
       TARGET: 新来的实习生
       ACTION_MISTAKE: 手一抖
       RESULT_SPILL: 整杯红酒
-      TARGET_CLOTHES: 白衬衫
+      TARGET_CLOTHES: 他白衬衫
     S02:
       ATMOSPHERE: 全场安静
       REACTION_ACTION: 低头看了看
@@ -417,7 +417,7 @@ theme_bundles:
       TARGET: 我们驻场的同事
       ACTION_MISTAKE: 手一滑
       RESULT_SPILL: 整杯咖啡
-      TARGET_CLOTHES: 西装
+      TARGET_CLOTHES: 他西装
     S02:
       ATMOSPHERE: 会议室安静了三秒
       REACTION_ACTION: 站起来
