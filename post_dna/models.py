@@ -367,12 +367,28 @@ class CorefEdge:
                                   # 如 S03.PROP_01 = "米白色围巾" → 短称 = "围巾"
 
     def short_form(self, full_value: str) -> str:
-        """从全称提取短称：取最后 2 个中文字符"""
-        import re
-        chars = re.findall(r"[\u4e00-\u9fff]", full_value)
-        if len(chars) >= 2:
-            return "".join(chars[-2:])
-        return full_value
+        """从全称提取短称。策略从 gate_rules.yaml 读取。"""
+        try:
+            from post_dna.paths import CONFIG_DIR
+            import yaml
+            rules = yaml.safe_load((CONFIG_DIR / "gate_rules.yaml").read_text(encoding="utf-8"))
+            sf = rules.get("short_form", {})
+            strategy = sf.get("strategy", "last_n_chinese_chars")
+            n = sf.get("n_chars", 2)
+        except Exception:
+            strategy = "last_n_chinese_chars"
+            n = 2
+
+        if strategy == "none":
+            return full_value
+        if strategy == "full_value":
+            return full_value
+        # default: last_n_chinese_chars
+        chars = _re.findall(r"[\u4e00-\u9fff]", full_value)
+        if len(chars) >= n:
+            return "".join(chars[-n:])
+        stripped = full_value.strip()
+        return stripped[-n:] if len(stripped) >= n else stripped
 
     @classmethod
     def from_dict(cls, d: dict) -> "CorefEdge":

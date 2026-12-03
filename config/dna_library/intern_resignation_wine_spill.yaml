@@ -52,11 +52,17 @@ narrative_guardrails:
   hearsay_markers: []
   element_patterns:
     职场冲突:
-    - 老板|上司|领导
-    - 倒酒|敬酒|陪酒
+      slots:
+      - S01.BOSS
+      - S01.TARGET
+      patterns:
+      - (老板|经理|总监|领导|上司|甲方|大领导|主管)
+      - (实习生|新同事|新人|刚入职|下属|小张|新来的)
     决裂信号:
-    - 辞职|离职|不干了
-    - 收拾干净|带走
+      slots:
+      - S03.ACTION_CLEAN
+      patterns:
+      - (收拾|干净|带走|消失|清空|搬|整理)
 sentences:
 - id: S01
   role: 冲突拐点与断联
@@ -223,7 +229,7 @@ sentences:
   hook_type: 结果先行
   emotional_function: 怅然余味与荒诞好笑
   raw: 第二天他真的没来。HR说他把工位收拾得干干净净，连盆栽都带走了。
-  template: '{TIME_LAPSE}{ACTION_ABSENT}。{SOURCE}说他{ACTION_CLEAN}，连{ITEM_TAKEN}都带走了。'
+  template: '{TIME_LAPSE}{ACTION_ABSENT}。{SOURCE}他{ACTION_CLEAN}，连{ITEM_TAKEN}都带走了。'
   slots:
     TIME_LAPSE:
       value: 第二天
@@ -293,15 +299,7 @@ sentences:
       info_gain: 通过微小细节强化情感色彩
   echo_targets: []
 relation_graph:
-  coref_edges:
-  - entity_name: 实习生
-    slot_paths:
-    - S01.TARGET
-    - S02.REACTION_ACTION
-    - S02.DIALOGUE_REVEAL
-    - S03.ACTION_ABSENT
-    - S03.ACTION_CLEAN
-    shorten_from: S01.TARGET
+  coref_edges: []
   progression_edges:
   - from_sentence: S01
     to_sentence: S02
@@ -365,51 +363,64 @@ kind_registry:
     color: bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30
 theme_bundles:
 - name: 红酒·实习生反杀
-  description: 原始题材：老板羞辱→泼酒引爆→辞职消失
-  psychological_core: 老板让倒酒=把老员工当服务员羞辱 → 泼酒=意外制造了引爆窗口 → 笑着说辞职=极致的冷静反杀 → 彻底消失=不给对方任何挽回空间
+  description: 老板羞辱→泼酒引爆→笑着说辞职→彻底消失
+  psychological_core: 倒酒=羞辱 → 泼酒=意外窗口 → 笑着说辞职=冷静反杀 → 彻底消失=不给挽回空间
   tension_level: original
   from_engine: 权力反转
   self_consistency:
-  - 倒酒=把专业关系降格为伺候关系 → 羞辱感最大化
-  - 红酒+白衬衫=视觉冲击 → 读者脑中有画面
-  - 笑着说=冷静克制 → 反差制造张力（被泼的人反而道歉）
-  - 收拾干净+带走盆栽=彻底 → 不给任何余地
+  - 接触必然性：公司雇佣关系绑定 → 无法避免接触
+  - 退出成本：离职=放弃收入 → 成本极高
+  - 身份边界：老板/员工 → 羞辱来自身份位阶
+  - 倒酒=工具化 → 泼酒=引爆 → 辞职=反杀 → 消失=完成
   slots:
     S01:
-      ROLE_01: 老板
-      ACT_01: 让我给新来的实习生倒酒
-      RESULT_01: 手一抖，整杯红酒泼在他白衬衫上
+      SCENE: 公司聚餐
+      BOSS: 老板
+      TARGET: 新来的实习生
+      ACTION_MISTAKE: 手一抖
+      RESULT_SPILL: 整杯红酒
+      TARGET_CLOTHES: 白衬衫
     S02:
-      REACT_01: 全场安静
-      REACT_02: 低头看了看
-      SAY_01: 笑着说：没事，我本来就打算今天辞职
+      ATMOSPHERE: 全场安静
+      REACTION_ACTION: 低头看了看
+      REACTION_EMOTION: 笑着
+      DIALOGUE_DENY: 没事
+      DIALOGUE_REVEAL: 我本来就打算今天辞职
     S03:
-      ACT_02: 第二天他真的没来了
-      EVID_01: HR说他把工位收拾得干干净净
-      DETAIL_01: 连盆栽都带走了
-- name: 加班·甲方反杀
-  description: 乙方被甲方羞辱→发错群聊引爆→集体离职
-  psychological_core: 甲方要求周末改第8版=极致压榨 → 错发到甲方群=意外自曝 → 带团队走人=集体力量反杀
+      TIME_LAPSE: 第二天
+      ACTION_ABSENT: 他真的没来了
+      SOURCE: HR说
+      ACTION_CLEAN: 把工位收拾得干干净净
+      ITEM_TAKEN: 盆栽
+- name: 咖啡·当众翻脸
+  description: 甲方羞辱→咖啡泼了→当场辞职→体面消失
+  psychological_core: 倒咖啡=轻蔑 → 泼了=引爆 → 冷静辞职=反转 → 消失=不给挽回
   tension_level: variant
   from_engine: 权力反转
   self_consistency:
-  - 改第8版+周末=压榨阈值拉满 → 读者自发代入
-  - 错发群聊=不可控意外 → 让反转有合理性
-  - 整个团队一起走=权力彻底反转 → 比单人离职更有冲击力
-  - 甲方慌了=惩罚被看见 → 读者获得满足感
+  - 接触必然性：乙方驻场办公 → 甲方随时可差遣
+  - 退出成本：辞职=放弃客户 → 成本极高
+  - 身份边界：甲方代表/乙方驻场 → 羞辱来自甲方优越感
   slots:
     S01:
-      ROLE_01: 甲方负责人
-      ACT_01: 在群里说周末改完第8版发我
-      RESULT_01: 手滑把吐槽消息发到了甲方群里
+      SCENE: 项目验收当天
+      BOSS: 甲方代表
+      TARGET: 我们驻场的同事
+      ACTION_MISTAKE: 手一滑
+      RESULT_SPILL: 整杯咖啡
+      TARGET_CLOTHES: 西装
     S02:
-      REACT_01: 群里沉默了半分钟
-      REACT_02: 甲方负责人打了三个电话
-      SAY_01: 消息撤不回。我想了想，回复：好的，顺便通知一下，我和团队下周五走
+      ATMOSPHERE: 会议室安静了三秒
+      REACTION_ACTION: 站起来
+      REACTION_EMOTION: 平静地
+      DIALOGUE_DENY: 没关系
+      DIALOGUE_REVEAL: 正好，这项目我不跟了
     S03:
-      ACT_02: 下周五整个设计组消失了
-      EVID_01: 据说甲方负责人对着空荡荡的工位
-      DETAIL_01: 愣了很久
+      TIME_LAPSE: 当天下午
+      ACTION_ABSENT: 驻场团队全撤了
+      SOURCE: 行政说
+      ACTION_CLEAN: 工位清得干干净净
+      ITEM_TAKEN: 笔记本
 scene_system:
   contact_space: 公司聚餐/办公室
   contact_mode: 老板指令/职场关系

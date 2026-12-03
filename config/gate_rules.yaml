@@ -1,0 +1,62 @@
+# gate_rules.yaml — 全局门禁配置
+# 所有阈值、枚举、关键词从本文件读取，代码不做兜底。
+
+# ── 发动机枚举 ──
+engine_types:
+  - 越界暗示
+  - 权力反转
+  - 善意被误解
+  - 身份错位
+  - 延迟顿悟
+
+# ── 相似度门禁 ──
+similarity:
+  identical: error          # 与原帖逐字相同 → error
+  ngram_n: 3                # n-gram 的 n
+  warn_threshold: 0.85      # 重合率超过此值 → warning
+  error_threshold: 1.0      # 重合率超过此值 → error
+
+# ── 关系结构自检关键词 ──
+# theme_bundle 的 self_consistency 必须覆盖这些维度
+relation_structure_keywords:
+  contact_necessity: ["必然", "安排", "绑定", "中介", "不可选择", "强制", "义务", "课程", "工作安排", "分组"]
+  exit_cost: ["退出", "成本", "放弃", "换掉", "失去", "代价", "破坏", "拆掉", "转学", "辞职"]
+  identity_boundary: ["身份", "边界", "已婚", "父亲", "母亲", "老师", "上下级", "老板", "员工", "单身"]
+
+# ── 动作力学自检关键词 ──
+action_mechanics_keywords:
+  cutoff_scope: ["渠道", "关系级", "断联范围", "断开"]
+  preconditions: ["共在", "在场", "前提", "同一空间", "同一时刻", "短距离", "下车", "刚走", "还在"]
+
+# ── 可读性检查 ──
+readability:
+  min_line_length: 3        # 短于此值 → error
+  garbled_patterns:
+    - pattern: '他\w{1,3}，\w{1,3}说'
+      description: "疑似共指短称派生错位到称呼/主语位置"
+    - pattern: '\w{1,2}，\w{1,2}。'
+      description: "疑似碎片化短称导致断句"
+    - pattern: '(\w)\1{4,}'
+      description: "同字符异常重复"
+  template_residue_pattern: '[{$]'
+  template_residue_description: "生成文本包含模板残留符号，槽位未完全填充"
+
+# ── 节奏门禁 ──
+rhythm:
+  min_total_chars: 40
+  max_total_chars: 300
+  max_line_chars: 60       # 单句超过此值 warning
+  error_line_chars: 100    # 单句超过此值 error
+  max_length_ratio: 6      # 最长句/最短句 > 此值 warning
+  min_sentences: 3         # 最少句数 warning
+  max_sentences: 12        # 最多句数 warning
+
+# ── 视角检查 ──
+perspective:
+  first_person_pattern: '^我[^们]'
+  first_person_error: "视角违规：third_party_hearsay 模式下禁止第一人称直述，请用转述外壳"
+
+# ── 短称派生策略 ──
+short_form:
+  strategy: "last_n_chinese_chars"  # last_n_chinese_chars | none | full_value
+  n_chars: 2                        # 取最后 n 个字符

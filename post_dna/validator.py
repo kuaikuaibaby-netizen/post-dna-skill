@@ -14,9 +14,28 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional
 
+import yaml
+
 from post_dna.models import PostDNA, SentenceSlot
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 加载门禁配置
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def _load_gate_rules() -> dict:
+    """从 config/gate_rules.yaml 加载门禁配置，缺失则报错"""
+    from post_dna.paths import CONFIG_DIR
+    path = CONFIG_DIR / "gate_rules.yaml"
+    if not path.exists():
+        raise FileNotFoundError(f"缺少门禁配置: {path}")
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+_GATE = _load_gate_rules()
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -137,7 +156,8 @@ class Validator:
 
         # 12. 发动机类型：engine_type 为空则 warning
         if not dna.engine_and_fuel.engine_type:
-            r.add_warning("缺少 engine_type：应从 engines.md 选取枚举值（越界暗示 | 权力反转 | 善意被误解 | 身份错位 | 延迟顿悟）")
+            engine_list = _GATE.get("engine_types", ["越界暗示"])
+            r.add_warning(f"缺少 engine_type：应从 engines.md 选取枚举值（{' | '.join(engine_list)}）")
 
         return r
 
@@ -218,10 +238,10 @@ class Validator:
     def _check_perspective(self, text: str, dna: PostDNA, r: ValidationResult):
         mode = dna.narrative_guardrails.perspective_mode
         if mode == "third_party_hearsay":
-            # 禁止以"我"开头的第一人称
-            if re.search(r"^我[^们]", text):
-                r.add_error("视角违规：third_party_hearsay 模式下禁止第一人称直述，请用转述外壳")
-            # 转述外壳必须存在（词表来自 YAML 配置）
+            pc = _GATE.get("perspective", {})
+            fp_pattern = pc.get("first_person_pattern", r"^我[^们]")
+            if re.search(fp_pattern, text):
+                r.add_error(pc.get("first_person_error", "视角违规：禁止第一人称直述"))
             markers = dna.narrative_guardrails.hearsay_markers
             if not any(m and m in text for m in markers):
                 r.add_error(f"未检测到转述外壳（期望其一：{'/'.join(markers)}）")
@@ -317,12 +337,22 @@ class Validator:
         for bundle in dna.theme_bundles:
             sc = " ".join(bundle.self_consistency).lower()
             if orig_rs:
+                rk = _GATE.get("relation_structure_keywords", {})
                 missing = []
-                if "必然" not in sc and "安排" not in sc and "绑定" not in sc and "中介" not in sc:
+                for kw in rk.get("contact_necessity", ["必然"]):
+                    if kw in sc:
+                        break
+                else:
                     missing.append("接触必然性来源")
-                if "退出" not in sc and "成本" not in sc and "放弃" not in sc and "换" not in sc:
+                for kw in rk.get("exit_cost", ["退出"]):
+                    if kw in sc:
+                        break
+                else:
                     missing.append("退出成本")
-                if "身份" not in sc and "边界" not in sc and "已婚" not in sc and "父亲" not in sc:
+                for kw in rk.get("identity_boundary", ["身份"]):
+                    if kw in sc:
+                        break
+                else:
                     missing.append("身份边界")
                 if missing:
                     r.add_warning(
@@ -375,20 +405,16 @@ class Validator:
                 )
 
     def _check_scene_variation(self, dna: PostDNA, r: ValidationResult):
-        """检查 theme bundle 是否换了场景"""
+        """检查 theme bundle 是否换了场景。使用 scene_system 文本比对，不依赖具体槽位名。"""
         ss = dna.scene_system
         if not ss.contact_space and not ss.contact_mode:
-            return  # 原始 DNA 没有定义 scene_system
+            return
         for bundle in dna.theme_bundles:
-            # 从 bundle slots 中提取场景信息
-            scene_words: list[str] = []
+            # 从所有 slot 值里收集文本
+            all_words = []
             for sid, ovr in bundle.slots.items():
-                for code in ["SPACE_01", "ACT_02", "ACT_05", "ACT_06"]:
-                    v = ovr.get(code, "")
-                    if v:
-                        scene_words.append(v.lower())
-            sc_text = " ".join(scene_words)
-            # 检查是否与原帖场景高度重合
+                all_words.extend(v.lower() for v in ovr.values() if v)
+            sc_text = " ".join(all_words)
             same_hits = 0
             if ss.contact_space and ss.contact_space in sc_text:
                 same_hits += 1
@@ -438,42 +464,46 @@ class Validator:
     # ---- 防线 4 ----
 
     def _check_rhythm(self, text: str, r: ValidationResult):
-        """字数与节奏"""
+        """字数与节奏。阈值从 gate_rules.yaml 读取。"""
         lines = [ln.strip() for ln in text.strip().split("\n") if ln.strip()]
         total = len(text.replace("\n", "").replace(" ", ""))
 
-        # 总字数
-        if total < 40:
-            r.add_warning(f"字数偏少（{total}），信息量可能不够")
-        if total > 300:
-            r.add_error(f"字数过多（{total}），移动端读不完，请压到 200 以内")
+        rc = _GATE.get("rhythm", {})
+        min_chars = rc.get("min_total_chars", 40)
+        max_chars = rc.get("max_total_chars", 300)
+        warn_line = rc.get("max_line_chars", 60)
+        err_line = rc.get("error_line_chars", 100)
+        max_ratio = rc.get("max_length_ratio", 6)
 
-        # 单句长度
+        if total < min_chars:
+            r.add_warning(f"字数偏少（{total}），信息量可能不够")
+        if total > max_chars:
+            r.add_error(f"字数过多（{total}），移动端读不完，请压到 {max_chars} 以内")
+
         for i, ln in enumerate(lines):
             n = len(ln)
-            if n > 60:
+            if n > warn_line:
                 r.add_warning(f"第 {i+1} 句偏长（{n} 字），建议拆分: {ln[:30]}...")
-            if n > 100:
+            if n > err_line:
                 r.add_error(f"第 {i+1} 句过长（{n} 字），必须拆分")
 
-        # 句式多样性
         if len(lines) >= 3:
             lengths = [len(ln) for ln in lines]
-            if max(lengths) / (min(lengths) + 1) > 6:
+            if max(lengths) / (min(lengths) + 1) > max_ratio:
                 r.add_warning("句式长度差异过大，可能影响阅读流畅性")
 
     def _check_readability(self, text: str, dna: PostDNA,
                            overrides: dict[str, dict[str, str]], r: ValidationResult):
         """生成文本可读性检查：防共指短称派生错位、重复碎片"""
         # 1. 共指传播后的回读校验——检测短称出现在不兼容句法位置
-        garbled_patterns = [
-            (r"他\w{1,3}，\w{1,3}说", "疑似共指短称派生错位到称呼/主语位置"),
-            (r"\w{1,2}，\w{1,2}。", "疑似碎片化短称导致断句"),
-            (r"(\w)\1{4,}", "同字符异常重复"),
-        ]
-        for pat, desc in garbled_patterns:
-            if re.search(pat, text):
-                r.add_error(f"可读性检查：{desc}。文本可能因槽位值不兼容句法位置而损坏。")
+        rcfg = _GATE.get("readability", {})
+        garbled = rcfg.get("garbled_patterns", [])
+        for item in garbled:
+            if isinstance(item, dict) and item.get("pattern"):
+                if re.search(item["pattern"], text):
+                    r.add_error(f"可读性检查：{item.get('description', '疑似共指传播错误')}。")
+
+        # 2. 过短的行
 
         # 2. 过短的行（少于3个字符）——通常是派生/传播错误
         lines = [ln.strip() for ln in text.strip().split("\n") if ln.strip()]
@@ -482,8 +512,11 @@ class Validator:
                 r.add_error(f"可读性检查：存在极短行「{ln}」，疑似共指传播产生碎片文本。")
 
         # 3. 槽位值与固定文本拼接处检查：模板残留标记
-        if "{" in text or "$" in text:
-            r.add_error("可读性检查：生成文本包含模板残留符号 { 或 $，槽位未完全填充。")
+        residue_pat = rcfg.get("template_residue_pattern", r"[{$]")
+        if re.search(residue_pat, text):
+            r.add_error(f"可读性检查：{rcfg.get('template_residue_description', '模板残留')}。")
+
+        # 4. 相似度门禁
 
         # 4. 相似度门禁：与原帖逐字相同或高度相似
         original = dna.render()
