@@ -417,6 +417,26 @@ class RelationGraph:
 
 
 @dataclass
+class SceneSystem:
+    """场景系统——场景作为一等变量，记录接触空间、方式、信物滞留地、回收触发"""
+    contact_space: str = ""        # 接触发生的空间（如：车里 / 家中琴边 / 办公室）
+    contact_mode: str = ""         # 交集方式（如：搭车 / 上门授课 / 跑客户）
+    token_resting_place: str = ""  # 信物滞留地（如：后排 / 琴边 / 副驾储物格）
+    rediscovery_trigger: str = ""  # 回收触发（如：搬家 / 卖车 / 整理旧物）
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "SceneSystem":
+        if not d:
+            return cls()
+        return cls(
+            contact_space=d.get("contact_space", ""),
+            contact_mode=d.get("contact_mode", ""),
+            token_resting_place=d.get("token_resting_place", ""),
+            rediscovery_trigger=d.get("rediscovery_trigger", ""),
+        )
+
+
+@dataclass
 class ThemeBundle:
     """一组融洽的题材替换 —— 所有槽位一起切，保持心理推导链完整"""
     name: str = ""                                    # 题材名，如 "健身教练·手表"
@@ -457,6 +477,7 @@ class PostDNA:
     relation_graph: RelationGraph = field(default_factory=RelationGraph)
     kind_registry: dict[str, dict] = field(default_factory=dict)
     theme_bundles: list[ThemeBundle] = field(default_factory=list)  # ★ 题材包袱
+    scene_system: SceneSystem = field(default_factory=SceneSystem)   # ★ 场景一等变量
 
     # ---- 序列化 ----
 
@@ -546,6 +567,12 @@ class PostDNA:
                 ],
             },
             "kind_registry": self.kind_registry,
+            "scene_system": {
+                "contact_space": self.scene_system.contact_space,
+                "contact_mode": self.scene_system.contact_mode,
+                "token_resting_place": self.scene_system.token_resting_place,
+                "rediscovery_trigger": self.scene_system.rediscovery_trigger,
+            },
             "theme_bundles": [
                 {
                     "name": b.name,
@@ -590,6 +617,7 @@ class PostDNA:
             sentences=[SentenceSlot.from_dict(s) for s in d.get("sentences", [])],
             relation_graph=RelationGraph.from_dict(d.get("relation_graph", {})),
             kind_registry=d.get("kind_registry", {}),
+            scene_system=SceneSystem.from_dict(d.get("scene_system", {})),
             theme_bundles=[ThemeBundle.from_dict(b) for b in d.get("theme_bundles", [])],
         )
 

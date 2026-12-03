@@ -55,6 +55,11 @@ narrative_guardrails:
     - (说不是|否认|不认识|没印象|从不戴)
     转述源:
     - (朋友|同事|同学|兄弟|闺蜜).{0,2}说
+    空间站位:
+      slots:
+      - S02.SPACE_01
+      - S03.SPACE_01
+      mode: presence
 sentences:
 - id: S01
   role: 悬念钩子
@@ -332,3 +337,8 @@ kind_registry:
     label: 名词·抽象概念
     color: bg-indigo-500/20 text-indigo-300 border-indigo-500/30
 theme_bundles: []
+scene_system:
+  contact_space: 车里
+  contact_mode: 搭车
+  token_resting_place: 后排
+  rediscovery_trigger: 搬家/整理旧物

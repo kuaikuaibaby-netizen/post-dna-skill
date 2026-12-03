@@ -125,6 +125,12 @@ class Validator:
         # 8. 题材包关系结构检查：theme_bundle 是否保持了原帖的接触必然性/退出成本/身份边界
         self._check_theme_bundle_consistency(dna, r)
 
+        # 9. 要素模式检查：是否有用原帖词表代替功能定义的封闭枚举
+        self._check_pattern_quality(dna, r)
+
+        # 10. 场景变化检查：theme bundle 是否换了场景
+        self._check_scene_variation(dna, r)
+
         return r
 
     # ---- 备选池自洽性 ----
@@ -213,19 +219,26 @@ class Validator:
 
     def _check_elements(self, text: str, dna: PostDNA, r: ValidationResult,
                         overrides: dict[str, dict[str, str]] | None = None):
-        """检查要素是否齐全。element_patterns 支持两种配置形态：
+        """检查要素是否齐全。element_patterns 支持三种模式：
 
-        形态 A（推荐，槽位绑定）：
+        形态 A（槽位绑定 + regex）：
             element_patterns:
               否认行为:
                 slots: ["S04.STMT_DENY"]
                 patterns: ["(不是|不认识|认错|搞错|没看见|不喜欢|不戴)"]
-          → 只检查指定槽位的实际取值，不受其他槽位组合影响。
+           → 只检查指定槽位的实际取值是否匹配 patterns。
 
-        形态 B（兼容，全文正则）：
+        形态 B（槽位绑定 + presence）：
+            element_patterns:
+              空间站位:
+                slots: ["S02.SPACE_01", "S03.SPACE_01"]
+                mode: "presence"
+           → 只检查槽位是否有值，不限制具体内容。空间/场景类要素推荐此模式。
+
+        形态 C（兼容，全文正则）：
             element_patterns:
               deny: ["(不是|不认识)"]
-          → 在整篇文章里搜索，容易因组合变化误判。
+           → 在整篇文章里搜索，容易因组合变化误判。
         """
         patterns = dna.narrative_guardrails.element_patterns
         if not patterns:
@@ -240,8 +253,8 @@ class Validator:
         missed = []
         for element_name, spec in patterns.items():
             if isinstance(spec, dict):
-                # 形态 A：槽位绑定
                 slots = spec.get("slots") or []
+                mode = spec.get("mode", "regex")
                 pats = spec.get("patterns") or []
                 if not slots:
                     r.add_error(f"要素「{element_name}」配置了对象形态但没给 slots")
@@ -257,12 +270,16 @@ class Validator:
                         sv = dna.get_slot(path)
                         if sv is not None:
                             values.append(sv.value)
-                ok = bool(values) and (not pats or any(
-                    re.search(p, v) for p in pats if p for v in values))
+
+                if mode == "presence":
+                    ok = bool(values) and all(v.strip() for v in values)
+                else:
+                    ok = bool(values) and (not pats or any(
+                        re.search(p, v) for p in pats if p for v in values))
                 if not ok:
                     missed.append(element_name)
             else:
-                # 形态 B：全文正则
+                # 形态 C：全文正则
                 if not any(re.search(p, text) for p in spec if p):
                     missed.append(element_name)
 
@@ -296,6 +313,65 @@ class Validator:
                 r.add_warning(
                     f"题材「{bundle.name}」的 self_consistency 未覆盖关系结构维度（{'/'.join(missing)}）。"
                     f"原帖有结构必然接触（{orig_rs.necessity}），新题材需说明等效的关系结构。"
+                )
+
+    def _check_pattern_quality(self, dna: PostDNA, r: ValidationResult):
+        """检查 element_patterns 是否用了原帖词表代替功能定义"""
+        if not dna.sentences:
+            return
+        original_text = "\n".join(s.raw for s in dna.sentences)
+
+        for name, spec in dna.narrative_guardrails.element_patterns.items():
+            if not isinstance(spec, dict):
+                continue
+            mode = spec.get("mode", "regex")
+            if mode == "presence":
+                continue  # presence 模式不存在这个问题
+            pats = spec.get("patterns") or []
+            if not pats:
+                continue
+            # 检查是否所有正则分支都能在原帖中找到字面匹配
+            all_literal = True
+            for p in pats:
+                if not p:
+                    continue
+                alternatives = p.strip("()").split("|")
+                found_any = any(alt in original_text for alt in alternatives)
+                if not found_any:
+                    all_literal = False
+                    break
+            if all_literal:
+                r.add_warning(
+                    f"要素「{name}」的 patterns 全部可在原帖原文中找到——"
+                    f"这不是功能定义，是原帖词表的封闭枚举。建议：空间/场景类改 mode:presence，"
+                    f"信物/动作类写开放类正则（如去掉具体颜色、加入更多变体）。"
+                )
+
+    def _check_scene_variation(self, dna: PostDNA, r: ValidationResult):
+        """检查 theme bundle 是否换了场景"""
+        ss = dna.scene_system
+        if not ss.contact_space and not ss.contact_mode:
+            return  # 原始 DNA 没有定义 scene_system
+        for bundle in dna.theme_bundles:
+            # 从 bundle slots 中提取场景信息
+            scene_words: list[str] = []
+            for sid, ovr in bundle.slots.items():
+                for code in ["SPACE_01", "ACT_02", "ACT_05", "ACT_06"]:
+                    v = ovr.get(code, "")
+                    if v:
+                        scene_words.append(v.lower())
+            sc_text = " ".join(scene_words)
+            # 检查是否与原帖场景高度重合
+            same_hits = 0
+            if ss.contact_space and ss.contact_space in sc_text:
+                same_hits += 1
+            if ss.contact_mode and ss.contact_mode in sc_text:
+                same_hits += 1
+            if same_hits >= 2:
+                r.add_warning(
+                    f"题材「{bundle.name}」的 scene_system 与原帖高度重合——"
+                    f"考虑换场景而非只换信物。原帖场景：{ss.contact_space}/{ss.contact_mode}。"
+                    f"若确实不想换场景，tension_level 应标 weaker。"
                 )
 
     def _check_downgrade(

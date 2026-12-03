@@ -68,13 +68,13 @@ narrative_guardrails:
       slots:
       - S02.REL_01
       patterns:
-      - (老师|教练|同事|邻居|上司|下属|陪练|家教|客户|代表|室友|合租)
+      - (老师|教练|同事|邻居|上司|下属|陪练|家教|客户|代表|室友|合租|保姆|护工|翻译|导游|搭档)
     空间站位:
       slots:
       - S02.SPACE_01
       - S03.SPACE_01
-      patterns:
-      - (后排|后座|副驾|车里|边上|角落|旁边)
+      mode: presence
+      patterns: []
     沉默与否认:
       slots:
       - S02.ACT_03
@@ -96,7 +96,7 @@ narrative_guardrails:
       slots:
       - S03.PROP_FULL
       patterns:
-      - (围巾|手套|丝巾|发圈|发卡|项链|帽子|耳环|手链|手表|手镯|戒指|徽章|钥匙扣|吊坠|胸针)
+      - (围巾|手套|丝巾|发圈|发卡|项链|帽子|耳环|手链|手表|手镯|戒指|徽章|钥匙扣|吊坠|胸针|耳坠|手帕|发夹|别针|领带夹)
     转述者:
       slots:
       - S02.SRC_01
@@ -635,3 +635,8 @@ theme_bundles:
       PROP_REF: 手表
       REALIZE: 他才反应过来
       INSIGHT_01: 没说出口的话
+scene_system:
+  contact_space: 车里
+  contact_mode: 搭车/顺风车
+  token_resting_place: 后排/后座
+  rediscovery_trigger: 搬家/整理旧物

@@ -409,3 +409,8 @@ theme_bundles:
       ACT_02: 下周五整个设计组消失了
       EVID_01: 据说甲方负责人对着空荡荡的工位
       DETAIL_01: 愣了很久
+scene_system:
+  contact_space: 公司聚餐/办公室
+  contact_mode: 老板指令/职场关系
+  token_resting_place: 白衬衫上
+  rediscovery_trigger: 离职消失

@@ -52,7 +52,13 @@
     "element_patterns": {
       "要素名": {
         "slots": ["S04.STMT_DENY", "S04.STMT_COLOR"],
+        "mode": "regex",
         "patterns": ["(不是|不认识|认错|搞错|没看见|不喜欢|不戴|丢了)"]
+      },
+      "空间站位": {
+        "slots": ["S02.SPACE_01", "S03.SPACE_01"],
+        "mode": "presence",
+        "patterns": []
       }
     }
   },
@@ -144,6 +150,23 @@ bg-purple-500/20 text-purple-300 border-purple-500/30
 bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30
 bg-lime-500/20 text-lime-300 border-lime-500/30
 ```
+
+## 要素模式（element_patterns.mode）
+
+element_patterns 有两种模式：
+
+- **`presence`**：只检查槽位是否有值，不限制具体内容。空间/场景类要素**必须**用此模式。
+  例：`"空间站位": {"slots": ["S02.SPACE_01", "S03.SPACE_01"], "mode": "presence"}` → 任何非空文本都通过。
+- **`regex`**：检查槽位值是否匹配 patterns 正则。信物、否认行为等有具体语义范围的要素用此模式，但**正则必须写成开放类/功能类**，禁止把原帖的具体词列成封闭枚举。
+  例：✓ `"(围巾|手套|丝巾|发卡|项链|帽子|耳环|手链|手表|手镯|...)"`  ✗ `"(围巾)"`（闭锁）
+
+## 场景系统（scene_system）
+
+场景是一等变量。拆解时必须填写 scene_system：
+- `contact_space`：接触发生的空间
+- `contact_mode`：交集方式  
+- `token_resting_place`：信物滞留地
+- `rediscovery_trigger`：回收触发
 
 ## 共指与全称/简称
 
