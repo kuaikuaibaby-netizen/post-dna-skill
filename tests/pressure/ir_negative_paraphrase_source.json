@@ -102,5 +102,82 @@
     "洗碗",
     "橘子",
     "车厘子"
+  ],
+  "particles": [
+    {
+      "id": "P1",
+      "surface_value": "谈两年第一次见家长",
+      "functional_role": "入局节点",
+      "invariant_rule": "主角尚未签约/绑定，仍拥有零成本退场权。必须在入局前夕。",
+      "exact_quote": "去男友家吃饭"
+    },
+    {
+      "id": "P2",
+      "surface_value": "两箱车厘子+一瓶酒",
+      "functional_role": "诚意礼",
+      "invariant_rule": "证明主角原本带着诚意想入局，排除'本来就挑刺'的借口。",
+      "exact_quote": "提了两箱车厘子"
+    },
+    {
+      "id": "P3",
+      "surface_value": "男友+他爸妈",
+      "functional_role": "既得利益主位",
+      "invariant_rule": "在局内享受红利、且把压榨视为理所当然的规则制定方。",
+      "exact_quote": "被安排在客厅剥橘子，嫂子在阳台陪他喝茶"
+    },
+    {
+      "id": "P4",
+      "surface_value": "嫂子",
+      "functional_role": "镜像前辈",
+      "invariant_rule": "比主角早入局、处于完全相同生态位的前人。她的今天即主角的明天。",
+      "exact_quote": "比我早三年嫁进来的嫂子"
+    },
+    {
+      "id": "P5",
+      "surface_value": "独做十二道菜+不解围裙+去小桌吃",
+      "functional_role": "常态化压榨证据",
+      "invariant_rule": "展示该生态位的真实日常代价，且全员习以为常（'她惯了'）。",
+      "exact_quote": "端着最后一道热汤出来，围裙都没解，桌边正好坐满"
+    },
+    {
+      "id": "P6",
+      "surface_value": "见面红包",
+      "functional_role": "契约凭证",
+      "invariant_rule": "代表'正式纳入局内'的实体信物，收下=默许入局，退回=体面否决。",
+      "exact_quote": "临走也乖乖收了阿姨塞的见面红包"
+    },
+    {
+      "id": "P7",
+      "surface_value": "你嫂子手艺真好但我不太会做饭",
+      "functional_role": "留白拒绝对话",
+      "invariant_rule": "表面夸前辈、实则划清自己不接受同等代价的软刀子。不可点破压榨。",
+      "exact_quote": "我说，下次来，我提前半小时到厨房"
+    }
+  ],
+  "relations": [
+    {
+      "source_id": "P4",
+      "target_id": "protagonist",
+      "relation_type": "future_version_of",
+      "necessity": "镜像前辈的处境是主角入局后的未来——不成立这条边，整个故事没有动机"
+    },
+    {
+      "source_id": "P3",
+      "target_id": "P4",
+      "relation_type": "deprivation",
+      "necessity": "主位对镜像前辈的剥夺是制度性的、理所当然的，不以个人意志为转移"
+    },
+    {
+      "source_id": "protagonist",
+      "target_id": "P6",
+      "relation_type": "contract_sever",
+      "necessity": "主角在入局前夕退回契约=实质拒绝入局"
+    },
+    {
+      "source_id": "P7",
+      "target_id": "P5",
+      "relation_type": "comment_on",
+      "necessity": "收尾句只评论表层技能，不点破压榨，保住留白"
+    }
   ]
 }

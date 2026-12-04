@@ -1094,6 +1094,73 @@ class EntityCard:
 
 
 @dataclass
+class Particle:
+    """原子功能粒子：一个在故事里不可替代的功能位。
+
+    与「字面槽位」的区别：槽位拆的是词（车厘子/围裙/红包），
+    粒子拆的是这个元素在故事里干的活（诚意证明 / 常态化压榨证据 / 契约凭证）。
+    槽位导致换词洗稿；粒子允许物理世界全换，但功能与受力关系必须 1:1。
+    """
+    id: str = ""                  # P1, P2, ...
+    surface_value: str = ""       # 原帖表层是什么（车厘子 / 嫂子 / 见面红包）
+    functional_role: str = ""     # 叙事功能位（入局节点 / 诚意礼 / 镜像前辈 / 契约凭证 …）
+    invariant_rule: str = ""      # 换题材时绝对不能破的硬约束
+    exact_quote: str = ""         # 原文锚点
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Particle":
+        if not d:
+            return cls()
+        return cls(
+            id=d.get("id", ""),
+            surface_value=d.get("surface_value", ""),
+            functional_role=d.get("functional_role", ""),
+            invariant_rule=d.get("invariant_rule", ""),
+            exact_quote=d.get("exact_quote", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "surface_value": self.surface_value,
+            "functional_role": self.functional_role,
+            "invariant_rule": self.invariant_rule,
+            "exact_quote": self.exact_quote,
+        }
+
+
+@dataclass
+class ParticleRelation:
+    """粒子间受力边：谁对谁做了什么，为什么这条边不能断。"""
+    source_id: str = ""           # 源粒子 ID，或 "protagonist" 代表主角本人
+    target_id: str = ""
+    relation_type: str = ""       # future_version_of | deprivation | contract_sever | comment_on
+    necessity: str = ""           # 这条边为什么不能断
+
+    RELATION_TYPES = ("future_version_of", "deprivation",
+                      "contract_sever", "comment_on")
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "ParticleRelation":
+        if not d:
+            return cls()
+        return cls(
+            source_id=d.get("source_id", ""),
+            target_id=d.get("target_id", ""),
+            relation_type=d.get("relation_type", ""),
+            necessity=d.get("necessity", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "source_id": self.source_id,
+            "target_id": self.target_id,
+            "relation_type": self.relation_type,
+            "necessity": self.necessity,
+        }
+
+
+@dataclass
 class NarrativeIR:
     """一条帖子的完整通用中间表示 — 零 engine_type 分支"""
     ir_id: str = ""
@@ -1105,6 +1172,8 @@ class NarrativeIR:
     style: StyleFingerprint = field(default_factory=StyleFingerprint)
     entities: list[EntityCard] = field(default_factory=list)  # ★ 角色定位表（向后兼容，旧夹具为空）
     surface_motifs: list[str] = field(default_factory=list)   # ★ 原帖表面母题：物理场景/道具/特征动作词
+    particles: list[Particle] = field(default_factory=list)          # ★ 原子功能粒子表
+    relations: list[ParticleRelation] = field(default_factory=list)  # ★ 粒子间受力边
     # 作用：n-gram 挡不住「同义词洗场景」——把厨房/围裙/汤/喝茶逐个换成近义词，
     # 3-gram 重合率会掉到 10% 以下，但物理世界原封不动搬过来了。
     # 跨题材改编必须彻底脱离这些母题。
@@ -1131,6 +1200,8 @@ class NarrativeIR:
             style=style,
             entities=[EntityCard.from_dict(e) for e in d.get("entities", [])],
             surface_motifs=d.get("surface_motifs", []),
+            particles=[Particle.from_dict(x) for x in d.get("particles", [])],
+            relations=[ParticleRelation.from_dict(x) for x in d.get("relations", [])],
         )
 
     @classmethod
@@ -1148,6 +1219,8 @@ class NarrativeIR:
             "style": self.style.to_dict(),
             "entities": [e.to_dict() for e in self.entities],
             "surface_motifs": self.surface_motifs,
+            "particles": [x.to_dict() for x in self.particles],
+            "relations": [x.to_dict() for x in self.relations],
         }
 
     def to_json(self, indent: int = 2) -> str:
@@ -1219,6 +1292,44 @@ class AdaptedStateTransition:
 
 
 @dataclass
+class MappedParticle:
+    """源粒子在新题材中的编译结果：逐 ID 1:1 等价。"""
+    source_id: str = ""           # 对应源 Particle.id
+    new_surface_value: str = ""   # 新题材中的表层载体
+    invariant_check: str = ""     # 自证满足源粒子的 invariant_rule
+    disposition: str = ""         # exact | equivalent | weaker（降级需注明原因）
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "MappedParticle":
+        if not d: return cls()
+        return cls(source_id=d.get("source_id",""), new_surface_value=d.get("new_surface_value",""),
+                   invariant_check=d.get("invariant_check",""), disposition=d.get("disposition",""))
+
+    def to_dict(self) -> dict:
+        return {"source_id":self.source_id, "new_surface_value":self.new_surface_value,
+                "invariant_check":self.invariant_check, "disposition":self.disposition}
+
+
+@dataclass
+class MappedRelation:
+    """源关系边在新题材中的覆盖声明。"""
+    source_id: str = ""
+    target_id: str = ""
+    mapped: bool = True           # 是否覆盖
+    downgrade: bool = False       # 是否降级
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "MappedRelation":
+        if not d: return cls()
+        return cls(source_id=d.get("source_id",""), target_id=d.get("target_id",""),
+                   mapped=d.get("mapped",True), downgrade=d.get("downgrade",False))
+
+    def to_dict(self) -> dict:
+        return {"source_id":self.source_id, "target_id":self.target_id,
+                "mapped":self.mapped, "downgrade":self.downgrade}
+
+
+@dataclass
 class AdaptationBlueprint:
     """从源 NarrativeIR 到新题材的逻辑蓝图 — 此步严禁写正文"""
     blueprint_id: str = ""
@@ -1229,6 +1340,8 @@ class AdaptationBlueprint:
     state_mappings: list = field(default_factory=list)
     style_inheritance: str = ""
     entities: list[EntityCard] = field(default_factory=list)  # ★ 新题材角色定位表
+    mapped_particles: list[MappedParticle] = field(default_factory=list)
+    mapped_relations: list[MappedRelation] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict) -> "AdaptationBlueprint":
@@ -1241,6 +1354,8 @@ class AdaptationBlueprint:
             state_mappings=[AdaptedStateTransition.from_dict(s) for s in d.get("state_mappings", [])],
             style_inheritance=d.get("style_inheritance", ""),
             entities=[EntityCard.from_dict(e) for e in d.get("entities", [])],
+            mapped_particles=[MappedParticle.from_dict(x) for x in d.get("mapped_particles", [])],
+            mapped_relations=[MappedRelation.from_dict(x) for x in d.get("mapped_relations", [])],
         )
 
     def to_dict(self) -> dict:
@@ -1253,6 +1368,8 @@ class AdaptationBlueprint:
             "state_mappings": [s.to_dict() for s in self.state_mappings],
             "style_inheritance": self.style_inheritance,
             "entities": [e.to_dict() for e in self.entities],
+            "mapped_particles": [x.to_dict() for x in self.mapped_particles],
+            "mapped_relations": [x.to_dict() for x in self.mapped_relations],
         }
 
     def to_json(self, indent: int = 2) -> str:

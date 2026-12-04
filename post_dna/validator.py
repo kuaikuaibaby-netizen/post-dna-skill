@@ -782,11 +782,80 @@ class IRValidator:
         # ── 原帖表面母题禁词（防同义词洗场景） ──
         self._check_surface_motifs(draft_text, source_ir, r)
 
-        # ── 角色身份锚定（防角色悬空） ──
+        # ── 角色身份锚定 + 粒子图编译（需要 blueprint） ──
         if blueprint is not None:
             self._check_entity_anchors(draft_text, blueprint, r)
+            self._check_particle_graph(draft_text, source_ir, blueprint, r)
 
         return r
+
+    # ── 粒子图编译硬校验 ──
+
+    def _check_particle_graph(self, draft_text: str, source_ir, blueprint, r: ValidationResult):
+        """原子功能粒子图编译校验：源 IR 的 particles/relations 在新题材中是否
+        逐 ID 等价。
+
+        四道硬约束，缺任一直接 error：
+          1. 完整性：mapped_particles 必须覆盖源 particles 的每一颗
+          2. 关系覆盖：mapped_relations 必须覆盖源 relations 的每一条边
+          3. 表层销毁：新粒子的 surface_value 严禁命中原帖的 surface_motifs
+          4. 降级检查：disposition 为非 exact 的粒子必须给出原因
+        """
+        src_particles = getattr(source_ir, "particles", [])
+        src_relations = getattr(source_ir, "relations", [])
+        if not src_particles:
+            return  # 源侧无粒子表（旧 IR），不参与编译检查
+
+        mp = getattr(blueprint, "mapped_particles", []) or []
+        mr = getattr(blueprint, "mapped_relations", []) or []
+        motifs = getattr(source_ir, "surface_motifs", []) or []
+
+        mp_by_id = {x.source_id: x for x in mp}
+        mr_set = {(x.source_id, x.target_id) for x in mr}
+
+        # ── 1. 完整性 ──
+        missing_p = [p.id for p in src_particles if p.id not in mp_by_id]
+        if missing_p:
+            r.add_error(
+                f"粒子图不完整：源 IR 的 {len(src_particles)} 颗粒子中，"
+                f"有 {len(missing_p)} 颗未映射（{'/'.join(missing_p)}）——"
+                f"缺一颗粒子即判失败"
+            )
+
+        # ── 2. 关系覆盖 ──
+        missing_r = [f"{x.source_id}→{x.target_id}" for x in src_relations
+                     if (x.source_id, x.target_id) not in mr_set]
+        if missing_r:
+            r.add_error(
+                f"粒子关系不完整：源 IR 的 {len(src_relations)} 条边中，"
+                f"有 {len(missing_r)} 条未覆盖（{'/'.join(missing_r)}）——"
+                f"断一条边即判失败"
+            )
+
+        # ── 3. 表层销毁 ──
+        for p in src_particles:
+            mp_entry = mp_by_id.get(p.id)
+            if not mp_entry:
+                continue
+            nsv = getattr(mp_entry, "new_surface_value", "") or ""
+            hit = [m for m in motifs if m and m in nsv]
+            if hit:
+                r.add_error(
+                    f"粒子 {p.id} 表层洗稿：新载体「{nsv[:40]}」命中"
+                    f"原帖表面母题（{'/'.join(hit)}）。必须整体重构物理世界，"
+                    f"而不是换近义词"
+                )
+
+        # ── 4. 降级检查 ──
+        for p in src_particles:
+            mp_entry = mp_by_id.get(p.id)
+            if not mp_entry:
+                continue
+            disp = getattr(mp_entry, "disposition", "exact") or "exact"
+            if disp != "exact" and not getattr(mp_entry, "invariant_check", ""):
+                r.add_warning(
+                    f"粒子 {p.id} 标记为 {disp}，但未填写 invariant_check 说明原因"
+                )
 
     # ── 原帖表面母题禁词（防「同义词洗场景」） ──
 

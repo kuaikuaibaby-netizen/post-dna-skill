@@ -109,5 +109,75 @@
       "intro_anchor": "坐我旁边的同事"
     }
   ],
-  "style_inheritance": "继承源帖 first_person 视角、colloquial 语域、[场景]+[被安排的边缘位置] 开篇、[退还凭证动作]+[一句留白软刀子] 收束。场景与道具全部清零：原帖的家里/厨房/餐桌/围裙/见面红包/中控台一项不留，全部替换为包厢/饭局/入职确认函/引荐人。"
+  "style_inheritance": "继承源帖 first_person 视角、colloquial 语域、[场景]+[被安排的边缘位置] 开篇、[退还凭证动作]+[一句留白软刀子] 收束。场景与道具全部清零：原帖的家里/厨房/餐桌/围裙/见面红包/中控台一项不留，全部替换为包厢/饭局/入职确认函/引荐人。",
+  "mapped_particles": [
+    {
+      "source_id": "P1",
+      "new_surface_value": "终面拿到核心岗口头Offer，入职前一天受邀参加团队项目庆功饭局",
+      "invariant_check": "✅ 签约前=尚未绑定，拥有零成本退场权",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P2",
+      "new_surface_value": "主角提前做完竞品分析笔记，兴致勃勃赴约",
+      "invariant_check": "✅ 证明主角原本带着诚意想入职，排除挑刺借口",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P3",
+      "new_surface_value": "部门总监和两位副总监在主位推杯换盏，拉着主角画饼'进来就是核心骨干'",
+      "invariant_check": "✅ 在局内享受红利的规则制定方，把压榨视为理所当然",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P4",
+      "new_surface_value": "坐在角落、带了五年核心线的资深架构师老周（总监刚亲口说'明年你就接老周这条线'）",
+      "invariant_check": "✅ 比主角早入局+完全相同生态位+被显式对标绑定",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P5",
+      "new_surface_value": "老周孩子发烧正要起身，总监眼皮没抬按住他：'客户演示版明早要，你今晚在工位盯完再回，老周惯了'——全桌没人觉得不对",
+      "invariant_check": "✅ 该生态位的真实日常代价+全员习以为常（'老周惯了，核心都这样'）",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P6",
+      "new_surface_value": "入职前刚领的电子签待确认Offer/预发工牌与迎新礼盒",
+      "invariant_check": "✅ 代表'正式纳入局内'的实体凭证，收下=默许入局，退回=体面否决",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P7",
+      "new_surface_value": "散场把未签字的录用函递回给HR，笑着说：'周哥真能扛，不过我手机晚上十点准时关机'",
+      "invariant_check": "✅ 只评论表层能力+不点破压榨+划清边界——软刀子收束",
+      "disposition": "exact"
+    }
+  ],
+  "mapped_relations": [
+    {
+      "source_id": "P4",
+      "target_id": "protagonist",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "P3",
+      "target_id": "P4",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "protagonist",
+      "target_id": "P6",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "P7",
+      "target_id": "P5",
+      "mapped": true,
+      "downgrade": false
+    }
+  ]
 }
