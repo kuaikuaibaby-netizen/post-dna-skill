@@ -153,6 +153,48 @@ def cmd_validate_draft(args) -> int:
     return 0 if not result.errors else 1
 
 
+def cmd_rank_drafts(args) -> int:
+    """System-1 候选草稿排序。
+
+    只做相对排序：决定哪几版送入 Step 4 盲审，不做绝对 pass/fail。
+    小模型校准差（Laya ECE 0.130），绝对分会误杀——围巾真爆款在它这里只有 15.8/40。
+    """
+    from post_dna.system1 import System1Client
+
+    client = System1Client.from_config()
+
+    if args.health:
+        emit({"ok": client.healthy(), "backend": client.backend, "endpoint": client.endpoint})
+        return 0
+
+    items = []
+    for d in args.drafts:
+        path = Path(d).expanduser()
+        if not path.exists():
+            fail(f"草稿不存在: {path}")
+        items.append((path.stem, path.read_text(encoding="utf-8")))
+
+    ranked = client.rank(items)
+    degenerate = ranked[0]["degenerate"] if ranked else False
+
+    emit({
+        "ok": not degenerate and not any(x.get("error") for x in ranked),
+        "backend": client.backend,
+        "spread": ranked[0]["spread"] if ranked else 0,
+        "degenerate": degenerate,
+        "note": (
+            "离散度过低：本批样本上该后端没有分辨力，排序结果不可用"
+            if degenerate else "按总分降序"
+        ),
+        "ranking": [
+            {"rank": i + 1, "name": x["name"], "total": round(x["total"], 2),
+             "error": x["error"]}
+            for i, x in enumerate(ranked)
+        ],
+    })
+    return 0 if not degenerate else 1
+
+
 def cmd_genres(args) -> int:
     from post_dna.models import load_genres
     genres = load_genres()
@@ -214,6 +256,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--blueprint", dest="blueprint_file", default=None,
                    help="改编蓝图 JSON（提供后校验粒子落地与角色锚定）")
     p.set_defaults(func=cmd_validate_draft)
+
+    p = sub.add_parser("rank-drafts", help="用 System-1 给候选草稿排序")
+    p.add_argument("drafts", nargs="+", help="草稿文件路径（可多个）")
+    p.add_argument("--health", action="store_true", help="仅探测后端可用性")
+    p.set_defaults(func=cmd_rank_drafts)
 
     p = sub.add_parser("genres", help="列体裁路由表")
     p.set_defaults(func=cmd_genres)

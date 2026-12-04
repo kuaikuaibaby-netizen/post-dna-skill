@@ -1,0 +1,53 @@
+# system1.yaml — System-1 决策模型配置
+#
+# 用途：候选草稿排序（Step 3.5）。只做相对排序，不做绝对判定。
+#
+# 换模型 = 改 active + 加一段 backends，代码不动。
+#
+# 实测记录（v1/v2/v3 人工仲裁样本）：
+#   laya (421M ModernBERT)   排序正确，离散度 3.40   ← 当前
+#   qwen2.5-7b 生成式        三版同分 8.0，离散度 0
+#   qwen2.5-7b 分维度        三版同分 18，离散度 0
+#   结论：相对排序要用 typed-score 模型，生成式模型打分回归众数。
+#
+# S1Bench（第三方基准，6 子集 ×1999 条）参考值：
+#   Jev 1.13.0      0.775  ECE 0.076   （闭源锚点）
+#   reflex-4b       0.719  ECE 0.085
+#   decider-2b      0.703  ECE 0.114
+#   jeff-gpu        0.664  ECE 0.050
+#   laya            0.625  ECE 0.130   ← 分类任务偏弱
+#   注：S1Bench 测英文分类，我们不测这个；但 ECE 0.130 说明绝对分不可信。
+
+system1:
+  # 当前启用的后端
+  active: laya
+
+  # 离散度下限：低于此值说明该批样本上没有分辨力（排序结果不可用）
+  # Laya 实测 3.40，留足余量
+  min_spread: 0.5
+
+  backends:
+
+    # ── Laya：已在本地运行，26ms，零成本 ──
+    laya:
+      type: laya
+      endpoint: "http://127.0.0.1:8877/v1/predict"
+      schema: viral
+      timeout: 30
+      note: "421M ModernBERT。分类弱（S1Bench 0.625）但相对排序有效。"
+
+    # ── 预留：Kev-4B / Kev-9B（GGUF，需先 ollama pull）──
+    # kev-4b:
+    #   type: systemone
+    #   endpoint: "http://127.0.0.1:8878/v1/systemone"
+    #   schema: viral
+    #   timeout: 60
+    #   note: "ggml-org/Kev-4B-GGUF Q4_K_M ≈2.5GB。S1Bench 同族 Kev 系 0.70+。"
+
+    # ── 预留：Clef-flash（Cloudflare，尚未上 HuggingFace）──
+    # clef-flash:
+    #   type: systemone
+    #   endpoint: "http://127.0.0.1:8879/v1/systemone"
+    #   schema: viral
+    #   timeout: 60
+    #   note: "Qwen3.5-9B 微调，中文语境强。等权重开放后接入。"
