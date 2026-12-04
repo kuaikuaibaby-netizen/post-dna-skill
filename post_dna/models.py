@@ -62,6 +62,18 @@ class RelationStructure:
             identity_boundary=d.get("identity_boundary", ""),
         )
 
+    def to_dict(self) -> dict:
+        return {
+            "mediated_by": self.mediated_by,
+            "necessity": self.necessity,
+            "exit_cost": self.exit_cost,
+            "identity_boundary": self.identity_boundary,
+        }
+
+    def is_empty(self) -> bool:
+        return not any([self.mediated_by, self.necessity,
+                        self.exit_cost, self.identity_boundary])
+
 
 @dataclass
 class ActionMechanics:
@@ -83,6 +95,19 @@ class ActionMechanics:
             departing_party=d.get("departing_party", ""),
             space_ownership=d.get("space_ownership", ""),
         )
+
+    def to_dict(self) -> dict:
+        return {
+            "cutoff_scope": self.cutoff_scope,
+            "preconditions": self.preconditions,
+            "cost_bearer": self.cost_bearer,
+            "departing_party": self.departing_party,
+            "space_ownership": self.space_ownership,
+        }
+
+    def is_empty(self) -> bool:
+        return not any([self.cutoff_scope, self.preconditions, self.cost_bearer,
+                        self.departing_party, self.space_ownership])
 
 
 @dataclass
@@ -626,6 +651,7 @@ class PostDNA:
         """导出为字典（与用户的 JSON Schema 对齐）"""
         return {
             "dna_id": self.dna_id,
+            "original_text": self.original_text,
             "topic": self.topic,
             "viral_drivers": {
                 "ambiguity_gap": self.viral_drivers.ambiguity_gap,
@@ -644,19 +670,16 @@ class PostDNA:
                         "concrete_value": f.concrete_value,
                         "implied_meaning": f.implied_meaning,
                         "replace_risk": f.replace_risk,
-                        "relation_structure": {
-                            "mediated_by": f.relation_structure.mediated_by,
-                            "necessity": f.relation_structure.necessity,
-                            "exit_cost": f.relation_structure.exit_cost,
-                            "identity_boundary": f.relation_structure.identity_boundary,
-                        } if f.relation_structure else None,
-                        "action_mechanics": {
-                            "cutoff_scope": f.action_mechanics.cutoff_scope,
-                            "preconditions": f.action_mechanics.preconditions,
-                            "cost_bearer": f.action_mechanics.cost_bearer,
-                            "departing_party": f.action_mechanics.departing_party,
-                            "space_ownership": f.action_mechanics.space_ownership,
-                        } if f.action_mechanics else None,
+                        "relation_structure": (
+                            f.relation_structure.to_dict()
+                            if f.relation_structure and not f.relation_structure.is_empty()
+                            else None
+                        ),
+                        "action_mechanics": (
+                            f.action_mechanics.to_dict()
+                            if f.action_mechanics and not f.action_mechanics.is_empty()
+                            else None
+                        ),
                     }
                     for f in self.engine_and_fuel.fuel_factors
                 ],

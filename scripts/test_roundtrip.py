@@ -13,12 +13,13 @@ from post_dna.paths import DNA_LIBRARY
 from post_dna.generator import Generator
 
 
-def test_round_trip(dna: PostDNA) -> tuple[bool, str]:
-    """用 tension_level=original 的 bundle 生成，断言与原帖一致"""
+def test_round_trip(dna: PostDNA) -> tuple[bool | None, str]:
+    """用 tension_level=original 的 bundle 生成，断言与原帖一致。
+    返回 (ok, msg)。ok=None 表示跳过（无 original 题材包，不算失败）。"""
     original = dna.render().strip()
     orig_bundles = [b for b in dna.theme_bundles if b.tension_level == "original"]
     if not orig_bundles:
-        return False, "无 tension_level=original 的题材包，跳过"
+        return None, "无 tension_level=original 的题材包，跳过"
 
     gen = Generator(dna, random_seed=1)
     result = gen.generate_with_bundle(bundle=orig_bundles[0])
@@ -45,19 +46,24 @@ def main():
 
     passed = 0
     failed = 0
+    skipped = 0
     for path in sorted(DNA_LIBRARY.glob("*.yaml")):
         dna = PostDNA.from_yaml(path)
         ok, msg = test_round_trip(dna)
-        status = "✅" if ok else "❌"
-        print(f"{status} {dna.dna_id} ({path.name})")
-        print(f"   {msg}")
-        if ok:
+        if ok is None:
+            status = "⏭"
+            skipped += 1
+        elif ok:
+            status = "✅"
             passed += 1
         else:
+            status = "❌"
             failed += 1
+        print(f"{status} {dna.dna_id} ({path.name})")
+        print(f"   {msg}")
 
     print(f"\n{'='*50}")
-    print(f"结果: {passed} 通过, {failed} 失败")
+    print(f"结果: {passed} 通过, {failed} 失败, {skipped} 跳过")
     return 0 if failed == 0 else 1
 
 
