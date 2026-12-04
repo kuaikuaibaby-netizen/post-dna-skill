@@ -92,7 +92,44 @@ def main():
     if caught4:
         ok_all = False
 
-    # ── 5. 向后兼容：不传 blueprint 不报错 ──
+    # ── 5. track_binding 未声明 → warning ──
+    print("\n── 5. 角色未声明 track_binding → 应报 warning ──")
+    bp5 = AdaptationBlueprint(blueprint_id="b", entities=[
+        EntityCard(name="老陈", structural_role="镜像前辈",
+                   relation_to_protagonist="未来镜像位", intro_anchor="")])
+    res5 = validate_adapted_post("老陈今天又被叫回来加班。", ir3, bp5)
+    caught5 = any("轨道绑定未声明" in w for w in res5.warnings)
+    print(f"  {'✅' if caught5 else '❌'} warning 触发")
+    if not caught5:
+        ok_all = False
+        for w in res5.warnings:
+            print(f"      {w[:80]}")
+
+    # ── 6. track_binding 非法取值 → warning ──
+    print("\n── 6. track_binding 取值非法 → 应报 warning ──")
+    bp6 = AdaptationBlueprint(blueprint_id="b", entities=[
+        EntityCard(name="老陈", structural_role="镜像前辈",
+                   relation_to_protagonist="未来镜像位", track_binding="随便写的",
+                   intro_anchor="")])
+    res6 = validate_adapted_post("老陈今天又被叫回来加班。", ir3, bp6)
+    caught6 = any("轨道绑定取值非法" in w for w in res6.warnings)
+    print(f"  {'✅' if caught6 else '❌'} warning 触发")
+    if not caught6:
+        ok_all = False
+
+    # ── 7. 入职前夕镜像预警（重做版）→ 应 0 error ──
+    print("\n── 7. 入职前夕镜像预警（重做版）→ 应通过 ──")
+    bp7 = AdaptationBlueprint.from_dict(json.loads(
+        (BASE / "blueprint_offer_eve.json").read_text()))
+    good7 = (BASE / "draft_offer_eve.txt").read_text()
+    res7 = validate_adapted_post(good7, ir, bp7)
+    print(f"  {'✅' if not res7.errors else '❌'} errors={len(res7.errors)} warnings={len(res7.warnings)}")
+    if res7.errors:
+        ok_all = False
+        for e in res7.errors[:3]:
+            print(f"      {e[:80]}")
+
+    # ── 8. 向后兼容：不传 blueprint 不报错 ──
     print("\n── 5. 不传 blueprint（旧调用方式）→ 兼容 ──")
     res5 = validate_adapted_post(good, ir)
     entity_errs5 = [e for e in res5.errors if "角色悬空" in e]

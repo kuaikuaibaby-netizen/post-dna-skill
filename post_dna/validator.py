@@ -806,6 +806,20 @@ class IRValidator:
             name = getattr(card, "name", "") or ""
             anchor = getattr(card, "intro_anchor", "") or ""
             role = getattr(card, "structural_role", "") or ""
+            binding = getattr(card, "track_binding", "") or ""
+
+            # ── 轨道绑定声明（防「偶发怪事」冒充制度常态）──
+            if role and not binding:
+                r.add_warning(
+                    f"轨道绑定未声明：实体「{name}」（{role}）没有填写 track_binding——"
+                    f"必须说明TA与主角是同一轨道/权力从属/利益共生，还是仅偶发交集。"
+                    f"未声明时容易把偶发怪事当成制度常态来写"
+                )
+            elif binding and binding not in getattr(card, "TRACK_BINDINGS", ()):
+                r.add_warning(
+                    f"轨道绑定取值非法：实体「{name}」的 track_binding=「{binding}」，"
+                    f"应为 same_track / power_subordinate / interest_symbiosis / none"
+                )
 
             if anchor:
                 # 祖先剥离标点后比对，容忍标点差异

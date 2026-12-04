@@ -1,0 +1,113 @@
+{
+  "blueprint_id": "offer_eve_mirror_warning",
+  "source_ir_id": "boyfriend_family_dinner",
+  "new_topic": "入职前迎新局上老板当众把主角对标成核心标杆老陈，主角亲眼看见老陈在正常职场机制下被理所当然压榨、全员习以为常，散场把未签字的入职确认函递回给引荐人",
+  "new_engine_tag": "身份错位",
+  "beat_mappings": [
+    {
+      "source_beat_id": "B01",
+      "new_surface_fact": "入职前的迎新局，我提着两瓶酒到包厢，被安排在靠门的加座；引荐我的师兄已经到了，坐我旁边的同事在刷手机",
+      "new_implied_derivation": "人还没正式入职，位置先摆到了边缘——新人被安置在这个部门的边缘，而已经是核心的人自成圈子",
+      "info_drop": "边缘化的伏笔：谁在忙、谁在闲，一眼可见",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 入职前迎新局真实存在；座次文化真实；新人坐加座真实。"
+    },
+    {
+      "source_beat_id": "B02",
+      "new_surface_fact": "开饭前老板举起杯，当着一桌人说：小陈，好好干，明年底这个位置就是你的——跟我身边这位陈哥一样，部门核心，什么都能扛",
+      "new_implied_derivation": "老板当面把我和老陈绑在同一条轨道上——明年的老陈就是明年的我。这不是夸奖，是明确宣布了这条赛道的终点长什么样",
+      "info_drop": "轨道被显式锁死：镜像关系不是读者猜的，是老板亲口说的",
+      "keep_implicit": false,
+      "feasibility_check": "✅ 老板在迎新局上用标杆员工画饼，是职场真实话术，且能在一句话里完成轨道绑定。"
+    },
+    {
+      "source_beat_id": "B03",
+      "new_surface_fact": "酒过一半，陈哥的手机响了——他下午刚做完胆囊手术，跟医生请了半天假来陪女儿过生日。老板在电话里喊得全桌都听得见：方案甲方明天要看，你现在改一版发我。陈哥应了一声就起身，把没动的半碗饭推到一边",
+      "new_implied_derivation": "刚做完手术、正在陪女儿过生日，被一个电话叫回来——不是老板坏，是这套机制本来就假定他会在。全桌没人觉得不对，这才是最可怕的地方",
+      "info_drop": "镜像现形：标杆的今天就是我的明天，而且这是常态不是意外",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 核心骨干被节假日/病假期间叫回来赶方案，是真实且普遍的职场常态，不是偶发怪事。"
+    },
+    {
+      "source_beat_id": "B04",
+      "new_surface_fact": "陈哥走后，坐我旁边的同事笑着给我添了杯茶：习惯就好，陈哥这人扛得住，核心骨干都这样。老板补了一句：所以我才说他什么都能扛",
+      "new_implied_derivation": "「核心骨干都这样」=把这个处境制度化了。不是陈哥倒霉，是这条赛道的标配。同事的云淡风轻说明他已经完全内化",
+      "info_drop": "制度常态确认：压榨不是意外，是这条路的标准配置",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 老员工用「都这样」安抚新人是真实职场话术。"
+    },
+    {
+      "source_beat_id": "B05",
+      "new_surface_fact": "散场时我把那份还没签字的入职确认函递回给师兄，说我再想想。他愣了一下，问我想什么",
+      "new_implied_derivation": "入职确认函=入局契约本身，没签字就等于还没上船。递回去=在签约前夕主动撤离。这不是抱怨也不是谈判，是把决定权收回自己手里",
+      "info_drop": "退场动作：拒绝入局，且时间点精确卡在签约前",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 未签字的入职确认函是真实的入局契约；签约前反悔是真实且完全合法的动作。"
+    },
+    {
+      "source_beat_id": "B06",
+      "new_surface_fact": "我说：陈哥挺好的，就是晚上十点后我不看手机",
+      "new_implied_derivation": "不说「你们压榨人」，只说自己的边界。这句话同时回答了三个问题：我看懂了、我不接受、我不指责。留白到底",
+      "info_drop": "软刀子收束：把拒绝包装成个人习惯，对方无从反驳",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 用个人边界表达拒绝，是职场里最体面也最难反驳的表态方式。"
+    }
+  ],
+  "state_mappings": [
+    {
+      "new_entity": "我（准入职者）",
+      "new_from_state": "拿到核心岗 Offer，入职确认函还没签字——还在入局门槛之外",
+      "new_trigger_action": "迎新局上被老板对标成老陈，并目睹老陈术后被叫回来赶方案、全员习以为常",
+      "new_to_state": "在签约前把入职确认函递回，主动退出这条轨道",
+      "new_constraint": "轨道必然性成立：老板亲口把我绑上老陈那条路，而老陈的今天就是这条路的标准终点。退场发生在签字之前，所以退还凭证=实质拒绝入局",
+      "feasibility_check": "✅ 三条全闭合：轨道由老板话术显式建立；时点在签约前；退确认函=法律意义上拒绝入职。"
+    },
+    {
+      "new_entity": "老陈（核心标杆 / 镜像位）",
+      "new_from_state": "部门公认核心骨干，被老板当作招人招牌",
+      "new_trigger_action": "术后请假陪女儿过生日期间，被老板一个电话叫回来赶方案",
+      "new_to_state": "应声起身，把半碗饭推到一边（他没有反抗，这才是最冷的地方）",
+      "new_constraint": "他不是受害者姿态，而是已经内化。旁人一句「核心骨干都这样」把这件事制度化了",
+      "feasibility_check": "✅ 核心骨干全年无休、节假日被召回，是该领域的结构性常态，不是作者编的极端案例。"
+    },
+    {
+      "new_entity": "入职确认函",
+      "new_from_state": "公司发给准员工的入局契约，尚未签字",
+      "new_trigger_action": "在签约前夕被递回给引荐人",
+      "new_to_state": "契约退回=拒绝入局",
+      "new_constraint": "信物归还比任何语言表态都硬——没有争吵、没有解释，只是把契约还回去",
+      "feasibility_check": "✅ 道具替换合规：原帖见面红包=准儿媳的契约象征；职场对应入职确认函=入局契约，功能位完全对等。"
+    }
+  ],
+  "entities": [
+    {
+      "name": "师兄",
+      "structural_role": "系统引入者",
+      "relation_to_protagonist": "内推我拿到这个 Offer 的人，我进不进这个部门，他的面子和人情都绑在里面",
+      "track_binding": "interest_symbiosis",
+      "intro_anchor": "内推进来的师兄"
+    },
+    {
+      "name": "老陈",
+      "structural_role": "镜像前辈",
+      "relation_to_protagonist": "主角进入该系统后的未来镜像位——老板亲口说'明年底你就是下一个老陈'，他的今天即我的明天",
+      "track_binding": "same_track",
+      "intro_anchor": "跟老板干了七年的老陈"
+    },
+    {
+      "name": "老板",
+      "structural_role": "权威者",
+      "relation_to_protagonist": "掌握我能否入局与入局后待遇的人，也是这条赛道的规则制定者",
+      "track_binding": "power_subordinate",
+      "intro_anchor": "部门老板"
+    },
+    {
+      "name": "同事",
+      "structural_role": "制度常态的默认执行者",
+      "relation_to_protagonist": "比我早几年在这条轨道上的人，负责用「都这样」把异常说成正常",
+      "track_binding": "same_track",
+      "intro_anchor": "坐我旁边的同事"
+    }
+  ],
+  "style_inheritance": "继承源帖 first_person 视角、colloquial 语域、[场景]+[被安排的边缘位置] 开篇、[退还凭证动作]+[一句留白软刀子] 收束。场景与道具全部清零：原帖的家里/厨房/餐桌/围裙/见面红包/中控台一项不留，全部替换为包厢/饭局/入职确认函/引荐人。"
+}

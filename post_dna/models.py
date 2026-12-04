@@ -1052,9 +1052,19 @@ class EntityCard:
     """
     name: str = ""                      # 称谓，如「嫂子」「王哥」
     structural_role: str = ""           # 抽象叙事位阶：镜像前辈 | 系统引入者 | 权威者 | 信物传递者
-    relation_to_protagonist: str = ""   # 与主角的绑定关系，如「比我早几年入局的同路人」
+    relation_to_protagonist: str = ""   # ★ 制度/轨道绑定关系，不能只写泛称
+    #   反例（不足）：「同事」「领导」「比我早几年入局」
+    #   正例（充分）：「主角进入该系统后的未来镜像位——她的今天即我的明天」
+    #                「掌握我录用决定权的人，我能否入局由他单方面决定」
+    track_binding: str = ""             # ★ 绑定类型枚举：
+    #   same_track          同一条不可逆轨道（她的今天=我的明天）
+    #   power_subordinate   单向权力从属（他决定我能否入局）
+    #   interest_symbiosis  利益共生（拆伙即双方受损）
+    #   none                无制度性绑定（仅偶发交集）
     intro_anchor: str = ""              # 首次出场的身份锚定短语；称谓自身自解释时可留空
     # 例：'带了五年项目的老员工琳姐' —— 正文必须原样出现该短语
+
+    TRACK_BINDINGS = ("same_track", "power_subordinate", "interest_symbiosis", "none")
 
     @classmethod
     def from_dict(cls, d: dict) -> "EntityCard":
@@ -1064,6 +1074,7 @@ class EntityCard:
             name=d.get("name", ""),
             structural_role=d.get("structural_role", ""),
             relation_to_protagonist=d.get("relation_to_protagonist", ""),
+            track_binding=d.get("track_binding", ""),
             intro_anchor=d.get("intro_anchor", ""),
         )
 
@@ -1072,12 +1083,14 @@ class EntityCard:
             "name": self.name,
             "structural_role": self.structural_role,
             "relation_to_protagonist": self.relation_to_protagonist,
+            "track_binding": self.track_binding,
             "intro_anchor": self.intro_anchor,
         }
 
     def is_empty(self) -> bool:
         return not any([self.name, self.structural_role,
-                        self.relation_to_protagonist, self.intro_anchor])
+                        self.relation_to_protagonist, self.track_binding,
+                        self.intro_anchor])
 
 
 @dataclass

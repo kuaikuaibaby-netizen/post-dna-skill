@@ -68,19 +68,22 @@
       "name": "师兄",
       "structural_role": "系统引入者",
       "relation_to_protagonist": "内推我进这家公司的直属前辈，也是把我带进这个部门的人",
-      "intro_anchor": "内推进来的师兄"
+      "intro_anchor": "内推进来的师兄",
+      "track_binding": "interest_symbiosis"
     },
     {
       "name": "主管",
       "structural_role": "镜像前辈",
       "relation_to_protagonist": "这个部门里资历最深的人，也是带了我三个月的人——她的今天就是我的明天",
-      "intro_anchor": "带了我三个月的主管"
+      "intro_anchor": "带了我三个月的主管",
+      "track_binding": "same_track"
     },
     {
       "name": "同事",
       "structural_role": "权威氛围的默认执行者",
       "relation_to_protagonist": "部门里跟我平级的人，负责用「你是新人坐着就行」把规则说出口",
-      "intro_anchor": "坐我旁边的同事"
+      "intro_anchor": "坐我旁边的同事",
+      "track_binding": "same_track"
     }
   ],
   "style_inheritance": "继承源帖 first_person 视角、colloquial 语域、[场景]+[被安排的边缘位置] 开篇结构、[退还凭证动作]+[一句未来承诺] 的短句收束。场景与道具全部清零：原帖的厨房/餐桌/围裙/见面红包/中控台里，只有「中控台」作为车内空间被保留（因为它是退还动作的发生地），其余全部替换为职场空间与职场道具。"

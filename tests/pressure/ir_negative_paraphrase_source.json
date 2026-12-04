@@ -71,19 +71,22 @@
       "name": "男友",
       "structural_role": "系统引入者",
       "relation_to_protagonist": "带我进入这个家庭的人，也是我未来的同住者",
-      "intro_anchor": ""
+      "intro_anchor": "",
+      "track_binding": "power_subordinate"
     },
     {
       "name": "嫂子",
       "structural_role": "镜像前辈",
       "relation_to_protagonist": "比我早几年嫁进同一个家庭的女性——她的今天就是我的明天",
-      "intro_anchor": "比我早三年嫁进来的嫂子"
+      "intro_anchor": "比我早三年嫁进来的嫂子",
+      "track_binding": "same_track"
     },
     {
       "name": "阿姨",
       "structural_role": "权威者",
       "relation_to_protagonist": "男友的母亲，这个家的女主人，也是默认这一切合理的人",
-      "intro_anchor": "男友的妈"
+      "intro_anchor": "男友的妈",
+      "track_binding": "power_subordinate"
     }
   ]
 }
