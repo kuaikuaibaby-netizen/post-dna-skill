@@ -586,10 +586,22 @@ def cmd_validate_draft(args: argparse.Namespace) -> int:
     except json.JSONDecodeError as e:
         fail(f"IR JSON 解析失败: {e}", code=1)
 
-    from post_dna.models import NarrativeIR
+    from post_dna.models import NarrativeIR, AdaptationBlueprint
     from post_dna.validator import validate_adapted_post
     ir = NarrativeIR.from_dict(ir_data)
-    result = validate_adapted_post(draft, ir)
+
+    blueprint = None
+    if args.blueprint_file:
+        bp_path = Path(args.blueprint_file).expanduser()
+        if not bp_path.exists():
+            fail(f"Blueprint 文件不存在: {bp_path}", code=1)
+        try:
+            blueprint = AdaptationBlueprint.from_dict(
+                json.loads(bp_path.read_text(encoding="utf-8")))
+        except json.JSONDecodeError as e:
+            fail(f"Blueprint JSON 解析失败: {e}", code=1)
+
+    result = validate_adapted_post(draft, ir, blueprint)
     lines = [ln.strip() for ln in draft.strip().split("\n") if ln.strip()]
     emit({
         "ok": not result.errors,
@@ -605,6 +617,18 @@ def cmd_validate_draft(args: argparse.Namespace) -> int:
             "sentences": len(ir.style.sentence_lengths),
             "avg": ir.style.avg_sentence_chars,
         },
+        "entities": [
+            {
+                "name": e.name,
+                "structural_role": e.structural_role,
+                "intro_anchor": e.intro_anchor,
+                "anchor_present": (
+                    (e.intro_anchor in draft)
+                    or (not e.intro_anchor)
+                ),
+            }
+            for e in (getattr(blueprint, "entities", None) or [])
+        ] if blueprint is not None else [],
     })
     return 0 if not result.errors else 1
 
@@ -686,9 +710,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("ir_file", help="IR JSON 文件路径")
     p.set_defaults(func=cmd_validate_ir)
 
-    p = sub.add_parser("validate-draft", help="校验改编稿（动态节奏 + AI腔 + n-gram查重）")
+    p = sub.add_parser("validate-draft", help="校验改编稿（节奏 + AI腔 + 查重 + 角色锚定）")
     p.add_argument("draft_file", help="草稿文本文件路径")
     p.add_argument("--ir", dest="ir_file", required=True, help="源 IR JSON 文件路径")
+    p.add_argument("--blueprint", dest="blueprint_file", default=None,
+                   help="改编蓝图 JSON（可选；提供后校验角色身份锚定）")
     p.set_defaults(func=cmd_validate_draft)
 
     return parser

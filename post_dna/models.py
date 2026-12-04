@@ -1043,6 +1043,44 @@ class StyleFingerprint:
 
 
 @dataclass
+class EntityCard:
+    """角色定位卡：谁是谁、在新叙事里是否自解释。
+
+    解决的问题：高语境称谓（男友/嫂子）自带关系坐标，换成低语境昵称
+    （王哥/琳姐）后关系信息归零，读者不知道这人是谁、凭什么介入。
+    intro_anchor 强制规定该角色首次出场时必须附带的身份交代短语。
+    """
+    name: str = ""                      # 称谓，如「嫂子」「王哥」
+    structural_role: str = ""           # 抽象叙事位阶：镜像前辈 | 系统引入者 | 权威者 | 信物传递者
+    relation_to_protagonist: str = ""   # 与主角的绑定关系，如「比我早几年入局的同路人」
+    intro_anchor: str = ""              # 首次出场的身份锚定短语；称谓自身自解释时可留空
+    # 例：'带了五年项目的老员工琳姐' —— 正文必须原样出现该短语
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "EntityCard":
+        if not d:
+            return cls()
+        return cls(
+            name=d.get("name", ""),
+            structural_role=d.get("structural_role", ""),
+            relation_to_protagonist=d.get("relation_to_protagonist", ""),
+            intro_anchor=d.get("intro_anchor", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "structural_role": self.structural_role,
+            "relation_to_protagonist": self.relation_to_protagonist,
+            "intro_anchor": self.intro_anchor,
+        }
+
+    def is_empty(self) -> bool:
+        return not any([self.name, self.structural_role,
+                        self.relation_to_protagonist, self.intro_anchor])
+
+
+@dataclass
 class NarrativeIR:
     """一条帖子的完整通用中间表示 — 零 engine_type 分支"""
     ir_id: str = ""
@@ -1052,6 +1090,7 @@ class NarrativeIR:
     beat_sheet: list[BeatEntry] = field(default_factory=list)
     state_graph: list[EntityStateTransition] = field(default_factory=list)
     style: StyleFingerprint = field(default_factory=StyleFingerprint)
+    entities: list[EntityCard] = field(default_factory=list)  # ★ 角色定位表（向后兼容，旧夹具为空）
 
     @classmethod
     def from_dict(cls, d: dict) -> "NarrativeIR":
@@ -1073,6 +1112,7 @@ class NarrativeIR:
             beat_sheet=[BeatEntry.from_dict(b) for b in d.get("beat_sheet", [])],
             state_graph=[EntityStateTransition.from_dict(s) for s in d.get("state_graph", [])],
             style=style,
+            entities=[EntityCard.from_dict(e) for e in d.get("entities", [])],
         )
 
     @classmethod
@@ -1088,6 +1128,7 @@ class NarrativeIR:
             "beat_sheet": [b.to_dict() for b in self.beat_sheet],
             "state_graph": [s.to_dict() for s in self.state_graph],
             "style": self.style.to_dict(),
+            "entities": [e.to_dict() for e in self.entities],
         }
 
     def to_json(self, indent: int = 2) -> str:
@@ -1168,6 +1209,7 @@ class AdaptationBlueprint:
     beat_mappings: list = field(default_factory=list)
     state_mappings: list = field(default_factory=list)
     style_inheritance: str = ""
+    entities: list[EntityCard] = field(default_factory=list)  # ★ 新题材角色定位表
 
     @classmethod
     def from_dict(cls, d: dict) -> "AdaptationBlueprint":
@@ -1179,6 +1221,7 @@ class AdaptationBlueprint:
             beat_mappings=[AdaptedBeat.from_dict(b) for b in d.get("beat_mappings", [])],
             state_mappings=[AdaptedStateTransition.from_dict(s) for s in d.get("state_mappings", [])],
             style_inheritance=d.get("style_inheritance", ""),
+            entities=[EntityCard.from_dict(e) for e in d.get("entities", [])],
         )
 
     def to_dict(self) -> dict:
@@ -1190,6 +1233,7 @@ class AdaptationBlueprint:
             "beat_mappings": [b.to_dict() for b in self.beat_mappings],
             "state_mappings": [s.to_dict() for s in self.state_mappings],
             "style_inheritance": self.style_inheritance,
+            "entities": [e.to_dict() for e in self.entities],
         }
 
     def to_json(self, indent: int = 2) -> str:

@@ -65,5 +65,25 @@
     "register": "colloquial",
     "opener_pattern": "[场景]+[带礼细节]+[被安排的座位]",
     "closer_pattern": "[退还信物动作]+[一句未来承诺]"
-  }
+  },
+  "entities": [
+    {
+      "name": "男友",
+      "structural_role": "系统引入者",
+      "relation_to_protagonist": "带我进入这个家庭的人，也是我未来的同住者",
+      "intro_anchor": ""
+    },
+    {
+      "name": "嫂子",
+      "structural_role": "镜像前辈",
+      "relation_to_protagonist": "比我早几年嫁进同一个家庭的女性——她的今天就是我的明天",
+      "intro_anchor": "比我早三年嫁进来的嫂子"
+    },
+    {
+      "name": "阿姨",
+      "structural_role": "权威者",
+      "relation_to_protagonist": "男友的母亲，这个家的女主人，也是默认这一切合理的人",
+      "intro_anchor": "男友的妈"
+    }
+  ]
 }

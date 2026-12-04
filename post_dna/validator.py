@@ -759,9 +759,9 @@ class IRValidator:
 
         return r
 
-    def validate_adapted_post(self, draft_text: str, source_ir) -> ValidationResult:
+    def validate_adapted_post(self, draft_text: str, source_ir, blueprint=None) -> ValidationResult:
         """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重 + 引号提示。
-        source_ir 提供原始帖的风格基线。"""
+        source_ir 提供原始帖的风格基线；blueprint 提供角色定位表（可选）。"""
         r = ValidationResult()
 
         # ── 视角合规 ──
@@ -779,7 +779,65 @@ class IRValidator:
         # ── 引号提示（规则 #6 辅助） ──
         self._check_quotation_marks(draft_text, r)
 
+        # ── 角色身份锚定（防角色悬空） ──
+        if blueprint is not None:
+            self._check_entity_anchors(draft_text, blueprint, r)
+
         return r
+
+    # ── 角色身份锚定（Issue: 高语境→低语境称谓坍塌） ──
+
+    # 不透明昵称：X哥 / X姐 / 老X / 小X —— 这类称谓自身不携带任何关系信息
+    _BARE_NICKNAME = re.compile(r'^[老小]?\S[哥姐叔姨总工]?$')
+
+    def _check_entity_anchors(self, draft_text: str, blueprint, r: ValidationResult):
+        """校验 blueprint.entities 中每个角色的身份锚定是否在正文落地。
+
+        规则：
+          1. intro_anchor 非空 → 该短语必须逐字出现在正文（error）
+          2. intro_anchor 为空但称谓不透明（X哥/X姐/老X/小X）→ warning
+             （称谓自身不自解释却没给交代，读者不知道这人是谁）
+        """
+        entities = getattr(blueprint, "entities", None) or []
+        if not entities:
+            return
+
+        for card in entities:
+            name = getattr(card, "name", "") or ""
+            anchor = getattr(card, "intro_anchor", "") or ""
+            role = getattr(card, "structural_role", "") or ""
+
+            if anchor:
+                # 祖先剥离标点后比对，容忍标点差异
+                if self._anchor_missing(anchor, draft_text):
+                    r.add_error(
+                        f"角色悬空：实体「{name}」（{role}）的 intro_anchor"
+                        f"「{anchor}」未出现在正文中——首次出场必须交代身份，"
+                        f"严禁裸用称谓"
+                    )
+            else:
+                # 称谓不透明且未给锚点
+                if self._is_opaque_nickname(name) and name in draft_text:
+                    r.add_warning(
+                        f"角色称谓不透明：实体「{name}」（{role}）在正文中出现，"
+                        f"但未提供 intro_anchor——读者无法判断该角色是谁、"
+                        f"凭什么介入；建议在蓝图补齐首次出场的身份交代"
+                    )
+
+    @staticmethod
+    def _anchor_missing(anchor: str, text: str) -> bool:
+        """锚点精确命中检查：先比原串，再比去标点串（容忍标点差异）。"""
+        if anchor in text:
+            return False
+        strip = lambda t: re.sub(r'[^\u4e00-\u9fff]', '', t)
+        return strip(anchor) not in strip(text)
+
+    @classmethod
+    def _is_opaque_nickname(cls, name: str) -> bool:
+        """判断称谓是否不透明：X哥/X姐/老X/小X 这类不带关系信息。"""
+        if not name:
+            return False
+        return bool(re.match(r'^(老\S|小\S|\S{1,2}[哥姐叔姨])$', name))
 
     # ── 1. Schema 合法性 ──
 
@@ -1198,9 +1256,9 @@ def validate_ir(ir) -> ValidationResult:
     return IRValidator().validate(ir)
 
 
-def validate_adapted_post(draft_text: str, source_ir) -> ValidationResult:
-    """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重"""
-    return IRValidator().validate_adapted_post(draft_text, source_ir)
+def validate_adapted_post(draft_text: str, source_ir, blueprint=None) -> ValidationResult:
+    """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重 + 角色锚定"""
+    return IRValidator().validate_adapted_post(draft_text, source_ir, blueprint)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

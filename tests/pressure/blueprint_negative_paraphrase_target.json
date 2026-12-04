@@ -1,0 +1,87 @@
+{
+  "blueprint_id": "onboarding_mirror_warning",
+  "source_ir_id": "boyfriend_family_dinner",
+  "new_topic": "入职三个月被拉进部门庆功饭局，发现资深主管一个人张罗全桌还被当众支使，次日把迎新礼盒退回给内推人，表态不进这个部门",
+  "new_engine_tag": "身份错位",
+  "beat_mappings": [
+    {
+      "source_beat_id": "B01",
+      "new_surface_fact": "部门庆功饭局，我提着两瓶酒进门就被安排在靠门的加座，带我进公司的师兄在一旁跟人碰杯，另一位同事在另一头刷手机",
+      "new_implied_derivation": "客人被安置在边缘位置，其他人自成圈子——新人被隔离在这个部门的核心之外",
+      "info_drop": "边缘化的伏笔：谁在忙、谁在闲，一眼可见",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 部门聚餐的座次文化真实存在，新人被安排加座是常见场景。"
+    },
+    {
+      "source_beat_id": "B02",
+      "new_surface_fact": "开饭前我问了一句：这桌谁张罗的，我去搭把手吧",
+      "new_implied_derivation": "主动提出帮忙=我已经看出这桌菜只有一个人在扛",
+      "info_drop": "试探：帮忙的提议会被如何回应，暴露这个部门的默认规则",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 饭局上新人主动帮忙是真实社交动作。"
+    },
+    {
+      "source_beat_id": "B03",
+      "new_surface_fact": "同事摆手说不用不用，你是新人坐着就行；结果上菜时那位带了我三个月的主管端着最后一道菜从后厨出来，围裙都没解，桌边正好坐满",
+      "new_implied_derivation": "全桌默认她该干活，连座位都没给她留。她是这个部门里最资深的人，却也是唯一站着的人",
+      "info_drop": "镜像预警顶点：她的今天就是我的明天",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 资深员工被默认为饭局操办者在职场真实普遍；圆桌坐满不留位是常见细节。"
+    },
+    {
+      "source_beat_id": "B04",
+      "new_surface_fact": "上车后我把迎新礼盒原封不动放回师兄的中控台。他刚系好安全带，问我怎么了",
+      "new_implied_derivation": "迎新礼盒=这个部门接纳我的凭证，退回即拒绝进入。放在内推人车里=我把决定直接交还到带我进来的人手上",
+      "info_drop": "立场宣示：我不进这个部门",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 迎新礼盒是真实职场道具；内推人开车送新人回家是真实场景；退回礼盒的象征意义成立。"
+    }
+  ],
+  "state_mappings": [
+    {
+      "new_entity": "我（新人）",
+      "new_from_state": "入职三个月，被师兄内推进这个部门，对这个部门抱有期待",
+      "new_trigger_action": "庆功饭局上目睹唯一站着上菜的是带了自己三个月的主管",
+      "new_to_state": "把迎新礼盒退回内推人车上，决定不进这个部门",
+      "new_constraint": "镜像预警：主管今天的位置就是我的明天。退回礼盒=当场撤销对部门的接纳",
+      "feasibility_check": "✅ 职场新人看到前辈被系统性消耗而产生退意，是真实且强烈的心态转折。"
+    },
+    {
+      "new_entity": "带教主管（镜像前辈）",
+      "new_from_state": "部门里资历最深、带我三个月的人",
+      "new_trigger_action": "被全桌默认为操办者，独自在后厨干活直到最后一道菜",
+      "new_to_state": "端着菜出来时桌边已无座位（她没有反抗，这更可怕）",
+      "new_constraint": "她的沉默=这套规则已经内化到她本人身上。她不是受害者姿态，是最令人胆寒的部分",
+      "feasibility_check": "✅ 资深女性员工承担隐形劳动是真实职场现象。"
+    },
+    {
+      "new_entity": "迎新礼盒",
+      "new_from_state": "部门发给新人的接纳凭证",
+      "new_trigger_action": "被原封不动放回师兄的中控台",
+      "new_to_state": "凭证退回=拒绝进入这个部门",
+      "new_constraint": "信物归还比任何语言表态都硬——没有争吵、没有解释，只是把东西还回去",
+      "feasibility_check": "✅ 道具替换合规：原帖是见面红包，职场对应迎新礼盒，均为「接纳凭证」功能位。"
+    }
+  ],
+  "entities": [
+    {
+      "name": "师兄",
+      "structural_role": "系统引入者",
+      "relation_to_protagonist": "内推我进这家公司的直属前辈，也是把我带进这个部门的人",
+      "intro_anchor": "内推进来的师兄"
+    },
+    {
+      "name": "主管",
+      "structural_role": "镜像前辈",
+      "relation_to_protagonist": "这个部门里资历最深的人，也是带了我三个月的人——她的今天就是我的明天",
+      "intro_anchor": "带了我三个月的主管"
+    },
+    {
+      "name": "同事",
+      "structural_role": "权威氛围的默认执行者",
+      "relation_to_protagonist": "部门里跟我平级的人，负责用「你是新人坐着就行」把规则说出口",
+      "intro_anchor": "坐我旁边的同事"
+    }
+  ],
+  "style_inheritance": "继承源帖 first_person 视角、colloquial 语域、[场景]+[被安排的边缘位置] 开篇结构、[退还凭证动作]+[一句未来承诺] 的短句收束。场景与道具全部清零：原帖的厨房/餐桌/围裙/见面红包/中控台里，只有「中控台」作为车内空间被保留（因为它是退还动作的发生地），其余全部替换为职场空间与职场道具。"
+}
