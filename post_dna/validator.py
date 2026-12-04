@@ -114,32 +114,34 @@ class IRValidator:
         return r
 
     def validate_adapted_post(self, draft_text: str, source_ir, blueprint=None) -> ValidationResult:
-        """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重 + 引号提示。
-        source_ir 提供原始帖的风格基线；blueprint 提供角色定位表（可选）。"""
+        """改编稿校验 —— 代码只守 3 条红线，网感交给 Step 4 盲审。
+
+        红线 1 防洗稿：字面重合、连续照抄、同义词换场景
+        红线 2 硬锚点：粒子落地、角色锚定、视角声明、蓝图完整性
+        红线 3 机器味：AI 腔 / 说教词黑名单
+
+        降级为 warning（不进 error，不打回）：
+          节奏句长 —— 属于网感判断，代码只能提醒，最终由盲审判定
+          引号标点 —— 手工可补，不值得阻塞流水线
+        """
         r = ValidationResult()
 
-        # ── 视角合规 ──
-        self._check_perspective_taboos(draft_text, source_ir.style.perspective, r)
-
-        # ── 动态句长节奏（对照源 IR 的风格基线） ──
-        self._check_rhythm_dynamic(draft_text, source_ir, r)
-
-        # ── 全局 AI 腔黑名单 ──
-        self._check_ai_cliches(draft_text, r)
-
-        # ── n-gram 查重（防洗稿） ──
+        # ══ 红线 1：防洗稿 ══
         self._check_ngram_dedup(draft_text, source_ir.original_text, r)
-
-        # ── 引号提示（规则 #6 辅助） ──
-        self._check_quotation_marks(draft_text, r)
-
-        # ── 原帖表面母题禁词（防同义词洗场景） ──
         self._check_surface_motifs(draft_text, source_ir, r)
 
-        # ── 角色身份锚定 + 粒子图编译（需要 blueprint） ──
+        # ══ 红线 2：硬锚点完整度 ══
+        self._check_perspective_taboos(draft_text, source_ir.style.perspective, r)
         if blueprint is not None:
             self._check_entity_anchors(draft_text, blueprint, r)
             self._check_particle_graph(draft_text, source_ir, blueprint, r)
+
+        # ══ 红线 3：机器味黑名单 ══
+        self._check_ai_cliches(draft_text, r)
+
+        # ══ 仅提示（不打回）══
+        self._check_rhythm_advisory(draft_text, source_ir, r)
+        self._check_quotation_marks(draft_text, r)
 
         return r
 
@@ -592,8 +594,10 @@ class IRValidator:
 
     # ── 动态句长节奏（用于改编稿校验，对照源 IR 风格基线） ──
 
-    def _check_rhythm_dynamic(self, draft_text: str, source_ir, r: ValidationResult):
-        """改编稿节奏校验：对照源 IR 的 StyleFingerprint 做动态阈值。
+    def _check_rhythm_advisory(self, draft_text: str, source_ir, r: ValidationResult):
+        """节奏提示（仅 warning，不打回）：对照源 IR 的 StyleFingerprint 给参考。
+
+        节奏属于网感判断，代码不做最终裁决——超出区间只提醒，由 Step 4 盲审定性。
         分句规则与 StyleFingerprint.compute_from_text() 一致——按换行符切分。
         所有阈值从 gate_rules.yaml 的 rhythm.adapted 读取。"""
         src_len = source_ir.style.sentence_lengths
@@ -627,9 +631,9 @@ class IRValidator:
         if src_avg > 0 and draft_avg > 0:
             ratio = draft_avg / src_avg
             if ratio > avg_err or ratio < (1 / avg_err):
-                r.add_error(
+                r.add_warning(
                     f"改编稿平均句长（{draft_avg:.0f}字）与源帖（{src_avg:.0f}字）"
-                    f"偏差 {ratio:.1f}x，超出 ±{avg_err:.1f}x 硬上限，节奏严重失焦——打回重写"
+                    f"偏差 {ratio:.1f}x，超出 ±{avg_err:.1f}x 参考区间——节奏偏慢，建议 Step 4 盲审确认"
                 )
             elif ratio > avg_warn or ratio < (1 / avg_warn):
                 r.add_warning(
@@ -639,9 +643,9 @@ class IRValidator:
 
         # 极端句长
         if draft_max > src_max * max_err and draft_max > 80:
-            r.add_error(
+            r.add_warning(
                 f"改编稿最长句（{draft_max}字）远超源帖最长句（{src_max}字，{max_err:.1f}x+），"
-                f"单句信息过载——打回重写"
+                f"单句信息过载——建议拆分"
             )
         elif draft_max > src_max * max_warn and draft_max > 80:
             r.add_warning(
