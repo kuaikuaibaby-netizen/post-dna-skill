@@ -38,6 +38,17 @@ def _load_gate_rules() -> dict:
 _GATE = _load_gate_rules()
 
 
+def _pattern(name: str) -> "re.Pattern":
+    """从 gate_rules.yaml 的 patterns 节取正则并编译。
+    配置缺失直接报错，不做代码兜底——兜底会让配置漂移静默发生。"""
+    pats = _GATE.get("patterns", {})
+    if name not in pats:
+        raise KeyError(
+            f"gate_rules.yaml 缺少 patterns.{name} —— 正则必须外置，不在代码里写死"
+        )
+    return re.compile(pats[name])
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # 校验结果
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -921,8 +932,7 @@ class IRValidator:
 
     # ── 角色身份锚定（Issue: 高语境→低语境称谓坍塌） ──
 
-    # 不透明昵称：X哥 / X姐 / 老X / 小X —— 这类称谓自身不携带任何关系信息
-    _BARE_NICKNAME = re.compile(r'^[老小]?\S[哥姐叔姨总工]?$')
+    # 不透明昵称形态由 gate_rules.yaml patterns.opaque_nickname 定义
 
     def _check_entity_anchors(self, draft_text: str, blueprint, r: ValidationResult):
         """校验 blueprint.entities 中每个角色的身份锚定是否在正文落地。
@@ -982,10 +992,10 @@ class IRValidator:
 
     @classmethod
     def _is_opaque_nickname(cls, name: str) -> bool:
-        """判断称谓是否不透明：X哥/X姐/老X/小X 这类不带关系信息。"""
+        """判断称谓是否不透明（X哥/X姐/老X/小X）——形态定义在 gate_rules.yaml。"""
         if not name:
             return False
-        return bool(re.match(r'^(老\S|小\S|\S{1,2}[哥姐叔姨])$', name))
+        return bool(_pattern("opaque_nickname").match(name))
 
     # ── 1. Schema 合法性 ──
 
@@ -1169,15 +1179,11 @@ class IRValidator:
 
     # ── 视角禁词（从 gate_rules.yaml 读取） ──
 
-    # 转述领起结构（third_party_hearsay 模式下允许的「我」开头的合理用法）
-    _HEARSAY_LEADIN = re.compile(
-        r'^(我(朋友|同事|表姐|表姐夫|表哥|表弟|堂姐|堂哥|堂弟|亲戚|同学|闺蜜|哥们|兄弟|邻居|室友|合租|听说|一个|认识))'
-    )
-
     @staticmethod
     def _strip_quoted_dialogue(text: str) -> str:
-        """剥离引号内对话，返回仅含叙事层文本的字符串。"""
-        return re.sub(r'[\u201c\u201d"].*?[\u201c\u201d"]', '', text)
+        """剥离引号内对话，返回仅含叙事层文本的字符串。
+        引号模式从 gate_rules.yaml 读取。"""
+        return _pattern("quoted_dialogue").sub("", text)
 
     def _check_perspective_taboos(self, text: str, perspective: str, r: ValidationResult):
         """根据视角模式检查禁词。third_party_hearsay 模式下先剥离引号对话，
@@ -1198,7 +1204,7 @@ class IRValidator:
                 blocked = False
                 for line in lines:
                     if taboo in line:
-                        if not self._HEARSAY_LEADIN.match(line.strip()):
+                        if not _pattern("hearsay_leadin").match(line.strip()):
                             blocked = True
                             break
                 if not blocked:

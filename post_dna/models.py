@@ -1012,13 +1012,27 @@ class StyleFingerprint:
         }
 
     @staticmethod
+    def _punctuation_thresholds() -> dict:
+        """从 gate_rules.yaml 读取标点特征分类阈值。配置缺失直接报错。"""
+        from post_dna.paths import CONFIG_DIR
+        rules = yaml.safe_load((CONFIG_DIR / "gate_rules.yaml").read_text(encoding="utf-8"))
+        th = rules.get("style_fingerprint", {}).get("punctuation")
+        if not th:
+            raise KeyError(
+                "gate_rules.yaml 缺少 style_fingerprint.punctuation —— "
+                "标点阈值必须外置，不在代码里写死"
+            )
+        return th
+
+    @staticmethod
     def compute_from_text(text: str) -> dict:
         """从 original_text 自动计算可量化维度。拆解阶段不应手填这些字段。"""
         lines = [ln.strip() for ln in text.strip().split("\n") if ln.strip()]
         lengths = [len(ln) for ln in lines]
         avg = sum(lengths) / len(lengths) if lengths else 0.0
 
-        # 标点特征
+        # 标点特征（阈值从 gate_rules.yaml 的 style_fingerprint.punctuation 读取）
+        th = StyleFingerprint._punctuation_thresholds()
         total = len(text)
         if total == 0:
             profile = "unknown"
@@ -1026,11 +1040,11 @@ class StyleFingerprint:
             periods = text.count("。") + text.count(".")
             commas = text.count("，") + text.count(",") + text.count("、")
             semicolons = text.count("；") + text.count(";")
-            if periods / max(total, 1) > 0.05:
+            if periods / max(total, 1) > th["period_heavy"]:
                 profile = "period_heavy"
-            elif semicolons / max(total, 1) > 0.02:
+            elif semicolons / max(total, 1) > th["semicolon_chain"]:
                 profile = "semicolon_chain"
-            elif commas / max(total, 1) > 0.08:
+            elif commas / max(total, 1) > th["comma_dense"]:
                 profile = "comma_dense"
             else:
                 profile = "mixed"

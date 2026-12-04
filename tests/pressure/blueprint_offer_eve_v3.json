@@ -1,0 +1,134 @@
+{
+  "blueprint_id": "offer_eve_v3_pure_office",
+  "source_ir_id": "boyfriend_family_dinner",
+  "new_topic": "入职前一天参加项目复盘会，目睹同岗位六年老周在办公室被理所当然压榨，次日不签电子合同",
+  "new_engine_tag": "身份错位",
+  "beat_mappings": [],
+  "state_mappings": [],
+  "style_inheritance": "",
+  "entities": [
+    {
+      "name": "老周",
+      "structural_role": "镜像前辈",
+      "relation_to_protagonist": "跟我一个岗干了六年的人——她的今天就是我明天的预演",
+      "track_binding": "same_track",
+      "intro_anchor": "跟我一个岗、干了六年的老周"
+    },
+    {
+      "name": "总监",
+      "structural_role": "权威者",
+      "relation_to_protagonist": "规则制定者，用'你早习惯了'把异常说成正常的推手",
+      "track_binding": "power_subordinate",
+      "intro_anchor": "总监"
+    },
+    {
+      "name": "项目经理",
+      "structural_role": "制度常态的默认执行者",
+      "relation_to_protagonist": "用'不能再掉链子了'把压榨包装成项目需要的执行者",
+      "track_binding": "same_track",
+      "intro_anchor": "项目经理"
+    }
+  ],
+  "mapped_particles": [
+    {
+      "source_id": "P1",
+      "new_surface_value": "拿到核心岗Offer，入职前一天被拉去参加部门复盘会",
+      "anchor_tokens": [
+        "复盘会",
+        "入职前一天"
+      ],
+      "invariant_check": "✅ 签约前=尚未绑定，零成本退场",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P2",
+      "new_surface_value": "推掉了另一家保底Offer，通宵读完项目文档赴会",
+      "anchor_tokens": [
+        "推掉了",
+        "保底"
+      ],
+      "invariant_check": "✅ 证明主角原本带着诚意想入职（载体去绑定：实物→行为）",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P3",
+      "new_surface_value": "总监靠在椅背上刷手机，项目经理用'不能再掉链子'施压——享受红利的规则制定方",
+      "anchor_tokens": [
+        "总监",
+        "项目经理"
+      ],
+      "invariant_check": "✅ 局内享受红利的规则制定方，把压榨包装成项目需要",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P4",
+      "new_surface_value": "跟我一个岗、干了六年的老周，面前摊着三份改了七版的方案",
+      "anchor_tokens": [
+        "一个岗",
+        "六年",
+        "老周"
+      ],
+      "invariant_check": "✅ 同岗位前人+六年即入职后的未来预演",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P5",
+      "new_surface_value": "老周被要求当晚改出第八版，孩子生日想回去切蛋糕被驳回，女儿发语音问爸爸你还回来吗",
+      "anchor_tokens": [
+        "通宵",
+        "生日",
+        "切个蛋糕",
+        "女儿",
+        "语音"
+      ],
+      "invariant_check": "✅ 制度化剥夺（没事先商量就直接下令加班）+全员习以为常（早习惯了）",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P6",
+      "new_surface_value": "电子入职确认函，在线签名即可生效",
+      "anchor_tokens": [
+        "电子",
+        "入职确认函"
+      ],
+      "invariant_check": "✅ 入局契约凭证（载体去绑定：纸质→电子，车→工位次日操作）",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P7",
+      "new_surface_value": "周哥真能扛，但我想再考虑几天",
+      "anchor_tokens": [
+        "周哥真能扛",
+        "再考虑几天"
+      ],
+      "invariant_check": "✅ 只夸表层能力+不点破压榨+用'考虑'体面退场",
+      "disposition": "exact"
+    }
+  ],
+  "mapped_relations": [
+    {
+      "source_id": "P4",
+      "target_id": "protagonist",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "P3",
+      "target_id": "P4",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "protagonist",
+      "target_id": "P6",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "P7",
+      "target_id": "P5",
+      "mapped": true,
+      "downgrade": false
+    }
+  ]
+}

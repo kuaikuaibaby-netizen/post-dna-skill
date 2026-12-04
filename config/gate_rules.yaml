@@ -107,3 +107,25 @@ universal_ai_cliches:
 short_form:
   strategy: "last_n_chinese_chars"  # last_n_chinese_chars | none | full_value
   n_chars: 2                        # 取最后 n 个字符
+
+# ── 语言结构正则（通用语法特征，不针对任何具体帖子） ──
+# 原则：只描述「结构」，不枚举「词汇」。枚举词汇会在换帖时失效。
+patterns:
+  # 中文引号对：用于剥离对话层（台词里的「我认为」不算叙事视角违规）
+  quoted_dialogue: '[\u201c\u201d"].*?[\u201c\u201d"]'
+  # 转述领起结构：我 + (0~4 个汉字) + 言语/关系动词
+  # 结构化写法，覆盖「我朋友说」「我房东说」「我表姐夫讲」「我听说」而不需枚举称谓
+  # 形态一：转述词开头（听说X…/据说X…/据朋友讲X…）
+  # 形态二：我 + 0~4 汉字 + 言语/关系动词（我朋友说/我房东说/我前任讲）
+  # 都不匹配且含「我」→ 判为第一人称叙事漂移
+  hearsay_leadin: '^(听说|据说|据[^，。]{1,6}(说|讲)|我[\u4e00-\u9fff]{0,4}(说|讲|告诉|听说|认识))'
+  # 不透明昵称形态：老X / 小X / X哥 / X姐 / X叔 / X姨 / X总 / X工
+  # 只描述构词形态，不限定具体人名
+  opaque_nickname: '^(老[\u4e00-\u9fff]|小[\u4e00-\u9fff]|[\u4e00-\u9fff]{1,2}[哥姐叔姨总工])$'
+
+# ── 文风指纹：标点特征分类阈值 ──
+style_fingerprint:
+  punctuation:
+    period_heavy: 0.05      # 句号密度超过此值 → period_heavy
+    semicolon_chain: 0.02   # 分号密度超过此值 → semicolon_chain
+    comma_dense: 0.08       # 逗号密度超过此值 → comma_dense

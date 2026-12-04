@@ -123,7 +123,7 @@
     },
     {
       "source_id": "P2",
-      "new_surface_value": "主角提前做完竞品分析笔记，兴致勃勃赴约",
+      "new_surface_value": "推掉另一家保底Offer，提前做完竞品分析笔记赴约",
       "invariant_check": "✅ 证明主角原本带着诚意想入职，排除挑刺借口",
       "disposition": "exact",
       "anchor_tokens": [
@@ -162,8 +162,8 @@
     },
     {
       "source_id": "P6",
-      "new_surface_value": "入职前刚领的电子签待确认Offer/预发工牌与迎新礼盒",
-      "invariant_check": "✅ 代表'正式纳入局内'的实体凭证，收下=默许入局，退回=体面否决",
+      "new_surface_value": "入职前刚领的电子签待确认Offer（未点确认即未入局）",
+      "invariant_check": "✅ 入局契约实体凭证（载体去绑定：现场纸质信物→线上电子契约）",
       "disposition": "exact",
       "anchor_tokens": [
         "入职确认函"
