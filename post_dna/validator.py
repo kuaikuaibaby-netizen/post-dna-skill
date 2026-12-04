@@ -1105,23 +1105,92 @@ class IRValidator:
     # ── n-gram 查重 ──
 
     def _check_ngram_dedup(self, draft_text: str, original_text: str, r: ValidationResult):
-        """改编稿与原帖的 n-gram 重合率检查"""
+        """防洗稿门禁：两道检查同时生效。
+
+        1. 3-gram Jaccard 重合率（整体洗稿程度）
+        2. 最长连续相同子串（整句照抄）——这是换词洗稿的致命特征：
+           改动个别名词后 Jaccard 会掉到 50% 左右看似"还行"，
+           但保留的原句仍是一字不差的连续片段。
+        """
         sim_cfg = _GATE.get("similarity", {})
         n = sim_cfg.get("ngram_n", 3)
-        warn_threshold = sim_cfg.get("warn_threshold", 0.85)
+        warn_threshold = sim_cfg.get("warn_threshold", 0.25)
+        error_threshold = sim_cfg.get("error_threshold", 0.35)
+        lcs_warn = sim_cfg.get("longest_common_warn", 10)
+        lcs_error = sim_cfg.get("longest_common_error", 12)
 
         if draft_text == original_text:
             r.add_error("相似度门禁：改编稿与原帖逐字相同")
             return
 
+        # ── 检查 1：3-gram Jaccard ──
         orig_ngrams = {original_text[i:i+n] for i in range(len(original_text) - n + 1)}
         draft_ngrams = {draft_text[i:i+n] for i in range(len(draft_text) - n + 1)}
         if orig_ngrams and draft_ngrams:
             overlap = len(orig_ngrams & draft_ngrams) / max(len(orig_ngrams | draft_ngrams), 1)
-            if overlap > warn_threshold:
-                r.add_warning(
-                    f"相似度门禁：改编稿与原帖 3-gram 重合率 {overlap:.0%} (>85%)，近乎洗稿"
+            if overlap > error_threshold:
+                r.add_error(
+                    f"相似度门禁：与原帖 {n}-gram 重合率 {overlap:.0%}"
+                    f"（> {error_threshold:.0%} 硬上限），属于换词洗稿——打回重写"
                 )
+            elif overlap > warn_threshold:
+                r.add_warning(
+                    f"相似度门禁：与原帖 {n}-gram 重合率 {overlap:.0%}"
+                    f"（> {warn_threshold:.0%}），句式结构可能过度沿用原帖"
+                )
+
+        # ── 检查 2：最长连续相同子串 ──
+        seg_len, seg, seg_from = self._longest_common_segment(original_text, draft_text)
+        if seg_len >= lcs_error:
+            r.add_error(
+                f"相似度门禁：与原帖存在连续 {seg_len} 个汉字完全一致"
+                f"（≥{lcs_error} 硬上限）——照抄原句，必须重写该段。"
+                f"命中片段：「{seg[:40]}」"
+            )
+        elif seg_len >= lcs_warn:
+            r.add_warning(
+                f"相似度门禁：与原帖存在连续 {seg_len} 个汉字一致"
+                f"（≥{lcs_warn}），措辞沿用偏多。命中片段：「{seg[:40]}」"
+            )
+
+    @staticmethod
+    def _longest_common_segment(a: str, b: str) -> tuple[int, str, str]:
+        """求两段文本剥离标点后最长的连续公共子串。
+        返回 (纯汉字长度, 原文字面片段, 草稿字面片段)。"""
+        def strip_with_map(t: str) -> tuple[str, list[int]]:
+            chars, idx = [], []
+            for i, ch in enumerate(t):
+                if '\u4e00' <= ch <= '\u9fff':
+                    chars.append(ch)
+                    idx.append(i)
+            return ''.join(chars), idx
+
+        ca, ia = strip_with_map(a)
+        cb, ib = strip_with_map(b)
+        if not ca or not cb:
+            return 0, "", ""
+
+        best = 0
+        end_a = end_b = 0
+        prev = [0] * (len(cb) + 1)
+        for i in range(1, len(ca) + 1):
+            cur = [0] * (len(cb) + 1)
+            for j in range(1, len(cb) + 1):
+                if ca[i - 1] == cb[j - 1]:
+                    cur[j] = prev[j - 1] + 1
+                    if cur[j] > best:
+                        best = cur[j]
+                        end_a, end_b = i, j
+            prev = cur
+
+        if best == 0:
+            return 0, "", ""
+        # 还原成带标点的原字面片段
+        a_start = ia[end_a - best]
+        a_end = ia[end_a - 1]
+        b_start = ib[end_b - best]
+        b_end = ib[end_b - 1]
+        return best, a[a_start:a_end + 1], b[b_start:b_end + 1]
 
 
 def validate_ir(ir) -> ValidationResult:

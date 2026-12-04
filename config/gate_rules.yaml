@@ -9,12 +9,16 @@ engine_types:
   - 身份错位
   - 延迟顿悟
 
-# ── 相似度门禁 ──
+# ── 相似度门禁（防洗稿） ──
+# 校准依据：10 篇跨领域正常改编实测 Jaccard ≤6.0%、最长连续 ≤12 字
 similarity:
-  identical: error          # 与原帖逐字相同 → error
-  ngram_n: 3                # n-gram 的 n
-  warn_threshold: 0.85      # 重合率超过此值 → warning
-  error_threshold: 1.0      # 重合率超过此值 → error
+  identical: error            # 与原帖逐字相同 → error
+  ngram_n: 3                  # n-gram 的 n
+  warn_threshold: 0.25        # 3-gram Jaccard > 25% → warning
+  error_threshold: 0.35       # 3-gram Jaccard > 35% → error 硬拦截
+  # 连续相同子串硬拦截（剥离标点后按纯汉字计）
+  longest_common_warn: 10     # ≥10 个汉字连续相同 → warning
+  longest_common_error: 12    # ≥12 个汉字连续相同 → error 硬拦截
 
 # ── 关系结构自检关键词 ──
 # theme_bundle 的 self_consistency 必须覆盖这些维度

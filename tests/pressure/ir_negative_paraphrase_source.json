@@ -1,0 +1,69 @@
+{
+  "ir_id": "boyfriend_family_dinner",
+  "original_text": "去男友家吃饭，提了两箱车厘子，一进门就被安排在客厅剥橘子，嫂子在阳台陪他喝茶。\n开饭前我问了一句：“阿姨，厨房里谁在忙，我去搭把手吧。”\n她笑着说不用不用，你是客人。\n结果那顿饭，她端着最后一道热汤出来，围裙都没解，桌边正好坐满。\n那天我全程笑着夹菜，临走也乖乖收了阿姨塞的见面红包。\n上车后我把红包原封不动放回中控台。他刚系好安全带，问我怎么了。\n我说，下次来，我提前半小时到厨房。",
+  "topic": "去男友家吃饭发现只有母亲一人在厨房忙，饭后把见面红包退回",
+  "engine_tag": "身份错位",
+  "beat_sheet": [
+    {
+      "id": "B01",
+      "exact_quote": "去男友家吃饭，提了两箱车厘子，一进门就被安排在客厅剥橘子，嫂子在阳台陪他喝茶。",
+      "surface_fact": "被安排在客厅，其他人在休闲",
+      "implied_derivation": "客人被隔离在厨房之外",
+      "info_drop": "分工不平等的伏笔",
+      "keep_implicit": true,
+      "role": "事件引入",
+      "emotional_function": "疑惑"
+    },
+    {
+      "id": "B02",
+      "exact_quote": "开饭前我问了一句：“阿姨，厨房里谁在忙，我去搭把手吧。”",
+      "surface_fact": "主动提出帮忙",
+      "implied_derivation": "她已经看出厨房只有一人",
+      "info_drop": "试探",
+      "keep_implicit": true,
+      "role": "试探",
+      "emotional_function": "观察"
+    },
+    {
+      "id": "B03",
+      "exact_quote": "结果那顿饭，她端着最后一道热汤出来，围裙都没解，桌边正好坐满。",
+      "surface_fact": "母亲独自做完所有菜，出来时没座位",
+      "implied_derivation": "全家默认她该干活",
+      "info_drop": "反差顶点",
+      "keep_implicit": true,
+      "role": "冲突顶点",
+      "emotional_function": "愤怒"
+    },
+    {
+      "id": "B04",
+      "exact_quote": "上车后我把红包原封不动放回中控台。他刚系好安全带，问我怎么了。",
+      "surface_fact": "把见面红包退回",
+      "implied_derivation": "这个家庭不能进",
+      "info_drop": "立场宣示",
+      "keep_implicit": true,
+      "role": "态度表明",
+      "emotional_function": "爽感"
+    }
+  ],
+  "state_graph": [
+    {
+      "entity": "我",
+      "from_state": "初次上门做客",
+      "trigger_action": "目睹母亲独自操办全程无座",
+      "to_state": "退回见面红包，表明不进这个家",
+      "constraint": "红包是接纳的凭证，退回即拒绝",
+      "evidence_quotes": [
+        "一进门就被安排在客厅剥橘子",
+        "围裙都没解，桌边正好坐满",
+        "我把红包原封不动放回中控台"
+      ]
+    }
+  ],
+  "style": {
+    "perspective": "first_person",
+    "narrator_shield": null,
+    "register": "colloquial",
+    "opener_pattern": "[场景]+[带礼细节]+[被安排的座位]",
+    "closer_pattern": "[退还信物动作]+[一句未来承诺]"
+  }
+}
