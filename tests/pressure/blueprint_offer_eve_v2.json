@@ -1,0 +1,129 @@
+{
+  "blueprint_id": "offer_eve_v2",
+  "source_ir_id": "boyfriend_family_dinner",
+  "new_topic": "入职前庆功宴上目睹同岗位六年老周被当众消耗，退回未签三方协议",
+  "new_engine_tag": "身份错位",
+  "beat_mappings": [],
+  "state_mappings": [],
+  "style_inheritance": "",
+  "entities": [
+    {
+      "name": "老周",
+      "structural_role": "镜像前辈",
+      "relation_to_protagonist": "跟我一个岗、干了六年的人——她的今天就是我的明天",
+      "track_binding": "same_track",
+      "intro_anchor": "跟我一个岗、干了六年的老周"
+    },
+    {
+      "name": "主管",
+      "structural_role": "系统引入者",
+      "relation_to_protagonist": "把我按回椅子上的人，负责用「他都习惯了」把异常说成正常",
+      "track_binding": "power_subordinate",
+      "intro_anchor": "主管"
+    },
+    {
+      "name": "老板",
+      "structural_role": "权威者",
+      "relation_to_protagonist": "规则制定者，享受着老周被消耗带来的便利",
+      "track_binding": "power_subordinate",
+      "intro_anchor": "老板"
+    }
+  ],
+  "mapped_particles": [
+    {
+      "source_id": "P1",
+      "new_surface_value": "拿到offer还没签三方协议，第一次被叫去部门庆功宴",
+      "anchor_tokens": [
+        "还没签三方协议",
+        "庆功宴"
+      ],
+      "invariant_check": "✅ 签约前=零成本退场",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P2",
+      "new_surface_value": "拎了两盒茶叶礼盒",
+      "anchor_tokens": [
+        "茶叶礼盒"
+      ],
+      "invariant_check": "✅ 带诚意赴约",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P3",
+      "new_surface_value": "老板陪大客户坐主位，主管挨个敬酒",
+      "anchor_tokens": [
+        "大客户",
+        "主位"
+      ],
+      "invariant_check": "✅ 局内享受红利的规则制定方",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P4",
+      "new_surface_value": "跟我一个岗、干了六年的老周一直站着添酒",
+      "anchor_tokens": [
+        "一个岗",
+        "六年"
+      ],
+      "invariant_check": "✅ 同岗位前人+被显式对标",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P5",
+      "new_surface_value": "一直站着添酒/连干三杯/去楼下挪车买单/面前的菜一口没动",
+      "anchor_tokens": [
+        "添酒",
+        "连干三杯",
+        "一口没动"
+      ],
+      "invariant_check": "✅ 制度化剥夺+全员习以为常（他都习惯了）",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P6",
+      "new_surface_value": "人事递来的三方协议",
+      "anchor_tokens": [
+        "三方协议"
+      ],
+      "invariant_check": "✅ 入局契约实体凭证",
+      "disposition": "exact"
+    },
+    {
+      "source_id": "P7",
+      "new_surface_value": "周哥酒量是真好，我就不行了，我酒精过敏",
+      "anchor_tokens": [
+        "酒量是真好",
+        "酒精过敏"
+      ],
+      "invariant_check": "✅ 只夸表层能力+无法反驳的理由+不点破压榨",
+      "disposition": "exact"
+    }
+  ],
+  "mapped_relations": [
+    {
+      "source_id": "P4",
+      "target_id": "protagonist",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "P3",
+      "target_id": "P4",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "protagonist",
+      "target_id": "P6",
+      "mapped": true,
+      "downgrade": false
+    },
+    {
+      "source_id": "P7",
+      "target_id": "P5",
+      "mapped": true,
+      "downgrade": false
+    }
+  ]
+}
