@@ -1,0 +1,17 @@
+{
+  "blueprint_id": "freelancer_sourcefile_reversal",
+  "source_ir_id": "layoff_documentation_reversal",
+  "new_topic": "甲方压低尾款还要求交付全套源文件和操作说明，设计师完全合规交付后甲方团队改不动回头求救，设计师用合同规则反杀并暗示按小时收费",
+  "new_engine_tag": "权力反转",
+  "beat_mappings": [
+    {"source_beat_id":"B01","new_surface_fact":"甲方项目对接人说尾款只能结六成，但合同要求交付全套源文件和操作说明，让配合他们内部的设计师跑通","new_implied_derivation":"压尾款+要源文件=典型的卸磨杀驴。源文件一交甲方就能自己改了，设计师失去议价权","keep_implicit":false,"feasibility_check":"✅ 设计外包行业压尾款+索源文件是标准剧本"},
+    {"source_beat_id":"B02","new_surface_fact":"设计师没争辩，花三天整理了包含每个组件命名规范、图层分组逻辑和字体授权说明的全套交付包，按合同签收","new_implied_derivation":"全套=合规得无可挑剔。命名规范+图层分组+字体授权=每一个甲方可能自己改不动的地方都提前埋了专业壁垒","keep_implicit":true,"feasibility_check":"✅ 设计师交付源文件含规范文档是行业标准"},
+    {"source_beat_id":"B03","new_surface_fact":"第三周甲方发微信：那个首页的Banner组件我们想换个颜色，怎么改不动","new_implied_derivation":"改不动=他们的内部设计师看不懂专业分层结构","keep_implicit":true,"feasibility_check":"✅"},
+    {"source_beat_id":"B04","new_surface_fact":"设计师回：交付文档第八页写了，Banner组件引用了全局色彩变量库，变量文件在交接包里，但需要购买对应字体授权才能编辑，授权是跟我的Adobe账号绑定的","new_implied_derivation":"和密钥注销同构——不是我故意锁死，是合同和授权规则自己锁死的。字体授权=你自己的公司如果要用就得自己买","keep_implicit":false,"feasibility_check":"✅ 字体授权绑定设计师个人账号是行业真实情况"},
+    {"source_beat_id":"B05","new_surface_fact":"过了半小时甲方又发来：首页弹窗文案怎么更新。设计师回了一张按小时计费的报价单截图——老客户维护费率，每小时八百。甲方再没回过消息","new_implied_derivation":"报价单截图=和收款码同构——不报价不解释，直接给价格。老客户维护费率=体面的台阶。甲方不回=他们知道要么付钱要么自己搞定","keep_implicit":true,"feasibility_check":"✅ 设计师按小时收取维护费是行业标准报价模式"}
+  ],
+  "state_mappings": [
+    {"new_entity":"设计师","new_from_state":"被压尾款还要交全套源文件","new_trigger_action":"交付包含专业壁垒的合规文档→被求救→引用合同/授权规则反杀→发报价单","new_to_state":"前甲方要么按小时付费要么自己学会改","new_constraint":"全套交付=规范文档+图层说明+字体授权——每一项都是甲方自己改不动的专业壁垒","feasibility_check":"✅"}
+  ],
+  "style_inheritance": "继承源帖first_person视角、冷静合规叙事、规则反噬结构。结尾发报价单截图代替文字——留白收束"
+}

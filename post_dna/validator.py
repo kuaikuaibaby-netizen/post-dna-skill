@@ -760,7 +760,7 @@ class IRValidator:
         return r
 
     def validate_adapted_post(self, draft_text: str, source_ir) -> ValidationResult:
-        """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重。
+        """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重 + 引号提示。
         source_ir 提供原始帖的风格基线。"""
         r = ValidationResult()
 
@@ -775,6 +775,9 @@ class IRValidator:
 
         # ── n-gram 查重（防洗稿） ──
         self._check_ngram_dedup(draft_text, source_ir.original_text, r)
+
+        # ── 引号提示（规则 #6 辅助） ──
+        self._check_quotation_marks(draft_text, r)
 
         return r
 
@@ -960,16 +963,56 @@ class IRValidator:
 
     # ── 视角禁词（从 gate_rules.yaml 读取） ──
 
+    # 转述领起结构（third_party_hearsay 模式下允许的「我」开头的合理用法）
+    _HEARSAY_LEADIN = re.compile(
+        r'^(我(朋友|同事|表姐|表姐夫|表哥|表弟|堂姐|堂哥|堂弟|亲戚|同学|闺蜜|哥们|兄弟|邻居|室友|合租|听说|一个|认识))'
+    )
+
+    @staticmethod
+    def _strip_quoted_dialogue(text: str) -> str:
+        """剥离引号内对话，返回仅含叙事层文本的字符串。"""
+        return re.sub(r'[\u201c\u201d"].*?[\u201c\u201d"]', '', text)
+
     def _check_perspective_taboos(self, text: str, perspective: str, r: ValidationResult):
-        """根据视角模式检查禁词"""
+        """根据视角模式检查禁词。third_party_hearsay 模式下先剥离引号对话，
+        再放行常见转述领起结构（如「我朋友说」「我听说」），最后做词表匹配。"""
         taboos_config = _GATE.get("perspective", {}).get("taboos", {})
         taboos = taboos_config.get(perspective, [])
         if not taboos:
             return
 
+        # 剥离引号内对话——避免误杀台词中的「我认为」「我觉得」
+        narrative_text = self._strip_quoted_dialogue(text)
+
         for taboo in taboos:
-            if taboo in text:
+            # third_party_hearsay 模式：如果「我」在转述领起结构中，放行
+            if perspective == 'third_party_hearsay' and taboo in narrative_text:
+                # 检查是否被转述领起结构覆盖
+                lines = narrative_text.strip().split('\n')
+                blocked = False
+                for line in lines:
+                    if taboo in line:
+                        if not self._HEARSAY_LEADIN.match(line.strip()):
+                            blocked = True
+                            break
+                if not blocked:
+                    continue  # 所有含「我」的行都被转述领起覆盖，放行
+
+            if taboo in narrative_text:
                 r.add_error(f"视角违规（{perspective}）：出现禁词「{taboo}」")
+
+    # ── 引号提示（规则 #6 辅助） ──
+
+    def _check_quotation_marks(self, text: str, r: ValidationResult):
+        """检测到口语对话行（含冒号+引语）但缺少成对双引号时给 warning。"""
+        has_quote_pair = bool(re.search(r'[\u201c].*?[\u201d]', text))
+        dialogue_lines = [ln for ln in text.strip().split('\n')
+                          if re.search(r'[：:]\s*[^\u201c\u201d]', ln)]
+        if dialogue_lines and not has_quote_pair:
+            r.add_warning(
+                f"检测到 {len(dialogue_lines)} 行口语对话但全篇缺少成对双引号"
+                f"（\u201c\u201d）——建议发帖前人工补上"
+            )
 
     # ── 静态字数节奏（用于原帖校验） ──
 

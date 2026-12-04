@@ -1,0 +1,91 @@
+{
+  "ir_id": "camera_warranty_claim",
+  "original_text": "在二手平台买了一台号称\u201c女生自用九九新、无拆无修\u201d的相机，验机时快门数只有八百，我爽快确认收货。\n用了一周去线下售后清灰，工程师一查序列号，说这机子半年前进过水、主板换过副厂件，快门数是被刷过的。\n我没急着找卖家扯皮，先让售后开了带公章的检测单，又把当初商品页的承诺截图和聊天记录做了录屏存证。\n周一上午走平台申诉，客服说已确认收货没法退。我顺手把检测单和卖家实名信息提交了互联网法院的网上立案，把立案受理短信截屏发给了卖家。\n周四下午，卖家打来电话，声音发颤，说全额退款加赔两百检测费，只求我把起诉撤了。",
+  "topic": "二手相机被刷快门数卖翻新机，买家收集正规检测单和交易证据走互联网法院立案，卖家三天内全额退款求撤诉",
+  "engine_tag": "权力反转",
+  "beat_sheet": [
+    {
+      "id": "B01",
+      "exact_quote": "在二手平台买了一台号称\u201c女生自用九九新、无拆无修\u201d的相机，验机时快门数只有八百，我爽快确认收货。",
+      "surface_fact": "买到声称成色极好的二手相机，确认收货",
+      "implied_derivation": "九九新+快门八百=看似完美。确认收货=卖家已经拿到钱，维权难度提高",
+      "info_drop": "信任建立后变成陷阱",
+      "keep_implicit": false,
+      "role": "陷阱建立",
+      "emotional_function": "代入、为后续揪心"
+    },
+    {
+      "id": "B02",
+      "exact_quote": "用了一周去线下售后清灰，工程师一查序列号，说这机子半年前进过水、主板换过副厂件，快门数是被刷过的。",
+      "surface_fact": "送官方售后检测发现翻新后，不急着扯皮，系统收集证据",
+      "implied_derivation": "不急着扯皮=冷静、有策略。正规检测单=无可辩驳的第三方证据。录屏存证=完整证据链",
+      "info_drop": "冷静取证——读者的愤怒被转化为期待",
+      "keep_implicit": true,
+      "role": "冷静取证",
+      "emotional_function": "佩服、期待"
+    },
+    {
+      "id": "B03",
+      "exact_quote": "\u6211\u6ca1\u6025\u7740\u627e\u5356\u5bb6\u626f\u76ae\uff0c\u5148\u8ba9\u552e\u540e\u5f00\u4e86\u5e26\u516c\u7ae0\u7684\u68c0\u6d4b\u5355\uff0c\u53c8\u628a\u5f53\u521d\u5546\u54c1\u9875\u7684\u627f\u8bfa\u622a\u56fe\u548c\u804a\u5929\u8bb0\u5f55\u505a\u4e86\u5f55\u5c4f\u5b58\u8bc1\u3002",
+      "surface_fact": "送官方售后检测发现翻新后，不急着扯皮，系统收集证据",
+      "implied_derivation": "不急着扯皮=冷静、有策略。正规检测单=无可辩驳的第三方证据。录屏存证=完整证据链",
+      "info_drop": "冷静取证——读者的愤怒被转化为期待",
+      "keep_implicit": true,
+      "role": "冷静取证",
+      "emotional_function": "佩服、期待"
+    },
+    {
+      "id": "B04",
+      "exact_quote": "\u5468\u4e00\u4e0a\u5348\u8d70\u5e73\u53f0\u7533\u8bc9\uff0c\u5ba2\u670d\u8bf4\u5df2\u786e\u8ba4\u6536\u8d27\u6ca1\u6cd5\u9000\u3002\u6211\u987a\u624b\u628a\u68c0\u6d4b\u5355\u548c\u5356\u5bb6\u5b9e\u540d\u4fe1\u606f\u63d0\u4ea4\u4e86\u4e92\u8054\u7f51\u6cd5\u9662\u7684\u7f51\u4e0a\u7acb\u6848\uff0c\u628a\u7acb\u6848\u53d7\u7406\u77ed\u4fe1\u622a\u5c4f\u53d1\u7ed9\u4e86\u5356\u5bb6\u3002",
+      "surface_fact": "平台申诉被拒后，直接走互联网法院网上立案，把受理通知发给卖家",
+      "implied_derivation": "平台走不通=走法律。互联网法院=不需要请律师、不需要跑法院。受理短信=官方背书的法律威慑。发给卖家=不威胁不吵架，用制度事实说话",
+      "info_drop": "降维反杀——用法院立案替代争吵",
+      "keep_implicit": false,
+      "role": "降维反杀",
+      "emotional_function": "极爽"
+    },
+    {
+      "id": "B05",
+      "exact_quote": "\u5468\u56db\u4e0b\u5348\uff0c\u5356\u5bb6\u6253\u6765\u7535\u8bdd\uff0c\u58f0\u97f3\u53d1\u98a4\uff0c\u8bf4\u5168\u989d\u9000\u6b3e\u52a0\u8d54\u4e24\u767e\u68c0\u6d4b\u8d39\uff0c\u53ea\u6c42\u6211\u628a\u8d77\u8bc9\u64a4\u4e86\u3002",
+      "surface_fact": "四天后卖家来电，全额退款加赔检测费乞求撤诉",
+      "implied_derivation": "声音发颤=法律文书的威慑力比任何争吵都大。赔检测费=承认自己理亏。三天时间差=立案→法院通知→卖家收到通知→恐慌→求饶——每一步都是真实的制度耗时",
+      "info_drop": "反转收束——跨天延迟符合真实制度流程耗时",
+      "keep_implicit": true,
+      "role": "滑跪收束",
+      "emotional_function": "满足、评论追问后续"
+    }
+  ],
+  "state_graph": [
+    {
+      "entity": "卖家",
+      "from_state": "用刷快门的翻新机冒充九九新，骗取确认收货",
+      "trigger_action": "买家收集官方检测单+交易证据后走互联网法院立案，并发送受理通知",
+      "to_state": "三天后主动来电求撤诉，全额退款加赔检测费",
+      "constraint": "互联网法院的网上立案+受理短信=低成本、高效率的降维武器。卖家从骗到求饶的转变=法制的力量",
+      "evidence_quotes": [
+        "号称\u201c女生自用九九新、无拆无修\u201d",
+        "\u534a\u5e74\u524d\u8fdb\u8fc7\u6c34\u3001\u4e3b\u677f\u6362\u8fc7\u526f\u5382\u4ef6\uff0c\u5feb\u95e8\u6570\u662f\u88ab\u5237\u8fc7\u7684",
+        "\u58f0\u97f3\u53d1\u98a4\uff0c\u8bf4\u5168\u989d\u9000\u6b3e\u52a0\u8d54\u4e24\u767e\u68c0\u6d4b\u8d39"
+      ]
+    },
+    {
+      "entity": "买家（我）",
+      "from_state": "被欺诈确认收货后发现问题",
+      "trigger_action": "收集证据→平台申诉被拒→互联网法院立案→发送受理通知",
+      "to_state": "卖家主动全额退款加赔偿求撤诉",
+      "constraint": "全程无争吵、无威胁、无情绪消耗。四步递进=取证→平台（先礼）→法院（后兵）→通知。每一步的证据闭环且真实可行",
+      "evidence_quotes": [
+        "\u5148\u8ba9\u552e\u540e\u5f00\u4e86\u5e26\u516c\u7ae0\u7684\u68c0\u6d4b\u5355",
+        "\u628a\u68c0\u6d4b\u5355\u548c\u5356\u5bb6\u5b9e\u540d\u4fe1\u606f\u63d0\u4ea4\u4e86\u4e92\u8054\u7f51\u6cd5\u9662\u7684\u7f51\u4e0a\u7acb\u6848",
+        "\u628a\u7acb\u6848\u53d7\u7406\u77ed\u4fe1\u622a\u5c4f\u53d1\u7ed9\u4e86\u5356\u5bb6"
+      ]
+    }
+  ],
+  "style": {
+    "perspective": "first_person",
+    "narrator_shield": null,
+    "register": "colloquial",
+    "opener_pattern": "[平台上买到]+[虚假描述的物品]，[初步判断后做了操作]——直接进入事件",
+    "closer_pattern": "[跨天时间]+[对方]+[害怕反应]，[全额赔付]+[求撤诉]——反转收束"
+  }
+}

@@ -62,7 +62,7 @@ rhythm:
 perspective:
   first_person_pattern: '^我[^们]'
   first_person_error: "视角违规：third_party_hearsay 模式下禁止第一人称直述，请用转述外壳"
-  # ★ 各视角模式下的禁词表
+  # ★ 各视角模式下的禁词表（仅禁叙事层面的违规，不禁人物对话中的引用）
   taboos:
     first_person:
       - "据了解"
@@ -72,8 +72,10 @@ perspective:
       - "报道称"
       - "记者了解到"
     third_party_hearsay:
-      - "我"
-      - "我们"
+      - "我觉得"
+      - "我认为"
+      - "我个人"
+      - "在我看来"
 
 # ── 全局 AI 腔/说教词黑名单（跨题材通用） ──
 universal_ai_cliches:

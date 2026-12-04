@@ -1,0 +1,93 @@
+{
+  "ir_id": "relative_borrow_money",
+  "original_text": "\u8fc7\u5e74\u56de\u8001\u5bb6\uff0c\u8868\u59d1\u62c9\u7740\u6211\u5988\u7684\u624b\u8bf4\uff0c\u5979\u513f\u5b50\u4e70\u623f\u5dee\u5341\u4e07\u9996\u4ed8\uff0c\u542c\u8bf4\u6211\u5728\u5927\u57ce\u5e02\u6df7\u5f97\u4e0d\u9519\uff0c\u8ba9\u6211\u5148\u632a\u4e00\u632a\u3002\n\u5168\u684c\u4eba\u90fd\u505c\u4e0b\u7b77\u5b50\u770b\u6211\u3002\n\u6211\u7b11\u7740\u7ed9\u5979\u5012\u4e86\u676f\u8336\uff1a\u201c\u59d1\uff0c\u94b1\u6211\u8fd9\u513f\u771f\u51d1\u5f97\u51fa\uff0c\u6b63\u597d\u4e0b\u4e2a\u6708\u5b9a\u671f\u5230\u671f\u3002\u201d\n\u5979\u773c\u775b\u4e00\u4eae\uff1a\u201c\u6211\u5c31\u77e5\u9053\u4f60\u6700\u61c2\u4e8b\uff01\u201d\n\u6211\u63a5\u7740\u8bf4\uff1a\u201c\u6309\u94f6\u884c\u89c4\u77e9\u529e\u5c31\u884c\uff0c\u54b1\u627e\u4e2a\u89c1\u8bc1\u4eba\u7b7e\u5f20\u501f\u6761\uff0c\u5199\u660e\u8fd8\u6b3e\u65e5\u671f\uff0c\u5229\u606f\u4e0d\u7528\u591a\uff0c\u5c31\u6309\u6d3b\u671f\u7b97\uff0c\u60a8\u770b\u7528\u8868\u5f1f\u540d\u4e0b\u90a3\u8f86\u8f66\u505a\u4e2a\u62c5\u4fdd\u6210\u5417\uff1f\u201d\n\u8868\u59d1\u624b\u91cc\u7684\u8336\u676f\u987f\u5728\u684c\u4e0a\uff0c\u8138\u8272\u4e00\u4e0b\u6c89\u4e86\uff1a\u201c\u4e00\u5bb6\u4eba\u63d0\u4ec0\u4e48\u501f\u6761\u62c5\u4fdd\uff0c\u4e0d\u501f\u76f4\u8bf4\u3002\u201d\n\u6211\u8bf4\uff1a\u201c\u60a8\u770b\uff0c\u4eb2\u621a\u4e4b\u95f4\u8c08\u94b1\u786e\u5b9e\u4f24\u611f\u60c5\uff0c\u90a3\u8fd9\u94b1\u54b1\u8fd8\u662f\u522b\u501f\u4e86\u3002\u201d",
+  "topic": "过年亲戚道德绑架借钱，主角用银行级借条和担保要求礼貌拒绝",
+  "engine_tag": "权力反转",
+  "beat_sheet": [
+    {
+      "id": "B01",
+      "exact_quote": "\u8fc7\u5e74\u56de\u8001\u5bb6\uff0c\u8868\u59d1\u62c9\u7740\u6211\u5988\u7684\u624b\u8bf4\uff0c\u5979\u513f\u5b50\u4e70\u623f\u5dee\u5341\u4e07\u9996\u4ed8\uff0c\u542c\u8bf4\u6211\u5728\u5927\u57ce\u5e02\u6df7\u5f97\u4e0d\u9519\uff0c\u8ba9\u6211\u5148\u632a\u4e00\u632a\u3002",
+      "surface_fact": "表姑在饭桌上当众道德绑架借钱买房",
+      "implied_derivation": "拉着我妈的手=用长辈之间的感情施压。全桌人看着=不借就是不给长辈面子",
+      "info_drop": "冲突建立",
+      "keep_implicit": false,
+      "role": "冲突引爆",
+      "emotional_function": "紧张、代入"
+    },
+    {
+      "id": "B02",
+      "exact_quote": "\u5168\u684c\u4eba\u90fd\u505c\u4e0b\u7b77\u5b50\u770b\u6211\u3002",
+      "surface_fact": "全家停下筷子看着主角",
+      "implied_derivation": "道德压力顶点——所有人的目光=不借就是公开拒绝长辈",
+      "info_drop": "压力堆到顶点",
+      "keep_implicit": true,
+      "role": "压力铺垫",
+      "emotional_function": "紧张"
+    },
+    {
+      "id": "B03",
+      "exact_quote": "\u6211\u7b11\u7740\u7ed9\u5979\u5012\u4e86\u676f\u8336\uff1a\u201c\u59d1\uff0c\u94b1\u6211\u8fd9\u513f\u771f\u51d1\u5f97\u51fa\uff0c\u6b63\u597d\u4e0b\u4e2a\u6708\u5b9a\u671f\u5230\u671f\u3002\u201d\n\u5979\u773c\u775b\u4e00\u4eae\uff1a\u201c\u6211\u5c31\u77e5\u9053\u4f60\u6700\u61c2\u4e8b\uff01\u201d",
+      "surface_fact": "主角笑着说钱有，表姑以为得逞",
+      "implied_derivation": "先给希望=让对方放松警惕。笑着说=有后手",
+      "info_drop": "假动作——读者以为主角要借钱了",
+      "keep_implicit": false,
+      "role": "假动作",
+      "emotional_function": "期待"
+    },
+    {
+      "id": "B04",
+      "exact_quote": "\u6211\u63a5\u7740\u8bf4\uff1a\u201c\u6309\u94f6\u884c\u89c4\u77e9\u529e\u5c31\u884c\uff0c\u54b1\u627e\u4e2a\u89c1\u8bc1\u4eba\u7b7e\u5f20\u501f\u6761\uff0c\u5199\u660e\u8fd8\u6b3e\u65e5\u671f\uff0c\u5229\u606f\u4e0d\u7528\u591a\uff0c\u5c31\u6309\u6d3b\u671f\u7b97\uff0c\u60a8\u770b\u7528\u8868\u5f1f\u540d\u4e0b\u90a3\u8f86\u8f66\u505a\u4e2a\u62c5\u4fdd\u6210\u5417\uff1f\u201d",
+      "surface_fact": "主角列出正规借款流程：借条+还款日期+利息+担保",
+      "implied_derivation": "用银行规矩反制道德绑架——你要规矩办事我就给你规矩。借条+担保=你如果真的只是借钱应急就不会拒绝",
+      "info_drop": "反转核心——把道德问题变成合规问题",
+      "keep_implicit": false,
+      "role": "反转核心",
+      "emotional_function": "爽感、佩服"
+    },
+    {
+      "id": "B05",
+      "exact_quote": "\u8868\u59d1\u624b\u91cc\u7684\u8336\u676f\u987f\u5728\u684c\u4e0a\uff0c\u8138\u8272\u4e00\u4e0b\u6c89\u4e86\uff1a\u201c\u4e00\u5bb6\u4eba\u63d0\u4ec0\u4e48\u501f\u6761\u62c5\u4fdd\uff0c\u4e0d\u501f\u76f4\u8bf4\u3002\u201d",
+      "surface_fact": "表姑翻脸，用'一家人'反压回来",
+      "implied_derivation": "翻脸=暴露了真的意图——不是借钱是白嫖。'一家人不提借条'=道德绑架的最后一张牌",
+      "info_drop": "对方翻脸=陷阱暴露",
+      "keep_implicit": true,
+      "role": "对方翻脸",
+      "emotional_function": "果然如此"
+    },
+    {
+      "id": "B06",
+      "exact_quote": "\u6211\u8bf4\uff1a\u201c\u60a8\u770b\uff0c\u4eb2\u621a\u4e4b\u95f4\u8c08\u94b1\u786e\u5b9e\u4f24\u611f\u60c5\uff0c\u90a3\u8fd9\u94b1\u54b1\u8fd8\u662f\u522b\u501f\u4e86\u3002\u201d",
+      "surface_fact": "主角用对方的逻辑反制——'亲戚谈钱伤感情'→那就不谈",
+      "implied_derivation": "把对方丢过来的'伤感情'接住、包装、递回去。你说是伤感情所以不借——那我们就不要伤害感情了。逻辑闭环，无法反驳",
+      "info_drop": "反杀收束——用对方的逻辑优雅拒绝",
+      "keep_implicit": false,
+      "role": "反杀收束",
+      "emotional_function": "极爽、评论冲动"
+    }
+  ],
+  "state_graph": [
+    {
+      "entity": "表姑",
+      "from_state": "利用长辈身份和饭桌压力道德绑架借钱",
+      "trigger_action": "主角提出银行级借条+担保要求",
+      "to_state": "翻脸指责主角——暴露白嫖意图",
+      "constraint": "从'你最懂事'到'不借直说'——态度反转的速度=借钱的真实意图不是应急是白嫖",
+      "evidence_quotes": ["她儿子买房差十万首付，听说我在大城市混得不错，让我先挪一挪", "一家人提什么借条担保，不借直说"]
+    },
+    {
+      "entity": "我",
+      "from_state": "被当众道德绑架，全家人看着",
+      "trigger_action": "先给希望（钱有）→再提正规流程（借条+担保）→用对方逻辑反制（伤感情就不借）",
+      "to_state": "优雅拒绝，且让对方无话可说",
+      "constraint": "三层递进：给希望=让对方暴露真正意图；提规矩=让不愿守规矩的人自动退出；接住对方的'伤感情'完成闭环",
+      "evidence_quotes": ["钱我这儿真凑得出", "按银行规矩办就行", "您看，亲戚之间谈钱确实伤感情，那这钱咱还是别借了"]
+    }
+  ],
+  "style": {
+    "perspective": "first_person",
+    "narrator_shield": null,
+    "register": "colloquial",
+    "opener_pattern": "[家庭场景]+[长辈人物]用[道德绑架方式]提出[过分要求]——开场即冲突",
+    "closer_pattern": "[用对方自己的逻辑包装回敬]——不解释不道歉，借力打力收束"
+  }
+}

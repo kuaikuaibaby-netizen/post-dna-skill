@@ -1,0 +1,48 @@
+{
+  "blueprint_id": "flipflop_restaurant_owner",
+  "source_ir_id": "helmet_landlord",
+  "new_topic": "穿拖鞋进预约制私房菜馆被服务员以会员制为由冷拒，主角用一句话揭示自己是房东来催租的",
+  "new_engine_tag": "身份错位",
+  "beat_mappings": [
+    {
+      "source_beat_id": "B01",
+      "new_surface_fact": "穿拖鞋短裤走进预约制私房菜馆，服务员扫了一眼他的拖鞋，指了指门口的牌子：我们只接待会员，非会员提前三天预约",
+      "new_implied_derivation": "拖鞋=穷人的标签。用规则拒绝比直接赶人更体面——但本质还是以貌取人",
+      "keep_implicit": false,
+      "feasibility_check": "✅ 高端餐饮以着装为由拒绝顾客是真实场景。"
+    },
+    {
+      "source_beat_id": "B02",
+      "new_surface_fact": "他把拖鞋在地垫上蹭了蹭，拿出手机点了几下",
+      "new_implied_derivation": "蹭拖鞋=体面地处理自己的装扮，不争辩。点手机=下一句是炸弹",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 和头盔夹腋下同构的低调动作。"
+    },
+    {
+      "source_beat_id": "B03",
+      "new_surface_fact": "不用会员，我就来问问，你们这个月房租晚了五天，是换财务了还是打算换地方",
+      "new_implied_derivation": "三连击：1) 不是来吃饭的 2) 是来收租的 3) 欠租意味着可以赶人。不炫耀、不解释——公事公办的反问收束",
+      "keep_implicit": true,
+      "feasibility_check": "✅ 房东催租+暗示不交租就换租客——比直接说'我是房东'更有威慑力。总字数控制在120字以内，和源帖的量级匹配。"
+    }
+  ],
+  "state_mappings": [
+    {
+      "new_entity": "服务员",
+      "new_from_state": "以貌取人，用会员制度拒绝穿拖鞋的顾客",
+      "new_trigger_action": "对方掏手机、用一句反问揭示房东身份并追租",
+      "new_to_state": "发现对方是房东且自家欠租（反应留白）",
+      "new_constraint": "和头盔帖同构的三重反转：拖鞋→手机→房东催租。态度从高高在上变成哑口无言",
+      "feasibility_check": "✅ 餐饮行业欠租+房东上门是真实场景。"
+    },
+    {
+      "new_entity": "我（房东）",
+      "new_from_state": "被以着装为由拒绝入内",
+      "new_trigger_action": "掏出手机+用催租反问问揭示身份",
+      "new_to_state": "用制度事实碾压傲慢",
+      "new_constraint": "极简三句话，每句一个关键信息。全文不超120字",
+      "feasibility_check": "✅ 信息密度对标源帖。"
+    }
+  ],
+  "style_inheritance": "继承源帖 first_person、极简三句式结构（蔑视→反转预埋→身份揭示）。总字数严格逼近源帖量级（80–120字）。结尾同一句公事公办的反问——不炫耀、不解释。"
+}

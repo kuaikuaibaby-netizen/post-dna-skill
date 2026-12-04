@@ -1,0 +1,17 @@
+{
+  "ir_id": "layoff_documentation_reversal",
+  "original_text": "公司裁员，HR 笑着说给 N，但要求我走之前把过去三年搭的自动化脚本和客户跟进表全整理成傻瓜教程，带接替我的应届生跑通。\n我满口答应，花两天写了一份四十页的规范文档，每个参数、每步操作都清清楚楚，准点办完离职。\n离职第三周，前主管发微信问我，脚本跑报错了怎么改。\n我回他：文档第三十二页写了，换新环境要重新配密钥，密钥归属在公司邮箱里，离职那天 IT 当面帮我注销了。\n过了半小时，他又发来一条：那套表怎么导出月报？\n我点开转账收款码截了张图，没说话。",
+  "topic": "被裁员时被要求把三年积累的技能全写成傻瓜教程交接，离职后前司来求救时用文档自身的规则反杀并暗示收费",
+  "engine_tag": "权力反转",
+  "beat_sheet": [
+    {"id":"B01","exact_quote":"公司裁员，HR 笑着说给 N，但要求我走之前把过去三年搭的自动化脚本和客户跟进表全整理成傻瓜教程，带接替我的应届生跑通。","surface_fact":"被裁时被要求无偿交出三年技术积累写成教程","implied_derivation":"笑着说=把剥削包装成福利","info_drop":"冲突建立","keep_implicit":false,"role":"冲突引爆","emotional_function":"愤怒"},
+    {"id":"B02","exact_quote":"我满口答应，花两天写了一份四十页的规范文档，每个参数、每步操作都清清楚楚，准点办完离职。","surface_fact":"完整交付四十页规范文档后离职","implied_derivation":"四十页+每个参数=超额合规交付，不留任何把柄","info_drop":"读者知道后手在文档里面","keep_implicit":true,"role":"合规交付","emotional_function":"期待"},
+    {"id":"B03","exact_quote":"离职第三周，前主管发微信问我，脚本跑报错了怎么改。","surface_fact":"离职三周后前司来求救","implied_derivation":"三周=接替的人搞不定，文档也看不懂","info_drop":"求救=反转前奏","keep_implicit":true,"role":"求救信号","emotional_function":"期待"},
+    {"id":"B04","exact_quote":"我回他：文档第三十二页写了，换新环境要重新配密钥，密钥归属在公司邮箱里，离职那天 IT 当面帮我注销了。","surface_fact":"引用自己文档里的规则——密钥已被公司注销","implied_derivation":"文档写清楚了=不是我故意不帮，是公司自己注销了密钥。每个参数都写了=每个死胡同都有文档记录——你找不到路是因为你按规则走不了","info_drop":"规则反噬——公司自己的流程锁死了恢复路径","keep_implicit":false,"role":"规则反噬","emotional_function":"爽感"},
+    {"id":"B05","exact_quote":"过了半小时，他又发来一条：那套表怎么导出月报？\n我点开转账收款码截了张图，没说话。","surface_fact":"对方继续问，主角发收款码暗示收费","implied_derivation":"第二次求救=确认他们自己解决不了。收款码截图=不报价、不解释、不谈判——你如果需要就自己出价。没说话=最有力的报价","info_drop":"反转收束——用收款码代替报价，留白到底","keep_implicit":true,"role":"留白收束","emotional_function":"爽感、评论冲动"}
+  ],
+  "state_graph": [
+    {"entity":"我","from_state":"被裁还要无偿交出三年技术积累","trigger_action":"交付包含每个死胡同方案的完整文档→离职后被求救→引用文档规则反杀→发收款码暗示收费","to_state":"前司的技术体系被自己的流程锁死","constraint":"四十页文档=每个参数都写了=前司按文档走不通是因为文档揭示了公司的规则自锁——密钥被IT注销=公司流程杀死了自己的恢复路径","evidence_quotes":["花两天写了一份四十页的规范文档","换新环境要重新配密钥，密钥归属在公司邮箱里，离职那天 IT 当面帮我注销了","我点开转账收款码截了张图，没说话"]}
+  ],
+  "style": {"perspective":"first_person","narrator_shield":null,"register":"colloquial","opener_pattern":"[裁员/离职场景]+[HR/上司]用[笑容/好听话]提出[不合理交接要求]","closer_pattern":"[对方再次求救]+[用非语言的视觉动作回应]——不报价不解释，留白收束"}
+}

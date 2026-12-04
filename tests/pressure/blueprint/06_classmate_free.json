@@ -1,0 +1,19 @@
+{
+  "blueprint_id": "classmate_free_service",
+  "source_ir_id": "relative_borrow_money",
+  "new_topic": "老同学在群里当众道德绑架想免费做商业Logo，主角先满口答应再提正规委托协议和预付款，借对方翻脸顺势推掉",
+  "new_engine_tag": "权力反转",
+  "beat_mappings": [
+    {"source_beat_id":"B01","new_surface_fact":"老同学在群里发消息，说他创业开了个奶茶店急需Logo，知道主角做设计，让帮忙随便弄一个，改天请吃饭","new_implied_derivation":"'随便弄一个'+'改天请吃饭'=白嫖话术套餐。在群里发=用公开场合施压","keep_implicit":false,"feasibility_check":"✅"},
+    {"source_beat_id":"B02","new_surface_fact":"群里安静了几秒，有人在等主角回复","new_implied_derivation":"公开场合的沉默=压力","keep_implicit":true,"feasibility_check":"✅"},
+    {"source_beat_id":"B03","new_surface_fact":"主角回了一条：没问题老同学，我手上正好刚结了一个项目，档期空着，下周就能出初稿","new_implied_derivation":"先答应=让对方以为得逞。空档期=让对方放松警惕","keep_implicit":false,"feasibility_check":"✅"},
+    {"source_beat_id":"B04","new_surface_fact":"接着私聊发了一份委托协议模板：按公司流程，签一下委托协议就行，Logo全案五万，预付30%，我发你对公账户。著作权授权和责任条款都写在第三页","new_implied_derivation":"协议+报价+预付款+对公+责任条款=全套正规商业流程。对公账户=不是朋友帮忙，是商业合作","keep_implicit":false,"feasibility_check":"✅ 设计行业有标准委托协议模板，报价真实合理"},
+    {"source_beat_id":"B05","new_surface_fact":"对方隔了十分钟回了三个字：至于吗","new_implied_derivation":"'至于吗'=暴露了白嫖的本质。不是没钱，是不愿意为专业服务付钱","keep_implicit":true,"feasibility_check":"✅"},
+    {"source_beat_id":"B06","new_surface_fact":"主角回了一句：你看，熟人之间谈钱确实伤感情，Logo你还是找个专业团队吧，我给你推荐几家","new_implied_derivation":"和源帖同构——用对方的'伤感情'逻辑回敬','keep_implicit":false,"feasibility_check":"✅"}
+  ],
+  "state_mappings": [
+    {"new_entity":"老同学","new_from_state":"利用同学关系和公开场合施压想白嫖设计服务","new_trigger_action":"主角拿出正规委托协议和报价","new_to_state":"翻脸说'至于吗'——暴露白嫖意图","new_constraint":"从'改天请吃饭'到'至于吗'——翻脸速度=白嫖的真实意图","feasibility_check":"✅"},
+    {"new_entity":"主角","new_from_state":"被公开道德绑架","new_trigger_action":"先答应→提正规商业流程→用对方逻辑回敬","new_to_state":"优雅推掉白嫖请求且推荐竞品——风度拉满","new_constraint":"三层递进：给希望→提规矩→借力打力","feasibility_check":"✅"}
+  ],
+  "style_inheritance": "继承源帖first_person视角、短对话独立分行带引号。保留饭桌→群聊的公开压力感。结尾用对方的'至于吗'逻辑反制——'熟人谈钱伤感情'→那找专业团队"
+}

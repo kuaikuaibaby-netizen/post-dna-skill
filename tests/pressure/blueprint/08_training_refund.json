@@ -1,0 +1,14 @@
+{
+  "blueprint_id": "training_refund_claim",
+  "source_ir_id": "camera_warranty_claim",
+  "new_topic": "报编程培训班口头承诺不满意随时退款，出问题后拿霸王条款拒退，学员取证走消协投诉加互联网法院立案，一周后机构主动全额退款加赔误工费",
+  "new_engine_tag": "权力反转",
+  "beat_mappings": [
+    {"source_beat_id":"B01","new_surface_fact":"花两万报了个编程培训班，销售口头承诺学不会随时全额退款，合同签字页夹在二十页条款中间，我没细看就签了","new_implied_derivation":"口头承诺+隐藏合同和翻新相机同构","keep_implicit":false,"feasibility_check":"✅"},
+    {"source_beat_id":"B02","new_surface_fact":"上了两周发现老师照着PPT念，课程内容跟宣传差太远。我申请退款，教务发来合同第十三页截图——用小字写着课程开始七天后概不退款","new_implied_derivation":"发现翻新课程+霸王条款和发现翻新相机同构","keep_implicit":true,"feasibility_check":"✅ 教育培训行业霸王条款极常见"},
+    {"source_beat_id":"B03","new_surface_fact":"我没争辩，把销售当初的口头承诺聊天记录、课程宣传截图、合同霸王条款页和上课录屏打包存好","new_implied_derivation":"冷静取证和相机帖同构","keep_implicit":true,"feasibility_check":"✅"},
+    {"source_beat_id":"B04","new_surface_fact":"周一走消协投诉，客服说合同签了就按合同来。我把全套证据和机构工商信息提交了互联网法院网上立案，把立案受理截图发到了机构的企业微信群里","new_implied_derivation":"消协走不通→走法院。发企业微信群=让所有学员和员工知道这家机构被起诉了——比只发给销售狠","keep_implicit":false,"feasibility_check":"✅ 互联网法院支持教育培训纠纷网上立案。跨领域时间线：立案受理是即时生成的——不需要等待审理。发群=即时触发动作"},
+    {"source_beat_id":"B05","new_surface_fact":"周五下午，机构负责人亲自打来电话，声音客气得不像话，说全额退款加赔两千误工费，恳请把立案撤了","new_implied_derivation":"跨天延迟符合真实立案→通知→恐慌→求饶的流程","keep_implicit":true,"feasibility_check":"✅ 一周时间线：周一立案→法院通知机构→机构恐慌→周五求饶，每一步物理成立"}
+  ],
+  "style_inheritance": "继承源帖first_person、冷静克制的取证叙事、跨天延迟的时间结构、立案受理通知作为即时触发动作"
+}
