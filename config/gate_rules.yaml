@@ -19,6 +19,10 @@ similarity:
   # 连续相同子串硬拦截（剥离标点后按纯汉字计）
   longest_common_warn: 10     # ≥10 个汉字连续相同 → warning
   longest_common_error: 12    # ≥12 个汉字连续相同 → error 硬拦截
+  # 原帖表面母题禁词：n-gram 挡不住「同义词洗场景」
+  # （实测同义词换皮样本 3-gram 仅 7%，却带 4 个原帖母题）
+  surface_motif_error: 2      # 命中 ≥2 个原帖母题 → error 硬拦截
+  surface_motif_warn: 1       # 命中 1 个 → warning
 
 # ── 关系结构自检关键词 ──
 # theme_bundle 的 self_consistency 必须覆盖这些维度

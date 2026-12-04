@@ -37,6 +37,10 @@ NEGATIVE = [
      "draft_negative_paraphrase_copy.txt", "照抄"),
 ]
 
+# 同义词洗场景：n-gram 抓不住（实测 3-gram 仅 7%），必须靠母题门禁
+MOTIF_WASH = ("同义词洗场景", "ir_negative_paraphrase_source.json",
+              "draft_negative_motif_wash.txt")
+
 
 def check(text: str, original: str) -> tuple[float, int]:
     """返回 (Jaccard, 最长连续汉字数)"""
@@ -85,6 +89,24 @@ def main():
             ok_all = False
         for e in sim_errs:
             print(f"      {e[:78]}")
+
+    # ── 同义词洗场景：母题门禁 ──
+    print("\n── 母题门禁：同义词洗场景（n-gram 抓不住）──")
+    desc, ir_file, draft_file = MOTIF_WASH
+    ir = NarrativeIR.from_dict(json.loads((BASE / ir_file).read_text()))
+    draft = (BASE / draft_file).read_text()
+    jac, lcs = check(draft, ir.original_text)
+    res = validate_adapted_post(draft, ir)
+    motif_errs = [e for e in res.errors if "母题门禁" in e]
+    caught = len(motif_errs) >= 1
+    print(f"  {'✅' if caught else '❌'} {desc}: 3-gram {jac:.1%}, 最长连续 {lcs} 字")
+    print(f"      → n-gram 未达 {0.25:.0%} 警戒线（这正是漏点），靠母题门禁拦截")
+    if caught:
+        for e in motif_errs:
+            print(f"      {e[:88]}")
+    else:
+        ok_all = False
+        print("      ❌ 未拦截")
 
     print("\n" + "=" * 62)
     print("✅ 全部通过" if ok_all else "❌ 存在失败项")

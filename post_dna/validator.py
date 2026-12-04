@@ -779,11 +779,45 @@ class IRValidator:
         # ── 引号提示（规则 #6 辅助） ──
         self._check_quotation_marks(draft_text, r)
 
+        # ── 原帖表面母题禁词（防同义词洗场景） ──
+        self._check_surface_motifs(draft_text, source_ir, r)
+
         # ── 角色身份锚定（防角色悬空） ──
         if blueprint is not None:
             self._check_entity_anchors(draft_text, blueprint, r)
 
         return r
+
+    # ── 原帖表面母题禁词（防「同义词洗场景」） ──
+
+    def _check_surface_motifs(self, draft_text: str, source_ir, r: ValidationResult):
+        """改编稿必须脱离原帖的物理世界。
+
+        n-gram 只能抓「逐字照抄」，抓不住「厨房→后厨、围裙→工作服」这种
+        同义词换皮：实测这类样本 3-gram 重合率只有 7%，却把原帖的
+        物理布景整套搬了过来。这里用母题词表做确定性拦截。
+        """
+        motifs = getattr(source_ir, "surface_motifs", None) or []
+        if not motifs:
+            return
+
+        sim_cfg = _GATE.get("similarity", {})
+        err_n = sim_cfg.get("surface_motif_error", 2)
+        warn_n = sim_cfg.get("surface_motif_warn", 1)
+
+        hit = [m for m in motifs if m and m in draft_text]
+        if len(hit) >= err_n:
+            r.add_error(
+                f"母题门禁：改编稿命中 {len(hit)} 个原帖表面母题"
+                f"（{'/'.join(hit)}）——物理世界没有真正更换，"
+                f"属于同义词洗场景。必须把场景/道具/动作整体重构到新领域，"
+                f"而不是换近义词"
+            )
+        elif len(hit) >= warn_n:
+            r.add_warning(
+                f"母题门禁：改编稿命中原帖表面母题（{'/'.join(hit)}），"
+                f"注意是否只是换了近义词"
+            )
 
     # ── 角色身份锚定（Issue: 高语境→低语境称谓坍塌） ──
 

@@ -1104,6 +1104,10 @@ class NarrativeIR:
     state_graph: list[EntityStateTransition] = field(default_factory=list)
     style: StyleFingerprint = field(default_factory=StyleFingerprint)
     entities: list[EntityCard] = field(default_factory=list)  # ★ 角色定位表（向后兼容，旧夹具为空）
+    surface_motifs: list[str] = field(default_factory=list)   # ★ 原帖表面母题：物理场景/道具/特征动作词
+    # 作用：n-gram 挡不住「同义词洗场景」——把厨房/围裙/汤/喝茶逐个换成近义词，
+    # 3-gram 重合率会掉到 10% 以下，但物理世界原封不动搬过来了。
+    # 跨题材改编必须彻底脱离这些母题。
 
     @classmethod
     def from_dict(cls, d: dict) -> "NarrativeIR":
@@ -1126,6 +1130,7 @@ class NarrativeIR:
             state_graph=[EntityStateTransition.from_dict(s) for s in d.get("state_graph", [])],
             style=style,
             entities=[EntityCard.from_dict(e) for e in d.get("entities", [])],
+            surface_motifs=d.get("surface_motifs", []),
         )
 
     @classmethod
@@ -1142,6 +1147,7 @@ class NarrativeIR:
             "state_graph": [s.to_dict() for s in self.state_graph],
             "style": self.style.to_dict(),
             "entities": [e.to_dict() for e in self.entities],
+            "surface_motifs": self.surface_motifs,
         }
 
     def to_json(self, indent: int = 2) -> str:
