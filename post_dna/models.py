@@ -1295,7 +1295,11 @@ class AdaptedStateTransition:
 class MappedParticle:
     """源粒子在新题材中的编译结果：逐 ID 1:1 等价。"""
     source_id: str = ""           # 对应源 Particle.id
-    new_surface_value: str = ""   # 新题材中的表层载体
+    new_surface_value: str = ""   # 新题材中的表层载体（人读描述）
+    anchor_tokens: list[str] = field(default_factory=list)
+    # ★ 落地锚点：成稿正文里必须出现的具体词/短语（1-3 个），
+    # 用来确定性验证这颗粒子真的写进了正文，而不只是蓝图里声明了。
+    # 例：P4 镜像前辈 → ["老周", "核心线"]
     invariant_check: str = ""     # 自证满足源粒子的 invariant_rule
     disposition: str = ""         # exact | equivalent | weaker（降级需注明原因）
 
@@ -1303,10 +1307,12 @@ class MappedParticle:
     def from_dict(cls, d: dict) -> "MappedParticle":
         if not d: return cls()
         return cls(source_id=d.get("source_id",""), new_surface_value=d.get("new_surface_value",""),
+                   anchor_tokens=d.get("anchor_tokens", []),
                    invariant_check=d.get("invariant_check",""), disposition=d.get("disposition",""))
 
     def to_dict(self) -> dict:
         return {"source_id":self.source_id, "new_surface_value":self.new_surface_value,
+                "anchor_tokens":self.anchor_tokens,
                 "invariant_check":self.invariant_check, "disposition":self.disposition}
 
 

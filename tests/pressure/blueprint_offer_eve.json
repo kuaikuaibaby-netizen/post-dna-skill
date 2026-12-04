@@ -81,77 +81,103 @@
   ],
   "entities": [
     {
-      "name": "师兄",
-      "structural_role": "系统引入者",
-      "relation_to_protagonist": "内推我拿到这个 Offer 的人，我进不进这个部门，他的面子和人情都绑在里面",
-      "track_binding": "interest_symbiosis",
-      "intro_anchor": "内推进来的师兄"
-    },
-    {
-      "name": "老陈",
+      "name": "老周",
       "structural_role": "镜像前辈",
-      "relation_to_protagonist": "主角进入该系统后的未来镜像位——老板亲口说'明年底你就是下一个老陈'，他的今天即我的明天",
+      "relation_to_protagonist": "主角进入该系统后的未来镜像位——总监亲口说'明年你就接老周那条核心线'，他的今天即我的明天",
       "track_binding": "same_track",
-      "intro_anchor": "跟老板干了七年的老陈"
+      "intro_anchor": "跟总监干了七年的老周"
     },
     {
-      "name": "老板",
+      "name": "总监",
       "structural_role": "权威者",
-      "relation_to_protagonist": "掌握我能否入局与入局后待遇的人，也是这条赛道的规则制定者",
+      "relation_to_protagonist": "掌握我能否入局与入局后待遇的人，这条赛道的规则制定者",
       "track_binding": "power_subordinate",
-      "intro_anchor": "部门老板"
+      "intro_anchor": "部门总监"
     },
     {
-      "name": "同事",
+      "name": "组长",
       "structural_role": "制度常态的默认执行者",
-      "relation_to_protagonist": "比我早几年在这条轨道上的人，负责用「都这样」把异常说成正常",
+      "relation_to_protagonist": "比我早几年在这条轨道上的人，负责用「老周惯了」把异常说成正常",
       "track_binding": "same_track",
-      "intro_anchor": "坐我旁边的同事"
+      "intro_anchor": "旁边坐着的一个组长"
+    },
+    {
+      "name": "HR",
+      "structural_role": "契约对接人",
+      "relation_to_protagonist": "发出并回收入职确认函的人",
+      "track_binding": "power_subordinate",
+      "intro_anchor": "对接的HR"
     }
   ],
   "style_inheritance": "继承源帖 first_person 视角、colloquial 语域、[场景]+[被安排的边缘位置] 开篇、[退还凭证动作]+[一句留白软刀子] 收束。场景与道具全部清零：原帖的家里/厨房/餐桌/围裙/见面红包/中控台一项不留，全部替换为包厢/饭局/入职确认函/引荐人。",
   "mapped_particles": [
     {
       "source_id": "P1",
-      "new_surface_value": "终面拿到核心岗口头Offer，入职前一天受邀参加团队项目庆功饭局",
+      "new_surface_value": "终面拿到核心岗口头Offer，入职前一天受邀参加团队迎新局",
       "invariant_check": "✅ 签约前=尚未绑定，拥有零成本退场权",
-      "disposition": "exact"
+      "disposition": "exact",
+      "anchor_tokens": [
+        "入职前",
+        "迎新局"
+      ]
     },
     {
       "source_id": "P2",
       "new_surface_value": "主角提前做完竞品分析笔记，兴致勃勃赴约",
       "invariant_check": "✅ 证明主角原本带着诚意想入职，排除挑刺借口",
-      "disposition": "exact"
+      "disposition": "exact",
+      "anchor_tokens": [
+        "竞品分析笔记"
+      ]
     },
     {
       "source_id": "P3",
       "new_surface_value": "部门总监和两位副总监在主位推杯换盏，拉着主角画饼'进来就是核心骨干'",
       "invariant_check": "✅ 在局内享受红利的规则制定方，把压榨视为理所当然",
-      "disposition": "exact"
+      "disposition": "exact",
+      "anchor_tokens": [
+        "总监",
+        "副总监"
+      ]
     },
     {
       "source_id": "P4",
-      "new_surface_value": "坐在角落、带了五年核心线的资深架构师老周（总监刚亲口说'明年你就接老周这条线'）",
+      "new_surface_value": "坐在角落、带了五年核心线的资深架构师老周（总监刚亲口说'明年你就接老周那条核心线'）",
       "invariant_check": "✅ 比主角早入局+完全相同生态位+被显式对标绑定",
-      "disposition": "exact"
+      "disposition": "exact",
+      "anchor_tokens": [
+        "老周",
+        "核心线"
+      ]
     },
     {
       "source_id": "P5",
       "new_surface_value": "老周孩子发烧正要起身，总监眼皮没抬按住他：'客户演示版明早要，你今晚在工位盯完再回，老周惯了'——全桌没人觉得不对",
       "invariant_check": "✅ 该生态位的真实日常代价+全员习以为常（'老周惯了，核心都这样'）",
-      "disposition": "exact"
+      "disposition": "exact",
+      "anchor_tokens": [
+        "演示版",
+        "老周惯了"
+      ]
     },
     {
       "source_id": "P6",
       "new_surface_value": "入职前刚领的电子签待确认Offer/预发工牌与迎新礼盒",
       "invariant_check": "✅ 代表'正式纳入局内'的实体凭证，收下=默许入局，退回=体面否决",
-      "disposition": "exact"
+      "disposition": "exact",
+      "anchor_tokens": [
+        "入职确认函"
+      ]
     },
     {
       "source_id": "P7",
       "new_surface_value": "散场把未签字的录用函递回给HR，笑着说：'周哥真能扛，不过我手机晚上十点准时关机'",
       "invariant_check": "✅ 只评论表层能力+不点破压榨+划清边界——软刀子收束",
-      "disposition": "exact"
+      "disposition": "exact",
+      "anchor_tokens": [
+        "晚上十点",
+        "关机"
+      ]
     }
   ],
   "mapped_relations": [

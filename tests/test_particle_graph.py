@@ -112,7 +112,30 @@ def main():
     if not c5:
         ok_all = False
 
-    # ── 6. 向后兼容：源 IR 无粒子表时不做编译检查 ──
+    # ── 6. 负向：粒子声明了但成稿没写（落地检查）──
+    print("\n── 6. 负向：蓝图声明了 P2，但成稿漏写「竞品分析笔记」──")
+    draft_no_p2 = draft.replace("我提前做完一份竞品分析笔记带过去，", "")
+    res6 = validate_adapted_post(draft_no_p2, ir, as_bp(bp_raw))
+    c6 = any("粒子未落地" in e and "P2" in e for e in res6.errors)
+    print(f"  {'✅' if c6 else '❌'} 拦截")
+    if c6:
+        print(f"      {[e for e in res6.errors if '粒子未落地' in e][0][:88]}")
+    else:
+        ok_all = False
+
+    # ── 7. 负向：粒子缺 anchor_tokens → warning ──
+    print("\n── 7. 负向：P4 没给 anchor_tokens → 应报 warning ──")
+    bad7 = copy.deepcopy(bp_raw)
+    for p in bad7["mapped_particles"]:
+        if p["source_id"] == "P4":
+            p["anchor_tokens"] = []
+    res7 = validate_adapted_post(draft, ir, as_bp(bad7))
+    c7 = any("未提供 anchor_tokens" in w for w in res7.warnings)
+    print(f"  {'✅' if c7 else '❌'} warning 触发")
+    if not c7:
+        ok_all = False
+
+    # ── 8. 向后兼容：源 IR 无粒子表时不做编译检查 ──
     print("\n── 6. 向后兼容：源 IR 无 particles（旧夹具）──")
     ir_old = NarrativeIR.from_dict({
         "ir_id": "old", "original_text": "旧帖文本内容。", "topic": "t",

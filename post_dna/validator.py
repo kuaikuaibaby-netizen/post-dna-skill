@@ -857,6 +857,37 @@ class IRValidator:
                     f"粒子 {p.id} 标记为 {disp}，但未填写 invariant_check 说明原因"
                 )
 
+        # ── 5. 落地检查：粒子必须真的写进正文 ──
+        self._check_particle_landing(draft_text, src_particles, mp_by_id, r)
+
+    def _check_particle_landing(self, draft_text: str, src_particles,
+                                mp_by_id: dict, r: ValidationResult):
+        """校验每颗粒子的 anchor_tokens 是否出现在成稿正文里。
+
+        蓝图声明「7 颗粒子都映射了」不等于成稿真的写了这 7 颗——
+        设计蓝图时想得很好、起草时漏掉一环，是这条流水线最常见的失手。
+        anchor_tokens 是确定性锚点，1-3 个具体词，命中即算落地。
+        """
+        for p in src_particles:
+            mp_entry = mp_by_id.get(p.id)
+            if not mp_entry:
+                continue
+            tokens = [t for t in (getattr(mp_entry, "anchor_tokens", None) or []) if t]
+            if not tokens:
+                r.add_warning(
+                    f"粒子 {p.id}（{p.functional_role}）未提供 anchor_tokens——"
+                    f"无法验证它是否真的写进了正文，建议每个粒子给 1-3 个落地锚点词"
+                )
+                continue
+
+            missing = [t for t in tokens if t not in draft_text]
+            if missing:
+                r.add_error(
+                    f"粒子未落地：{p.id}（{p.functional_role}）的锚点"
+                    f"「{'/'.join(missing)}」未出现在正文中——"
+                    f"蓝图声明了映射但成稿漏写了这一环，故事功能缺失"
+                )
+
     # ── 原帖表面母题禁词（防「同义词洗场景」） ──
 
     def _check_surface_motifs(self, draft_text: str, source_ir, r: ValidationResult):
