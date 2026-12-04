@@ -1,49 +1,48 @@
 """
-post_dna — 爆款帖子 DNA 拆解与程序化复刻系统
+post_dna — 爆款帖通用叙事 IR 拆解与跨题材改编引擎
 
-核心理念：
-  不是让 LLM "模仿一条帖子"，而是用代码把爆款帖拆成精确的结构化模板，
-  再用程序填充变量、执行跨句约束、生成结构完全一致但内容不同的新帖。
+四层 IR：
+  节拍表 BeatEntry        — 每一拍的信息差
+  实体卡 EntityCard       — 谁是谁、轨道绑定、出场锚点
+  状态图 EntityStateTransition — 因果与关系变化
+  文风指纹 StyleFingerprint — 可量化、可复刻的表面特征
 
-流程：
-  1. Deconstructor: 输入爆款帖 → LLM 提取 → 输出 PostDNA（JSON/YAML）
-  2. Human Review: 人审 DNA 模板、调整变量池、确认约束
-  3. Generator: PostDNA + 新变量赋值 → 批量生成 10-100 条新帖
-  4. Validator: 每条新帖通过硬校验（视角/完整度/降级防线/节奏）
+改编侧：
+  AdaptationBlueprint + 原子功能粒子图 — 逐 ID 等价编译，缺一粒子即判失败
+
+四步隔离流程见 docs/IR_PIPELINE_SOP.md。
 
 本包独立于 agent-source，可单独安装使用。
 """
 
 from post_dna.models import (
-    PostDNA,
-    ViralDriver,
-    FuelFactor,
-    NarrativeGuardrail,
-    SentenceSlot,
-    SlotValue,
-    CorefEdge,
-    ProgressionEdge,
-    EchoEdge,
-    RelationGraph,
-    GeneratedPost,
-    ThemeBundle,
+    # Layer 1~4
+    BeatEntry,
+    EntityCard,
+    EntityStateTransition,
+    StyleFingerprint,
+    NarrativeIR,
+    # 玩家图
+    Particle,
+    ParticleRelation,
+    # 改编侧
+    AdaptedBeat,
+    AdaptedStateTransition,
+    MappedParticle,
+    MappedRelation,
+    AdaptationBlueprint,
 )
-from post_dna.generator import Generator, generate_variants
 from post_dna.validator import (
-    Validator,
     ValidationResult,
-    validate_post,
-)
-from post_dna.deconstructor import (
-    Deconstructor,
-    deconstruct_post,
+    IRValidator,
+    validate_ir,
+    validate_adapted_post,
 )
 
 __all__ = [
-    "PostDNA", "ViralDriver", "FuelFactor", "NarrativeGuardrail",
-    "SentenceSlot", "SlotValue", "CorefEdge", "ProgressionEdge",
-    "EchoEdge", "RelationGraph", "GeneratedPost", "ThemeBundle",
-    "Generator", "generate_variants",
-    "Validator", "ValidationResult", "validate_post",
-    "Deconstructor", "deconstruct_post",
+    "BeatEntry", "EntityCard", "EntityStateTransition", "StyleFingerprint",
+    "NarrativeIR", "Particle", "ParticleRelation",
+    "AdaptedBeat", "AdaptedStateTransition", "MappedParticle", "MappedRelation",
+    "AdaptationBlueprint",
+    "ValidationResult", "IRValidator", "validate_ir", "validate_adapted_post",
 ]

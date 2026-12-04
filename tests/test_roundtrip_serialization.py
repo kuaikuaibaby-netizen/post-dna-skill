@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-往返序列化测试 (Issue #12)
+IR 往返序列化测试
 
 目的：任何新增字段如果只加了 from_dict 却漏了 to_dict，
 这里会直接拦下 —— 不再依赖人肉发现。
 
-覆盖三条路径：
-  1. 全库 DNA 模板：from_yaml → to_dict → from_dict → to_dict 幂等
-  2. 构造含全部 #9/#10 新字段的 DNA：deep-equal 校验一个不丢
-  3. JSON 往返：to_json → from_json 一致
+覆盖：
+  1. 所有 IR 夹具：from_dict → to_dict → from_dict 幂等
+  2. 全字段构造：deep-equal 校验一个不丢
+  3. JSON 往返
 """
 import sys
 import json
@@ -16,225 +16,181 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from post_dna.models import PostDNA, ThemeBundle
-from post_dna.paths import DNA_LIBRARY
+from post_dna.models import NarrativeIR, AdaptationBlueprint
+
+BASE = Path(__file__).resolve().parent / "pressure"
 
 
-def _roundtrip_ok(original: dict, second: dict) -> tuple[bool, list[str]]:
-    """比较两轮 to_dict 的结果，返回差异列表"""
+def _diff(a, b, path="") -> list[str]:
     diffs = []
-
-    def walk(a, b, path=""):
-        if type(a) is not type(b) and not (a is None or b is None):
-            diffs.append(f"{path}: 类型 {type(a).__name__} != {type(b).__name__}")
-            return
-        if isinstance(a, dict):
-            for k in set(a) | set(b):
-                if k not in a:
-                    diffs.append(f"{path}.{k}: 第二轮多出")
-                elif k not in b:
-                    diffs.append(f"{path}.{k}: 第二轮丢失")
-                else:
-                    walk(a[k], b[k], f"{path}.{k}")
-        elif isinstance(a, list):
-            if len(a) != len(b):
-                diffs.append(f"{path}: 列表长度 {len(a)} != {len(b)}")
+    if type(a) is not type(b) and not (a is None or b is None):
+        return [f"{path}: {type(a).__name__} != {type(b).__name__}"]
+    if isinstance(a, dict):
+        for k in set(a) | set(b):
+            if k not in a:
+                diffs.append(f"{path}.{k}: 第二轮多出")
+            elif k not in b:
+                diffs.append(f"{path}.{k}: 第二轮丢失")
             else:
-                for i, (x, y) in enumerate(zip(a, b)):
-                    walk(x, y, f"{path}[{i}]")
-        elif a != b:
-            diffs.append(f"{path}: {a!r} != {b!r}")
+                diffs += _diff(a[k], b[k], f"{path}.{k}")
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            diffs.append(f"{path}: 长度 {len(a)} != {len(b)}")
+        else:
+            for i, (x, y) in enumerate(zip(a, b)):
+                diffs += _diff(x, y, f"{path}[{i}]")
+    elif a != b:
+        diffs.append(f"{path}: {a!r} != {b!r}")
+    return diffs
 
-    walk(original, second)
-    return not diffs, diffs
 
+FULL_IR = {
+    "ir_id": "roundtrip_full",
+    "original_text": "原始帖第一句。\n原始帖第二句。",
+    "topic": "往返测试",
+    "engine_tag": "越界暗示",
+    "surface_motifs": ["厨房", "围裙"],
+    "beat_sheet": [
+        {"id": "B01", "exact_quote": "原始帖第一句。", "surface_fact": "事实",
+         "implied_derivation": "推导", "info_drop": "落差", "keep_implicit": True,
+         "role": "钩子", "emotional_function": "好奇"},
+        {"id": "B02", "exact_quote": "原始帖第二句。", "surface_fact": "事实2",
+         "implied_derivation": "推导2", "info_drop": "落差2"},
+    ],
+    "state_graph": [
+        {"entity": "她", "from_state": "A", "trigger_action": "B",
+         "to_state": "C", "constraint": "D",
+         "evidence_quotes": ["原始帖第一句", "原始帖第二句"]}
+    ],
+    "style": {
+        "perspective": "third_party_hearsay", "narrator_shield": "听说",
+        "register": "colloquial",
+        "opener_pattern": "[转述起手]+[人物]",
+        "closer_pattern": "[一句话反讽]",
+    },
+    "entities": [
+        {"name": "嫂子", "structural_role": "镜像前辈",
+         "relation_to_protagonist": "早几年入局的人",
+         "track_binding": "same_track", "intro_anchor": "早三年嫁进来的嫂子"}
+    ],
+    "particles": [
+        {"id": "P1", "surface_value": "见面红包", "functional_role": "契约凭证",
+         "invariant_rule": "收下=默许入局", "exact_quote": "收了见面红包"}
+    ],
+    "relations": [
+        {"source_id": "P1", "target_id": "protagonist",
+         "relation_type": "contract_sever", "necessity": "退=拒绝入局"}
+    ],
+}
 
-def build_full_featured_dna() -> PostDNA:
-    """构造一份含全部 #9 / #10 新字段的 DNA，用于字段覆盖校验。"""
-    data = {
-        "dna_id": "roundtrip_full",
-        "original_text": "原始帖文本。\n第二句。",
-        "topic": "往返测试",
-        "engine_and_fuel": {
-            "engine": "引擎",
-            "engine_type": "越界暗示",
-            "core_implication": "读者为什么被抓住",
-            "fuel_factors": [
-                {
-                    "factor_name": "身份与关系",
-                    "concrete_value": "舞蹈老师",
-                    "implied_meaning": "推导",
-                    "replace_risk": "风险",
-                    "relation_structure": {
-                        "mediated_by": "女儿的课",
-                        "necessity": "结构必然",
-                        "exit_cost": "换老师",
-                        "identity_boundary": "已婚父/女教师",
-                    },
-                    "action_mechanics": {
-                        "cutoff_scope": "渠道级",
-                        "preconditions": "共在场",
-                        "cost_bearer": "她",
-                        "departing_party": "她(客方)",
-                        "space_ownership": "他的车",
-                    },
-                }
-            ],
-            "trust_signals": ["转述外壳"],
-        },
-        "narrative_guardrails": {
-            "perspective_mode": "third_party_hearsay",
-            "downgrade_spoilers": ["其实是想"],
-            "downgrade_moral_closers": ["这大概就是"],
-            "downgrade_official_openers": ["据悉"],
-            "hearsay_markers": ["朋友说"],
-            "element_patterns": {"要素": {"slots": ["S01.A"], "mode": "presence"}},
-            "gender_locks": {"template_pronoun": "她", "rel_default_gender": "女", "conflict": False},
-        },
-        "sentences": [
-            {
-                "id": "S01",
-                "role": "钩子",
-                "hook_type": "发问",
-                "template": "{A}",
-                "raw": "人",
-                "slots": {
-                    "A": {
-                        "value": "人",
-                        "alternatives": ["一个人"],
-                        "constraint": "泛化主体",
-                        "short_form": "人",
-                        "three_questions": {
-                            "chosen_because": "因为泛化",
-                            "alternatives_fail_because": "具体人名会窄化",
-                            "effect": "人人可代入",
-                        },
-                    }
-                },
-                "align": {"A": {"span": "人", "kind": "entity", "lock": "泛化"}},
-            }
-        ],
-        "scene_system": {
-            "contact_space": "车里",
-            "contact_mode": "搭车",
-            "token_resting_place": "后排",
-            "rediscovery_trigger": "搬家",
-            "space_ownership": "他方空间",
-            "custody_path": "后排→翻出",
-        },
-        "theme_bundles": [
-            {
-                "name": "测试题材",
-                "description": "说明",
-                "psychological_core": "发动机",
-                "tension_level": "variant",
-                "slots": {"S01": {"A": "男人"}},
-                "self_consistency": ["自洽理由"],
-                "from_engine": "越界暗示",
-                "scene_system": {"contact_space": "琴房"},
-                # ★ #9 四个镜像字段
-                "relation_structure": {
-                    "mediated_by": "儿子的私教课",
-                    "necessity": "结构必然",
-                    "exit_cost": "换教练",
-                    "identity_boundary": "已婚父/男教练",
-                },
-                "mediator_type": "person",
-                "factor_equivalents": [
-                    {
-                        "factor_name": "身份与关系",
-                        "bundle_value": "健身教练",
-                        "derivation": "私教课绑定接触",
-                        "chosen_because": "定期一对一",
-                        "alternatives_fail_because": "同事缺少身体接触",
-                        "effect": "读者推导暧昧",
-                    }
-                ],
-                "token_provenance": "落在只有他用过的位置",
-            }
-        ],
-        "kind_registry": {"entity": {"label": "名词·主体", "color": "bg-rose-500/20"}},
-    }
-    return PostDNA.from_dict(data)
+FULL_BP = {
+    "blueprint_id": "roundtrip_bp",
+    "source_ir_id": "roundtrip_full",
+    "new_topic": "职场版",
+    "new_engine_tag": "身份错位",
+    "style_inheritance": "继承 first_person",
+    "beat_mappings": [
+        {"source_beat_id": "B01", "new_surface_fact": "新事实",
+         "new_implied_derivation": "新推导", "keep_implicit": True,
+         "feasibility_check": "✅"}
+    ],
+    "state_mappings": [
+        {"new_entity": "老周", "new_from_state": "A'", "new_trigger_action": "B'",
+         "new_to_state": "C'", "new_constraint": "D'", "feasibility_check": "✅"}
+    ],
+    "entities": [
+        {"name": "老周", "structural_role": "镜像前辈",
+         "relation_to_protagonist": "未来镜像位", "track_binding": "same_track",
+         "intro_anchor": "跟总监干了七年的老周"}
+    ],
+    "mapped_particles": [
+        {"source_id": "P1", "new_surface_value": "电子签待确认Offer",
+         "anchor_tokens": ["入职确认函"], "invariant_check": "✅ 载体去绑定",
+         "disposition": "exact"}
+    ],
+    "mapped_relations": [
+        {"source_id": "P1", "target_id": "protagonist", "mapped": True, "downgrade": False}
+    ],
+}
 
 
 def main():
-    print("=" * 60)
-    print("往返序列化测试 (Issue #12)")
-    print("=" * 60)
+    print("=" * 62)
+    print("IR 往返序列化测试")
+    print("=" * 62)
+    ok = True
 
-    ok_all = True
-
-    # ── 1. 全库模板往返 ──
-    print("\n── 1. 全库模板 from_yaml → to_dict → from_dict 幂等 ──")
-    if DNA_LIBRARY.exists():
-        for path in sorted(DNA_LIBRARY.glob("*.yaml")):
-            try:
-                dna = PostDNA.from_yaml(path)
-            except Exception as e:
-                print(f"  ⚠️ {path.name}: 加载失败 {e}")
-                continue
-            d1 = dna.to_dict()
-            dna2 = PostDNA.from_dict(d1)
-            d2 = dna2.to_dict()
-            ok, diffs = _roundtrip_ok(d1, d2)
-            print(f"  {'✅' if ok else '❌'} {dna.dna_id}")
-            if not ok:
-                ok_all = False
-                for d in diffs[:5]:
-                    print(f"      {d}")
-    else:
-        print("  (DNA 库不存在，跳过)")
-
-    # ── 2. 全字段覆盖 ──
-    print("\n── 2. 全字段 DNA（含 #9/#10）往返 deep-equal ──")
-    dna = build_full_featured_dna()
-    d1 = dna.to_dict()
-    d2 = PostDNA.from_dict(d1).to_dict()
-    ok, diffs = _roundtrip_ok(d1, d2)
-    print(f"  {'✅' if ok else '❌'} roundtrip_full")
-    if not ok:
-        ok_all = False
-        for d in diffs[:10]:
+    # ── 1. 全字段 IR ──
+    print("\n── 1. 全字段 NarrativeIR 往返 ──")
+    ir = NarrativeIR.from_dict(FULL_IR)
+    d1 = ir.to_dict()
+    d2 = NarrativeIR.from_dict(d1).to_dict()
+    diffs = _diff(d1, d2)
+    print(f"  {'✅' if not diffs else '❌'} deep-equal")
+    if diffs:
+        ok = False
+        for d in diffs[:6]:
             print(f"      {d}")
 
-    # ── 3. 关键字段存在性断言 ──
-    print("\n── 3. #9/#10 新字段存在性断言 ──")
+    # ── 2. 全字段 Blueprint ──
+    print("\n── 2. 全字段 AdaptationBlueprint 往返 ──")
+    bp = AdaptationBlueprint.from_dict(FULL_BP)
+    b1 = bp.to_dict()
+    b2 = AdaptationBlueprint.from_dict(b1).to_dict()
+    diffs = _diff(b1, b2)
+    print(f"  {'✅' if not diffs else '❌'} deep-equal")
+    if diffs:
+        ok = False
+        for d in diffs[:6]:
+            print(f"      {d}")
+
+    # ── 3. 字段存在性 ──
+    print("\n── 3. 关键字段存在性 ──")
     checks = [
-        ("original_text", d1.get("original_text") == dna.original_text),
-        ("theme.relation_structure", isinstance(
-            d1["theme_bundles"][0].get("relation_structure"), dict)),
-        ("theme.mediator_type", d1["theme_bundles"][0].get("mediator_type") == "person"),
-        ("theme.factor_equivalents", len(d1["theme_bundles"][0].get("factor_equivalents", [])) == 1),
-        ("theme.token_provenance", bool(d1["theme_bundles"][0].get("token_provenance"))),
-        ("slot.short_form", d1["sentences"][0]["slots"]["A"].get("short_form") == "人"),
-        ("slot.three_questions", isinstance(
-            d1["sentences"][0]["slots"]["A"].get("three_questions"), dict)),
-        ("fuel.relation_structure", isinstance(
-            d1["engine_and_fuel"]["fuel_factors"][0].get("relation_structure"), dict)),
-        ("fuel.action_mechanics", isinstance(
-            d1["engine_and_fuel"]["fuel_factors"][0].get("action_mechanics"), dict)),
-        ("guard.gender_locks", bool(d1["narrative_guardrails"].get("gender_locks"))),
-        ("scene.space_ownership", bool(d1["scene_system"].get("space_ownership"))),
+        ("IR.surface_motifs", len(d1.get("surface_motifs", [])) == 2),
+        ("IR.entities.track_binding", d1["entities"][0].get("track_binding") == "same_track"),
+        ("IR.entities.intro_anchor", bool(d1["entities"][0].get("intro_anchor"))),
+        ("IR.particles", len(d1.get("particles", [])) == 1),
+        ("IR.relations", len(d1.get("relations", [])) == 1),
+        ("BP.mapped_particles.anchor_tokens",
+         d1 is not None and bool(b1["mapped_particles"][0].get("anchor_tokens"))),
+        ("BP.mapped_relations", len(b1.get("mapped_relations", [])) == 1),
+        ("BP.entities.track_binding", b1["entities"][0].get("track_binding") == "same_track"),
     ]
     for name, passed in checks:
         print(f"  {'✅' if passed else '❌'} {name}")
         if not passed:
-            ok_all = False
+            ok = False
 
-    # ── 4. JSON 往返 ──
-    print("\n── 4. to_json → from_json ──")
-    js = dna.to_json()
-    ok, diffs = _roundtrip_ok(d1, PostDNA.from_json(js).to_dict())
-    print(f"  {'✅' if ok else '❌'} json roundtrip")
-    if not ok:
-        ok_all = False
-        for d in diffs[:5]:
-            print(f"      {d}")
+    # ── 4. 夹具文件往返 ──
+    print("\n── 4. 所有 IR 夹具文件往返 ──")
+    ir_files = sorted((BASE / "ir").glob("*.json")) + sorted(BASE.glob("ir_*.json"))
+    for path in ir_files:
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            print(f"  ⏭ {path.name}: 非 JSON")
+            continue
+        a = NarrativeIR.from_dict(raw).to_dict()
+        b = NarrativeIR.from_dict(a).to_dict()
+        diffs = _diff(a, b)
+        print(f"  {'✅' if not diffs else '❌'} {path.name}")
+        if diffs:
+            ok = False
+            for d in diffs[:3]:
+                print(f"      {d}")
 
-    print("\n" + "=" * 60)
-    print("✅ 全部通过" if ok_all else "❌ 存在失败项")
-    return 0 if ok_all else 1
+    # ── 5. JSON 往返 ──
+    print("\n── 5. to_json → from_json ──")
+    js = ir.to_json()
+    diffs = _diff(d1, NarrativeIR.from_json(js).to_dict())
+    print(f"  {'✅' if not diffs else '❌'} json roundtrip")
+    if diffs:
+        ok = False
+
+    print("\n" + "=" * 62)
+    print("✅ 全部通过" if ok else "❌ 存在失败项")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
