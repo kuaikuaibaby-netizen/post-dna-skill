@@ -79,7 +79,13 @@
         "VAR_NAME": {
           "value": "该变量在原文中的实际值",
           "alternatives": ["同张力等级的备选1", "备选2", "备选3"],
-          "constraint": "语义约束说明"
+          "constraint": "语义约束说明",
+          "short_form": "若此变量参与跨句共指，填写自然短称。如全称'米白色围巾'→'围巾'，'粉色保温杯'→'保温杯'。全称≤3汉字则留空。",
+          "three_questions": {
+            "chosen_because": "为什么是这个值——在推导链里承担什么、为什么选它",
+            "alternatives_fail_because": "换其他典型值为什么不行（逐个或分类说明失败原因）",
+            "effect": "这个值产生的读者推导/效果"
+          }
         }
       },
       "align": {
@@ -129,7 +135,31 @@
       "slots": {
         "S01": {"VAR_NAME": "值", ...},
         "S02": {...}
-      }
+      },
+      "scene_system": {
+        "contact_space": "接触空间",
+        "contact_mode": "交集方式",
+        "token_resting_place": "信物滞留地",
+        "rediscovery_trigger": "回收触发"
+      },
+      "relation_structure": {
+        "mediated_by": "接触由谁/什么安排促成",
+        "necessity": "结构必然 | 习惯形成 | 自愿选择——等级必须与原帖相等",
+        "exit_cost": "断联要打破什么安排",
+        "identity_boundary": "双方身份边界"
+      },
+      "mediator_type": "person | institution | contract | habit——中介类型必须显式声明",
+      "factor_equivalents": [
+        {
+          "factor_name": "对应 DNA fuel_factor 的 factor_name",
+          "bundle_value": "新题材中承担该要素的具体值",
+          "derivation": "该值在新题材里如何产生与原帖同构的读者推导",
+          "chosen_because": "为什么选这个值",
+          "alternatives_fail_because": "换其他值为什么不行",
+          "effect": "产生的读者推导/效果"
+        }
+      ],
+      "token_provenance": "信物归属强度声明——为什么这件信物在滞留地出现时归属无可辩驳（如「该位置只有她用过」）"
     }
   ]
 }
@@ -199,6 +229,12 @@ element_patterns 有两种模式：
 5. **每条 self_consistency 必须解释为什么这组搭配自洽**，例如：「手表有品牌属性 → 否认逻辑是'从不用这个牌子' → 和健身教练的男性/力量身份一致」。
 6. **★ 关系结构等价**：原帖身份关系有 `relation_structure`（结构必然性/中介/退出成本/身份边界）时，新题材必须满足等价条件。自愿形成的接触（顺路拼车、偶然认识）不等于结构必然接触，不许用。self_consistency 中必须逐项写清楚新题材的接触必然性来源、退出成本、身份边界。
 7. **★ 动作力学等价**：原帖动作类要素有 `action_mechanics`（断联范围/反应前提）时，新题材的断联范围必须与原帖同级（原帖是渠道级就不能升级为关系级），即时反应动作的共在场/短距离/同一时刻前提必须在新场景中成立。self_consistency 中必须逐项说明。
+8. **★ 逐字段镜像（Issue #9）**：每个题材包必须逐字段声明与原帖 schema 等价的镜像结构：
+   - `relation_structure`：四键齐全，necessity 等级必须与原帖相等（结构必然≠习惯形成≠自愿选择）。
+   - `mediator_type`：中介是人是物必须显式声明。原帖中介为 person 时，新题材降级为非 person（如合同/物），必须在 factor_equivalents 或 self_consistency 中写明推导链如何等价，否则校验不通过。
+   - `factor_equivalents`：对原帖的**每一个** fuel_factor 逐项给出等价条目。条目缺失 = error。每项的 bundle_value 必须非空、derivation 必须写明。
+   - `token_provenance`：信物归属强度声明。为什么这件信物在滞留地出现时归属无可辩驳？否认类发动机（越界暗示/延迟顿悟）的信物必须满足「归属铁证」，归属可争议时发动机会熄火。
+9. **★ 变量级三问**：拆解侧的每个槽位变量，必须填写 `three_questions`——chosen_because（为什么是这个值）、alternatives_fail_because（换其他值为什么不行）、effect（产生的读者推导）。题材包侧的每个 factor_equivalent 也要答三问。三问是 validator 核对替换是否等价的客观判据——核对「替换值是否避开了原值记录的失败原因、是否覆盖了原值记录的效果」。
 
 示例：
 ```json
@@ -215,7 +251,25 @@ element_patterns 有两种模式：
   "slots": {
     "S01": {"SUBJ_01": "人", "ACT_01": "后知后觉", "DEGREE_01": "什么程度"},
     ...
-  }
+  },
+  "relation_structure": {
+    "mediated_by": "儿子的私教课",
+    "necessity": "结构必然",
+    "exit_cost": "换教练=打破训练计划+退费",
+    "identity_boundary": "已婚父亲 / 健身教练"
+  },
+  "mediator_type": "person",
+  "factor_equivalents": [
+    {
+      "factor_name": "身份与关系",
+      "bundle_value": "儿子的健身教练 / 男性 / 每周私教课",
+      "derivation": "私教课是结构化定期接触（=舞蹈课），教练与父亲的身份边界明确，但身体接触+男性=另一种越界张力",
+      "chosen_because": "私教=定期+身体接触+信任关系，与舞蹈课同构",
+      "alternatives_fail_because": "同桌/同事无定期私下接触的必然性",
+      "effect": "读者推导：已婚男和男教练的私教空间同样可以藏暧昧"
+    }
+  ],
+  "token_provenance": "手表落在只有他用过的更衣室储物柜——归属铁证"
 }
 ```
 
@@ -248,3 +302,8 @@ element_patterns 有两种模式：
 5. 有没有把两个独立语义塞进同一个变量？
 6. **把每个 alternatives 值代入模板后，还过得了 element_patterns 和 hearsay_markers 吗？**
 7. **hearsay_markers 是否覆盖了 SOURCE 类变量的所有备选值？**
+8. **★ 每个关键槽位变量是否填写了 three_questions（chosen_because / alternatives_fail_because / effect）？**
+9. **★ 每个 theme_bundle 的 relation_structure 四键是否齐全、necessity 等级是否等于原帖？**
+10. **★ 每个 theme_bundle 的 mediator_type 是否已声明？原帖中介为 person 时，降级是否有等价推导说明？**
+11. **★ 每个 theme_bundle 的 factor_equivalents 是否覆盖了原帖的所有 fuel_factor、每项 bundle_value 非空？**
+13. **★ 每个参与跨句共指的变量是否已填写 short_form？全称 >3 汉字时必须填写自然短称（如'粉色保温杯'→'保温杯'），全称 ≤3 汉字可留空。**

@@ -50,11 +50,48 @@ rhythm:
   max_length_ratio: 6      # 最长句/最短句 > 此值 warning
   min_sentences: 3         # 最少句数 warning
   max_sentences: 12        # 最多句数 warning
+  # ★ 动态句长对齐（改编稿 vs 源 IR）
+  adapted:
+    avg_ratio_warn: 1.5         # 平均句长超过源帖 N 倍 → warning
+    avg_ratio_error: 1.8        # 平均句长超过源帖 N 倍 → error 硬拦截
+    sentence_count_warn: 0.3    # 句数偏离 > N 倍 → warning
+    max_line_ratio_warn: 1.5    # 最长句超过源帖 N 倍 → warning
+    max_line_ratio_error: 1.8   # 最长句超过源帖 N 倍 → error 硬拦截
 
 # ── 视角检查 ──
 perspective:
   first_person_pattern: '^我[^们]'
   first_person_error: "视角违规：third_party_hearsay 模式下禁止第一人称直述，请用转述外壳"
+  # ★ 各视角模式下的禁词表
+  taboos:
+    first_person:
+      - "据了解"
+      - "据悉"
+      - "有消息称"
+      - "知情人士透露"
+      - "报道称"
+      - "记者了解到"
+    third_party_hearsay:
+      - "我"
+      - "我们"
+
+# ── 全局 AI 腔/说教词黑名单（跨题材通用） ──
+universal_ai_cliches:
+  - "综上所述"
+  - "总而言之"
+  - "由此可见"
+  - "这大概就是"
+  - "其实人生就是这样"
+  - "所以我们要珍惜"
+  - "在这个快节奏的社会"
+  - "值得一提的是"
+  - "不得不说"
+  - "生活不止眼前的苟且"
+  - "岁月静好"
+  - "且行且珍惜"
+  - "也许这就是"
+  - "大概这就叫"
+  - "可能这才是"
 
 # ── 短称派生策略 ──
 short_form:

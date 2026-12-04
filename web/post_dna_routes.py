@@ -158,14 +158,14 @@ async def api_generate(req: GenerateRequest):
     return {
         "dna_id": dna.dna_id,
         "count": len(results),
-        "passed": sum(1 for r in results if (r.validation.passed if r.validation else False)),
+        "passed": sum(1 for r in results if (r.validation.passed if r.validation is not None else False)),
         "variants": [
             {
                 "index": r.index,
                 "text": r.text,
-                "errors": r.validation.errors if r.validation else [],
-                "warnings": r.validation.warnings if r.validation else [],
-                "passed": r.validation.passed if r.validation else False,
+                "errors": r.validation.errors if r.validation is not None else [],
+                "warnings": r.validation.warnings if r.validation is not None else [],
+                "passed": r.validation.passed if r.validation is not None else False,
             }
             for r in results
         ],

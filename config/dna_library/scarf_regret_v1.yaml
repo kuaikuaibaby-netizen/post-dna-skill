@@ -334,6 +334,7 @@ sentences:
       constraint: 合理归还时间
     PROP_REF:
       value: 围巾
+      short_form: 围巾
       alternatives: []
       constraint: 与 S03 PROP_FULL 共指（全称→简称）
     STMT_DENY:
@@ -415,6 +416,7 @@ sentences:
       constraint: 旧物清算场景
     PROP_REF:
       value: 围巾
+      short_form: 围巾
       alternatives: []
       constraint: 与 S03 PROP_FULL 共指，形成闭环
     REALIZE:
@@ -612,6 +614,38 @@ theme_bundles:
     contact_mode: 搭车
     token_resting_place: 后排
     rediscovery_trigger: 搬家
+  relation_structure:
+    mediated_by: 女儿的舞蹈课程——第三方（女儿）与课程绑定，双方谁都无法选择要不要见面
+    necessity: 结构必然
+    exit_cost: 断联=换老师，孩子适应成本、课表打乱、已交学费——高退出成本
+    identity_boundary: 已婚父亲 / 年轻单身女教师——暧昧感来自这层边界
+  mediator_type: person
+  factor_equivalents:
+  - factor_name: 身份与关系
+    bundle_value: 女儿的舞蹈老师 / 年轻女性 / 每周固定上课
+    derivation: 舞蹈课由女儿绑定=结构必然接触；女教师=柔弱+边界感；每周上课=定期私下交集
+    chosen_because: 舞蹈老师同时满足「年轻女性+熟人圈层+每周见面」三维约束
+    alternatives_fail_because: 换成同事缺少边界差异；换成路人缺少持续交集
+    effect: 读者推导：已婚男和年轻女老师的私密交集天然有暧昧
+  - factor_name: 空间与站位
+    bundle_value: 车里 / 后排
+    derivation: 密闭移动空间=私密+短距离；后排=本可坐副驾却克制，隐含守礼与疏离观察
+    chosen_because: 后排是「可选不选」的位置——本可更近却克制，多了一层心理
+    alternatives_fail_because: 换副驾失去克制层，换公交车失去私密性
+    effect: 读者推导：她刻意保持距离但又在同一个密闭空间，矛盾制造好奇心
+  - factor_name: 沉默与否认
+    bundle_value: 总默默坐后排 / 喊没回头 / 说不是她的、从不戴这种颜色 / 再没搭过车
+    derivation: 沉默+否认+断联=三重不解释，制造信息黑洞让读者自己脑补
+    chosen_because: 沉默是留白空间最大的方案——读者猜什么都可以
+    alternatives_fail_because: 把话挑明=消灭悬念；解释的借口=读者停止猜测
+    effect: 读者推导：她反常的否认暴露了她在乎——不在乎的话笑笑就过去了
+  - factor_name: 信物与延迟回收
+    bundle_value: 米白色围巾 / 多年后搬家翻出
+    derivation: 贴身柔软信物=亲密感锚点；跨年延迟回收=时间沉淀后真相显影
+    chosen_because: 围巾是「贴身+可见+有颜色+可否认颜色」四维匹配——颜色是唯一可被否认的属性
+    alternatives_fail_because: 墨镜/手套无颜色否认空间；手机有通讯记录可查证
+    effect: 读者推导：围巾的柔软=她柔软的内心；多年后才懂=当事人也被自己骗了——最扎人的延迟顿悟
+  token_provenance: 围巾落在只有她坐过的后排——他的车、她的固定座位、断联后再无他人坐过后排——归属无可辩驳。她说不是她的就是明摆着的谎，这是全帖发动机的引燃点。
 - name: 手表·品牌否认
   description: 男性健身教练 + 运动电子产品 + 品牌属性否认
   psychological_core: 男教练=力量感+身体接触 → 手表=高价值+有品牌 → 否认逻辑=从品牌切入 → 推导链：他为什么装作不认识自己的表
@@ -656,6 +690,38 @@ theme_bundles:
     contact_mode: 蹭车
     token_resting_place: 后座
     rediscovery_trigger: 整理旧物
+  relation_structure:
+    mediated_by: 他的健身私教课程——第三方（健身房）排课绑定，双方无法选择要不要见面
+    necessity: 结构必然
+    exit_cost: 断联=换私教，训练计划打破、已购课程退费——高退出成本
+    identity_boundary: 已婚男 / 男性健身教练——性别同、边界仍在，但身体接触+力量维度不同于围巾故事
+  mediator_type: person
+  factor_equivalents:
+  - factor_name: 身份与关系
+    bundle_value: 他的健身教练 / 男性 / 每周私教课
+    derivation: 私教课由健身房排课绑定=结构必然接触；男教练=力量感+身体接触；每周上课=定期私下空间交集
+    chosen_because: 健身教练同时满足「身体接触+定期见面+一对一私密空间」三维
+    alternatives_fail_because: 瑜伽教练力量感不够；同事关系缺少身体接触维度
+    effect: 读者推导：已婚男和男教练的私教空间同样可以藏暧昧——性别反转让读者意识到「越界不分性别」
+  - factor_name: 空间与站位
+    bundle_value: 车里 / 后座
+    derivation: 蹭车=他提供便利；后座=保持距离→平行于后排克制
+    chosen_because: 蹭车延续「半私密交通空间」，后座延续「可选不选」
+    alternatives_fail_because: 健身房更衣室失去移动空间张力；公交车无私下维度
+    effect: 读者推导：教练课后还蹭他车=关系不止于私教课——多了课堂之外的私下交集
+  - factor_name: 沉默与否认
+    bundle_value: 安静坐在后座 / 没回头 / 认错了、从不用这个牌子 / 再没联系
+    derivation: 品牌否认=更高维度的谎言——比否认颜色更彻底
+    chosen_because: 品牌否认比颜色否认力度更大——「从不用这个牌子」是全盘否认
+    alternatives_fail_because: 「认错款式」太弱——有借口的谎言读者不会深究
+    effect: 读者推导：他为什么要否认这么彻底？品牌是不可辩驳的标签——越彻底越可疑
+  - factor_name: 信物与延迟回收
+    bundle_value: 运动手表 / 很久以后整理旧物翻出
+    derivation: 手表=高价值+有品牌+贴身+男性化；跨年延迟回收=时间沉淀
+    chosen_because: 手表是「贴身+高价值+有品牌标签+男性适用」四维匹配
+    alternatives_fail_because: 项链/戒指太直白；运动水壶无亲密属性
+    effect: 读者推导：一块有品牌标签的手表——否认品牌=否认自己的一部分
+  token_provenance: 手表落在只有他坐过的后座角落——他的车、教练固定蹭车位置、课后只有他一人坐后座——归属铁证。说「从不用这个牌子」就是当着物证撒谎。
 scene_system:
   contact_space: 车里
   contact_mode: 搭车/顺风车

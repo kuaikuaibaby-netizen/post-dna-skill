@@ -201,24 +201,105 @@ class KindRegistryEntry:
             description=d.get("description", ""),
         )
 # ═══════════════════════════════════════════════════════════════════════════════
+# ★ 变量级三问 (Issue #9) — 拆解侧每个槽位变量为什么是它
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@dataclass
+class VariableThreeQuestions:
+    """拆解侧：每个槽位变量为什么是它——三问落字段，让改编有据可依"""
+    chosen_because: str = ""           # 为什么是这个值（在推导链里承担什么、为什么选它）
+    alternatives_fail_because: str = "" # 换其他典型值为什么不行（逐个或分类说明失败原因）
+    effect: str = ""                    # 这个值产生的读者推导/效果（要素级 implied_meaning 下沉到变量级）
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "VariableThreeQuestions":
+        if not d:
+            return cls()
+        return cls(
+            chosen_because=d.get("chosen_because", ""),
+            alternatives_fail_because=d.get("alternatives_fail_because", ""),
+            effect=d.get("effect", ""),
+        )
+
+    def is_complete(self) -> bool:
+        return bool(self.chosen_because and self.alternatives_fail_because and self.effect)
+
+    def to_dict(self) -> dict:
+        return {
+            "chosen_because": self.chosen_because,
+            "alternatives_fail_because": self.alternatives_fail_because,
+            "effect": self.effect,
+        }
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ★ FactorEquivalent：题材包侧逐要素等价条目 (Issue #9)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@dataclass
+class FactorEquivalent:
+    """燃料要素在新题材中的等价项"""
+    factor_name: str = ""              # 对应 DNA 的 fuel_factor.factor_name
+    bundle_value: str = ""             # 新题材中承担该要素的值
+    derivation: str = ""               # 该值在新题材里如何产生与原帖同构的读者推导
+    # ★ 变量级三问（题材包侧的替换值也必须答三问）
+    chosen_because: str = ""
+    alternatives_fail_because: str = ""
+    effect: str = ""
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "FactorEquivalent":
+        if not d:
+            return cls()
+        return cls(
+            factor_name=d.get("factor_name", ""),
+            bundle_value=d.get("bundle_value", ""),
+            derivation=d.get("derivation", ""),
+            chosen_because=d.get("chosen_because", ""),
+            alternatives_fail_because=d.get("alternatives_fail_because", ""),
+            effect=d.get("effect", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "factor_name": self.factor_name,
+            "bundle_value": self.bundle_value,
+            "derivation": self.derivation,
+            "chosen_because": self.chosen_because,
+            "alternatives_fail_because": self.alternatives_fail_because,
+            "effect": self.effect,
+        }
+
+    def is_complete(self) -> bool:
+        return bool(self.factor_name and self.bundle_value and self.derivation)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 
 @dataclass
 class SlotValue:
-    """槽位值：名称 + 备选池 + 约束说明"""
+    """槽位值：名称 + 备选池 + 约束说明 + 变量级三问 + 短称"""
     slot_code: str             # e.g. "SUBJ_01", "PROP_01"
     value: str                 # 当前填充值
     alternatives: list[str] = field(default_factory=list)   # 可替换的备选值
     constraint: str = ""       # 语义约束说明（人读，校验器用）
+    # ★ 变量级三问 (Issue #9)
+    three_questions: VariableThreeQuestions | None = None
+    # ★ 显式短称 (Issue #10)：参与共指链的槽位填写自然短称，替代机械切尾
+    short_form: str = ""
 
     @classmethod
     def from_dict(cls, code: str, d: dict | str) -> "SlotValue":
         if isinstance(d, str):
             return cls(slot_code=code, value=d)
+        tq = VariableThreeQuestions.from_dict(d.get("three_questions", {}))
         return cls(
             slot_code=code,
             value=d.get("value", d) if isinstance(d, dict) else str(d),
             alternatives=d.get("alternatives", []) if isinstance(d, dict) else [],
             constraint=d.get("constraint", "") if isinstance(d, dict) else "",
+            three_questions=tq,
+            short_form=d.get("short_form", "") if isinstance(d, dict) else "",
         )
 
 
@@ -496,6 +577,12 @@ class ThemeBundle:
     from_engine: str = ""
     scene_system: dict = field(default_factory=dict)    # ★ 题材包自己的场景
 
+    # ★ Issue #9: 题材包逐字段镜像 DNA 结构
+    relation_structure: RelationStructure | None = None       # 与 DNA 同四键（mediated_by/necessity/exit_cost/identity_boundary）
+    mediator_type: str = ""                                    # person | institution | contract | habit
+    factor_equivalents: list[FactorEquivalent] = field(default_factory=list)  # 逐 fuel_factor 等价条目
+    token_provenance: str = ""                                 # 信物归属强度声明
+
     @classmethod
     def from_dict(cls, d: dict) -> "ThemeBundle":
         return cls(
@@ -507,6 +594,10 @@ class ThemeBundle:
             self_consistency=d.get("self_consistency", []),
             from_engine=d.get("from_engine", ""),
             scene_system=d.get("scene_system", {}),
+            relation_structure=RelationStructure.from_dict(d.get("relation_structure", {})),
+            mediator_type=d.get("mediator_type", ""),
+            factor_equivalents=[FactorEquivalent.from_dict(fe) for fe in d.get("factor_equivalents", [])],
+            token_provenance=d.get("token_provenance", ""),
         )
 
 
@@ -595,6 +686,8 @@ class PostDNA:
                             "value": sv.value,
                             "alternatives": sv.alternatives,
                             "constraint": sv.constraint,
+                            "short_form": sv.short_form,
+                            "three_questions": sv.three_questions.to_dict() if sv.three_questions else None,
                         }
                         for code, sv in s.slots.items()
                     },
@@ -643,6 +736,12 @@ class PostDNA:
                     "slots": b.slots,
                     "self_consistency": b.self_consistency,
                     "from_engine": b.from_engine,
+                    "scene_system": b.scene_system,
+                    # ★ Issue #9: 逐字段镜像
+                    "relation_structure": b.relation_structure.to_dict() if b.relation_structure else None,
+                    "mediator_type": b.mediator_type,
+                    "factor_equivalents": [fe.to_dict() for fe in b.factor_equivalents],
+                    "token_provenance": b.token_provenance,
                 }
                 for b in self.theme_bundles
             ],
@@ -776,3 +875,299 @@ class GeneratedPost:
     text: str
     overrides_used: dict[str, dict[str, str]]
     validation: Optional[Any] = None   # ValidationResult
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 通用叙事中间表示 (Narrative IR) — 阶段 B
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@dataclass
+class BeatEntry:
+    """单个叙事节拍：表层事实 + 隐含推导 + 信息落差"""
+    id: str                              # B01, B02, ...
+    exact_quote: str                     # 原文原句锚点（游标递增校验）
+    surface_fact: str                    # 读者看到了什么（客观事实层）
+    implied_derivation: str              # 读者脑补了什么（推导层）
+    info_drop: str                       # 悬念/反转/情绪落差
+    keep_implicit: bool = True           # 改编时此推导严禁说破
+    role: str = ""                       # 节拍叙事功能
+    emotional_function: str = ""         # 触发读者的情绪
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "BeatEntry":
+        return cls(
+            id=d.get("id", ""),
+            exact_quote=d.get("exact_quote", ""),
+            surface_fact=d.get("surface_fact", ""),
+            implied_derivation=d.get("implied_derivation", ""),
+            info_drop=d.get("info_drop", ""),
+            keep_implicit=d.get("keep_implicit", True),
+            role=d.get("role", ""),
+            emotional_function=d.get("emotional_function", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "exact_quote": self.exact_quote,
+            "surface_fact": self.surface_fact,
+            "implied_derivation": self.implied_derivation,
+            "info_drop": self.info_drop,
+            "keep_implicit": self.keep_implicit,
+            "role": self.role,
+            "emotional_function": self.emotional_function,
+        }
+
+
+@dataclass
+class EntityStateTransition:
+    """实体状态转移：通用 (实体, 初始状态, 触发动作, 结果状态, 约束, 证据) 六元组"""
+    entity: str                          # 实体名称
+    from_state: str                      # 初始状态
+    trigger_action: str                  # 触发动作
+    to_state: str                        # 结果状态
+    constraint: str                      # 为什么不可逆/有冲击力
+    evidence_quotes: list[str] = field(default_factory=list)  # 锚点（≥1 条，跨句分布时多条）
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "EntityStateTransition":
+        return cls(
+            entity=d.get("entity", ""),
+            from_state=d.get("from_state", ""),
+            trigger_action=d.get("trigger_action", ""),
+            to_state=d.get("to_state", ""),
+            constraint=d.get("constraint", ""),
+            evidence_quotes=d.get("evidence_quotes", []),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "entity": self.entity,
+            "from_state": self.from_state,
+            "trigger_action": self.trigger_action,
+            "to_state": self.to_state,
+            "constraint": self.constraint,
+            "evidence_quotes": self.evidence_quotes,
+        }
+
+
+@dataclass
+class StyleFingerprint:
+    """文风指纹：可量化、可复刻的表面特征"""
+    perspective: str = ""                # first_person | third_party_hearsay | direct_narration
+    narrator_shield: str | None = None   # 转述外壳词
+    avg_sentence_chars: float = 0.0      # ★ 程序从 original_text 自动计算
+    sentence_lengths: list[int] = field(default_factory=list)  # ★ 程序自动计算
+    punctuation_profile: str = ""        # ★ 程序自动计算
+    register: str = ""                   # colloquial | formal | journal | hybrid
+    opener_pattern: str = ""             # 抽象句式结构，严禁抄录原帖字句
+    closer_pattern: str = ""             # 抽象句式结构
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "StyleFingerprint":
+        return cls(
+            perspective=d.get("perspective", ""),
+            narrator_shield=d.get("narrator_shield"),
+            avg_sentence_chars=d.get("avg_sentence_chars", 0.0),
+            sentence_lengths=d.get("sentence_lengths", []),
+            punctuation_profile=d.get("punctuation_profile", ""),
+            register=d.get("register", ""),
+            opener_pattern=d.get("opener_pattern", ""),
+            closer_pattern=d.get("closer_pattern", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "perspective": self.perspective,
+            "narrator_shield": self.narrator_shield,
+            "avg_sentence_chars": self.avg_sentence_chars,
+            "sentence_lengths": self.sentence_lengths,
+            "punctuation_profile": self.punctuation_profile,
+            "register": self.register,
+            "opener_pattern": self.opener_pattern,
+            "closer_pattern": self.closer_pattern,
+        }
+
+    @staticmethod
+    def compute_from_text(text: str) -> dict:
+        """从 original_text 自动计算可量化维度。拆解阶段不应手填这些字段。"""
+        lines = [ln.strip() for ln in text.strip().split("\n") if ln.strip()]
+        lengths = [len(ln) for ln in lines]
+        avg = sum(lengths) / len(lengths) if lengths else 0.0
+
+        # 标点特征
+        total = len(text)
+        if total == 0:
+            profile = "unknown"
+        else:
+            periods = text.count("。") + text.count(".")
+            commas = text.count("，") + text.count(",") + text.count("、")
+            semicolons = text.count("；") + text.count(";")
+            if periods / max(total, 1) > 0.05:
+                profile = "period_heavy"
+            elif semicolons / max(total, 1) > 0.02:
+                profile = "semicolon_chain"
+            elif commas / max(total, 1) > 0.08:
+                profile = "comma_dense"
+            else:
+                profile = "mixed"
+
+        return {
+            "sentence_lengths": lengths,
+            "avg_sentence_chars": round(avg, 1),
+            "punctuation_profile": profile,
+        }
+
+
+@dataclass
+class NarrativeIR:
+    """一条帖子的完整通用中间表示 — 零 engine_type 分支"""
+    ir_id: str = ""
+    original_text: str = ""              # ★ 必须由程序从源文件注入，不允许手抄
+    topic: str = ""
+    engine_tag: str = ""                 # 仅参考标签，不参与校验分派
+    beat_sheet: list[BeatEntry] = field(default_factory=list)
+    state_graph: list[EntityStateTransition] = field(default_factory=list)
+    style: StyleFingerprint = field(default_factory=StyleFingerprint)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "NarrativeIR":
+        style = StyleFingerprint.from_dict(d.get("style", {}))
+        # 自动计算可量化维度
+        computed = StyleFingerprint.compute_from_text(d.get("original_text", ""))
+        if computed["sentence_lengths"]:
+            style.sentence_lengths = computed["sentence_lengths"]
+        if computed["avg_sentence_chars"]:
+            style.avg_sentence_chars = computed["avg_sentence_chars"]
+        if computed["punctuation_profile"]:
+            style.punctuation_profile = computed["punctuation_profile"]
+
+        return cls(
+            ir_id=d.get("ir_id", ""),
+            original_text=d.get("original_text", ""),
+            topic=d.get("topic", ""),
+            engine_tag=d.get("engine_tag", ""),
+            beat_sheet=[BeatEntry.from_dict(b) for b in d.get("beat_sheet", [])],
+            state_graph=[EntityStateTransition.from_dict(s) for s in d.get("state_graph", [])],
+            style=style,
+        )
+
+    @classmethod
+    def from_json(cls, text: str) -> "NarrativeIR":
+        return cls.from_dict(json.loads(text))
+
+    def to_dict(self) -> dict:
+        return {
+            "ir_id": self.ir_id,
+            "original_text": self.original_text,
+            "topic": self.topic,
+            "engine_tag": self.engine_tag,
+            "beat_sheet": [b.to_dict() for b in self.beat_sheet],
+            "state_graph": [s.to_dict() for s in self.state_graph],
+            "style": self.style.to_dict(),
+        }
+
+    def to_json(self, indent: int = 2) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 改编蓝图 — 阶段 B Step 2
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@dataclass
+class AdaptedBeat:
+    """源 IR 一个节拍到新题材的逐拍映射"""
+    source_beat_id: str = ""
+    new_surface_fact: str = ""
+    new_implied_derivation: str = ""
+    keep_implicit: bool = True
+    feasibility_check: str = ""
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "AdaptedBeat":
+        return cls(
+            source_beat_id=d.get("source_beat_id", ""),
+            new_surface_fact=d.get("new_surface_fact", ""),
+            new_implied_derivation=d.get("new_implied_derivation", ""),
+            keep_implicit=d.get("keep_implicit", True),
+            feasibility_check=d.get("feasibility_check", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "source_beat_id": self.source_beat_id,
+            "new_surface_fact": self.new_surface_fact,
+            "new_implied_derivation": self.new_implied_derivation,
+            "keep_implicit": self.keep_implicit,
+            "feasibility_check": self.feasibility_check,
+        }
+
+
+@dataclass
+class AdaptedStateTransition:
+    """源 IR 一个状态转移到新题材的实体映射"""
+    new_entity: str = ""
+    new_from_state: str = ""
+    new_trigger_action: str = ""
+    new_to_state: str = ""
+    new_constraint: str = ""
+    feasibility_check: str = ""
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "AdaptedStateTransition":
+        return cls(
+            new_entity=d.get("new_entity", ""),
+            new_from_state=d.get("new_from_state", ""),
+            new_trigger_action=d.get("new_trigger_action", ""),
+            new_to_state=d.get("new_to_state", ""),
+            new_constraint=d.get("new_constraint", ""),
+            feasibility_check=d.get("feasibility_check", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "new_entity": self.new_entity,
+            "new_from_state": self.new_from_state,
+            "new_trigger_action": self.new_trigger_action,
+            "new_to_state": self.new_to_state,
+            "new_constraint": self.new_constraint,
+            "feasibility_check": self.feasibility_check,
+        }
+
+
+@dataclass
+class AdaptationBlueprint:
+    """从源 NarrativeIR 到新题材的逻辑蓝图 — 此步严禁写正文"""
+    blueprint_id: str = ""
+    source_ir_id: str = ""
+    new_topic: str = ""
+    new_engine_tag: str = ""
+    beat_mappings: list = field(default_factory=list)
+    state_mappings: list = field(default_factory=list)
+    style_inheritance: str = ""
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "AdaptationBlueprint":
+        return cls(
+            blueprint_id=d.get("blueprint_id", ""),
+            source_ir_id=d.get("source_ir_id", ""),
+            new_topic=d.get("new_topic", ""),
+            new_engine_tag=d.get("new_engine_tag", ""),
+            beat_mappings=[AdaptedBeat.from_dict(b) for b in d.get("beat_mappings", [])],
+            state_mappings=[AdaptedStateTransition.from_dict(s) for s in d.get("state_mappings", [])],
+            style_inheritance=d.get("style_inheritance", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "blueprint_id": self.blueprint_id,
+            "source_ir_id": self.source_ir_id,
+            "new_topic": self.new_topic,
+            "new_engine_tag": self.new_engine_tag,
+            "beat_mappings": [b.to_dict() for b in self.beat_mappings],
+            "state_mappings": [s.to_dict() for s in self.state_mappings],
+            "style_inheritance": self.style_inheritance,
+        }
+
+    def to_json(self, indent: int = 2) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)

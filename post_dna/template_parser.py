@@ -206,13 +206,15 @@ def apply_bindings_to_dna(
         if def_sent and b.definition_slot_code in def_sent.slots:
             def_sent.slots[b.definition_slot_code].value = b.initial_value
 
-        # 更新引用句的 slot value 为短称
+        # 更新引用句的 slot value 为短称（优先显式 short_form）
         for i, ref_sid in enumerate(b.reference_sentences):
             ref_sent = dna.get_sentence(ref_sid)
             if ref_sent and i < len(b.reference_slot_codes):
                 code = b.reference_slot_codes[i]
                 if code in ref_sent.slots:
-                    ref_sent.slots[code].value = b.short_form
+                    sv = ref_sent.slots[code]
+                    # 优先级: 显式 short_form > 机械派生短称
+                    ref_sent.slots[code].value = sv.short_form or b.short_form
 
         # 添加 coref edge
         all_paths = [f"{b.definition_sentence}.{b.definition_slot_code}"]

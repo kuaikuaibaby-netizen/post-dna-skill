@@ -401,6 +401,32 @@ theme_bundles:
     contact_mode: 老板指令
     token_resting_place: 白衬衫
     rediscovery_trigger: 离职消失
+  relation_structure:
+    mediated_by: 公司雇佣关系——老板对员工有管理权，老员工无法避开
+    necessity: 结构必然
+    exit_cost: 离职 = 彻底放弃现有收入和职业，成本极高
+    identity_boundary: 老板（有权指挥）/ 老员工（被工具化）——羞辱来自身份落差
+  mediator_type: institution
+  factor_equivalents:
+  - factor_name: 身份与权力位阶
+    bundle_value: 老板命令老员工给实习生倒酒——双重羞辱（员工被工具化+实习生被看低）
+    derivation: 雇佣关系=结构必然接触；老板命令=权力位阶不平等；倒酒=工具化羞辱
+    chosen_because: 老板+倒酒=最强羞辱组合——比单独骂人更侮辱
+    alternatives_fail_because: 只是批评工作的冲突太常见，无引爆力；换同事间冲突缺少等级张力
+    effect: 读者推导：这种老板不配管人——读者立即代入被羞辱方，渴望反杀
+  - factor_name: 信物与象征
+    bundle_value: 白衬衫上的红酒渍——无法清洗的污点，象征职场关系的破裂
+    derivation: 红酒渍=视觉冲击力+不可逆的物理证据；白衬衫=干净→被弄脏=翻脸
+    chosen_because: 红酒渍满足「视觉冲击+不可逆+公开显示」三维——比清水强100倍
+    alternatives_fail_because: 泼水没人记得住；泼咖啡冲击力不够大
+    effect: 读者推导：衬衫毁了就不可能当无事发生——冲突被锁死
+  - factor_name: 沉默与延迟回收
+    bundle_value: 第二天没来 / 工位干净 / 盆栽带走——彻底的物理消失
+    derivation: 不留一个字=最有力量的沉默；盆栽带走=连生机都不留
+    chosen_because: 工位清空+盆栽带走=连痕迹都不留——比发邮件辞职强100倍
+    alternatives_fail_because: 发邮件辞职=给老板保留反驳空间；继续上班=反杀不完整
+    effect: 读者推导：他早就准备好了——洒红酒是引子，辞职是计划好的
+  token_provenance: 红酒泼在只有他穿的白衬衫上——全场都看到了、衬衫染成红色不可逆——归属无可辩驳。这不是信物而是引爆点：物理冲突的证据公开显示，让随后辞职变得不可抗拒。
 - name: 咖啡·当众翻脸
   description: 甲方羞辱→咖啡泼了→当场辞职→体面消失
   psychological_core: 倒咖啡=轻蔑 → 泼了=引爆 → 冷静辞职=反转 → 消失=不给挽回
@@ -435,6 +461,32 @@ theme_bundles:
     contact_mode: 甲方差遣
     token_resting_place: 西装
     rediscovery_trigger: 驻场团队撤离
+  relation_structure:
+    mediated_by: 甲方合同——乙方驻场办公，甲方随时可差遣
+    necessity: 结构必然
+    exit_cost: 辞职=放弃客户关系和项目收入，整个驻场团队撤离成本更高
+    identity_boundary: 甲方代表（有权差遣）/ 乙方驻场（被差遣）——羞辱来自甲方优越感
+  mediator_type: institution
+  factor_equivalents:
+  - factor_name: 身份与权力位阶
+    bundle_value: 甲方代表命令乙方驻场倒咖啡——等级羞辱
+    derivation: 甲方合同=结构必然接触；甲方代表命令=乙方必须服从；倒咖啡=服务化对待（你不是来干活的，是来伺候我的）
+    chosen_because: 甲方代表+倒咖啡=典型的乙方被当成下人的羞辱
+    alternatives_fail_because: 只是改方案=正常工作，无引爆张力
+    effect: 读者推导：乙方也是人——凭什么被当服务员使唤，读者渴望反杀
+  - factor_name: 信物与象征
+    bundle_value: 西装上的咖啡渍——西装=职业身份，咖啡渍=毁掉职业外表
+    derivation: 西装=职场盔甲；咖啡渍=当面毁掉这层盔甲
+    chosen_because: 西装满足「职业象征+被毁=身份受损」——比T恤有象征力量
+    alternatives_fail_because: 普通衣服无象征意义；水泼无视觉冲击
+    effect: 读者推导：西装被毁了=这项目没法继续了——冲突不可逆
+  - factor_name: 沉默与延迟回收
+    bundle_value: 当天下午驻场团队全撤 / 工位清空——整个团队一起消失
+    derivation: 团队全撤>单人辞职——力量翻倍；空空的工位=比一句话更强的沉默
+    chosen_because: 团队全撤=带兄弟一起走——从一个人的反杀变成集体反杀
+    alternatives_fail_because: 单人辞职=甲方不痛不痒；留下来继续干=自己憋屈
+    effect: 读者推导：他不是一个人在战斗——团队忠告力让爽感翻倍
+  token_provenance: 咖啡泼在甲方代表的西装上——会议室所有人目睹、西装干洗也去不掉——公开+不可逆。这不是信物而是挑衅的物理证据：西装毁了=关系毁了。
 scene_system:
   contact_space: 公司聚餐/办公室
   contact_mode: 老板指令/职场关系

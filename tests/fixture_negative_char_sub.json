@@ -1,0 +1,35 @@
+{
+  "ir_id": "scarf_regret_CHAR_SUBSTITUTION",
+  "original_text": "人可以后知后觉到什么程度\n朋友说女儿的舞蹈老师经常搭他顺风车、总默默坐后排；\n有次她把米白色围巾落在后排，他喊她没回头；\n第二天还围巾，她却说不是她的、自己从不戴这种颜色；从此再没搭过车。\n多年后搬家翻出围巾，他才懂当时的弦外之音。",
+  "topic": "测试：改字负向",
+  "engine_tag": "越界暗示",
+  "beat_sheet": [
+    {
+      "id": "B01",
+      "exact_quote": "人可以后知后觉到什么程度",
+      "surface_fact": "极限发问",
+      "implied_derivation": "悬念建立",
+      "info_drop": "好奇",
+      "keep_implicit": false
+    }
+  ],
+  "state_graph": [
+    {
+      "entity": "他",
+      "from_state": "日常",
+      "trigger_action": "事件",
+      "to_state": "顿悟",
+      "constraint": "延迟=时间沉淀",
+      "evidence_quotes": [
+        "他可以后知后觉到什么程度"
+      ]
+    }
+  ],
+  "style": {
+    "perspective": "third_party_hearsay",
+    "narrator_shield": "朋友说",
+    "register": "colloquial",
+    "opener_pattern": "[泛化主语]可以[抽象状态]到[极限程度]",
+    "closer_pattern": "[时间] + [动作]，他才懂[短语]"
+  }
+}

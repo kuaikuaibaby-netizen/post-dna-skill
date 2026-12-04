@@ -178,6 +178,30 @@ class Validator:
                     f"回收动作必须作用于信物滞留的那个空间/物件。"
                 )
 
+        # 15. 共指链短称显式化 (Issue #10)：参与共指的引用槽位缺少 short_form → warning
+        coref_ref_paths: set[str] = set()
+        for edge in dna.relation_graph.coref_edges:
+            if edge.shorten_from:
+                for p in edge.slot_paths:
+                    if p != edge.shorten_from:
+                        coref_ref_paths.add(p)
+        for path in coref_ref_paths:
+            sv = dna.get_slot(path)
+            if sv and not sv.short_form:
+                # 全称 ≤3 汉字 → 短称同全称，无需显式填写
+                full_sv = dna.get_slot(
+                    next((e.shorten_from for e in dna.relation_graph.coref_edges
+                          if path in e.slot_paths and e.shorten_from), ""))
+                full_val = full_sv.value if full_sv else ""
+                cn_chars = re.findall(r"[\u4e00-\u9fff]", full_val)
+                if len(cn_chars) <= 3:
+                    continue
+                r.add_warning(
+                    f"共指槽位 {path} 缺少显式 short_form。"
+                    f"当前全称「{full_val}」，兜底切尾可能不准（如'粉色保温杯'→'温杯'）。"
+                    f"建议填写 short_form 字段。"
+                )
+
         return r
 
     # ---- 备选池自洽性 ----
@@ -339,14 +363,13 @@ class Validator:
     # ---- 防线 3 ----
 
     def _check_theme_bundle_consistency(self, dna: PostDNA, r: ValidationResult):
-        """题材包关系结构 + 动作力学等价性检查"""
-        # 关系结构
+        """题材包关系结构 + 动作力学等价性检查 + 逐字段镜像核对 (Issue #9)"""
+        # 收集原帖的关系结构与动作力学
         orig_rs = None
         for f in dna.engine_and_fuel.fuel_factors:
             if f.relation_structure and f.relation_structure.necessity:
                 orig_rs = f.relation_structure
                 break
-        # 动作力学
         orig_am = None
         for f in dna.engine_and_fuel.fuel_factors:
             if f.action_mechanics and f.action_mechanics.cutoff_scope:
@@ -355,6 +378,8 @@ class Validator:
 
         for bundle in dna.theme_bundles:
             sc = " ".join(bundle.self_consistency).lower()
+
+            # ── 原有：self_consistency 关键词覆盖检查 ──
             if orig_rs:
                 rk = _GATE.get("relation_structure_keywords", {})
                 missing = []
@@ -390,6 +415,128 @@ class Validator:
                         f"题材「{bundle.name}」self_consistency 未覆盖动作力学（{'/'.join(am_missing)}）。"
                         f"原帖动作有结构参数，新题材需逐项说明等价性。"
                     )
+
+            # ── ★ Issue #9: 逐字段结构化核对 ──
+            self._check_theme_bundle_mirror_fields(dna, bundle, orig_rs, orig_am, r)
+
+    def _check_theme_bundle_mirror_fields(
+        self, dna: PostDNA, bundle, orig_rs, orig_am, r: ValidationResult
+    ):
+        """Issue #9: 题材包逐字段镜像原帖 schema 的结构化核对。
+
+        检查项：
+          1. relation_structure — 四键齐全 + necessity 等级相等
+          2. mediator_type — 原帖 person → 新包非 person 且无等价说明 → error
+          3. factor_equivalents — 每个 fuel_factor 有对应条目
+          4. token_provenance — 信物归属强度声明（否认类发动机→warning）
+        """
+        name = getattr(bundle, 'name', '?')
+
+        # ── 1. relation_structure 逐字段核对 ──
+        bundle_rs = bundle.relation_structure
+        if orig_rs and orig_rs.necessity:
+            if bundle_rs is None or bundle_rs.is_empty() if hasattr(bundle_rs, 'is_empty') else not bundle_rs.necessity:
+                r.add_error(
+                    f"题材「{name}」缺少 relation_structure。"
+                    f"原帖有结构接触关系（necessity={orig_rs.necessity}），题材包必须逐字段声明等效结构。"
+                )
+            else:
+                # necessity 等级必须相等
+                if bundle_rs.necessity and orig_rs.necessity:
+                    if bundle_rs.necessity != orig_rs.necessity:
+                        r.add_error(
+                            f"题材「{name}」relation_structure.necessity 等级不匹配："
+                            f"原帖={orig_rs.necessity}，题材包={bundle_rs.necessity}。"
+                            f"结构必然≠习惯形成≠自愿选择，等级必须相等。"
+                        )
+                # 其余三键非空检查
+                missing_keys = []
+                if not bundle_rs.mediated_by:
+                    missing_keys.append("mediated_by")
+                if not bundle_rs.exit_cost:
+                    missing_keys.append("exit_cost")
+                if not bundle_rs.identity_boundary:
+                    missing_keys.append("identity_boundary")
+                if missing_keys:
+                    r.add_error(
+                        f"题材「{name}」relation_structure 缺失键：{'/'.join(missing_keys)}。"
+                        f"结构字段缺失一律 error，不用 warning 兜底。"
+                    )
+
+        # ── 2. mediator_type 检查 ──
+        if orig_rs and orig_rs.mediated_by:
+            # 从原帖 mediated_by 推导中介类型
+            orig_mediator_is_person = bool(
+                re.search(r"女儿|儿子|朋友|同事|同学|老师|教练|邻居|亲戚|家人|父母|孩子",
+                           orig_rs.mediated_by)
+            )
+            if orig_mediator_is_person and bundle.mediator_type:
+                if bundle.mediator_type != "person":
+                    # 原帖中介是人，新包不是人 → 必须在 self_consistency 或 factor_equivalents 中有等价说明
+                    has_explanation = False
+                    for fe in bundle.factor_equivalents:
+                        if fe.derivation and ("中介" in fe.derivation or
+                                               "接触" in fe.derivation or
+                                               "见面" in fe.derivation or
+                                               "持续" in fe.derivation):
+                            has_explanation = True
+                            break
+                    if not has_explanation:
+                        sc_text = " ".join(bundle.self_consistency)
+                        if not ("中介" in sc_text or "接触" in sc_text or
+                                "见面" in sc_text or "持续" in sc_text):
+                            r.add_error(
+                                f"题材「{name}」中介降级：原帖中介是 person（{orig_rs.mediated_by}），"
+                                f"题材包 mediator_type={bundle.mediator_type}（非 person）。"
+                                f"必须在 self_consistency 或 factor_equivalents 中写明推导链如何等价，"
+                                f"否则 error。"
+                            )
+            elif orig_mediator_is_person and not bundle.mediator_type:
+                r.add_error(
+                    f"题材「{name}」缺少 mediator_type 声明。"
+                    f"原帖中介是人（{orig_rs.mediated_by}），题材包必须显式声明 mediator_type。"
+                )
+
+        # ── 3. factor_equivalents 逐要素核对 ──
+        orig_factors = {f.factor_name: f for f in dna.engine_and_fuel.fuel_factors}
+        bundle_fe_map = {fe.factor_name: fe for fe in bundle.factor_equivalents}
+
+        for fname, ff in orig_factors.items():
+            if fname not in bundle_fe_map:
+                r.add_error(
+                    f"题材「{name}」缺少 fuel_factor「{fname}」的等价条目。"
+                    f"原帖每个 fuel_factor 都必须在 factor_equivalents 中有对应条目（条目缺失=error）。"
+                )
+            else:
+                fe = bundle_fe_map[fname]
+                if not fe.bundle_value:
+                    r.add_error(
+                        f"题材「{name}」factor_equivalents「{fname}」的 bundle_value 为空。"
+                        f"必须填写新题材中承担该要素的具体值。"
+                    )
+                if not fe.derivation:
+                    r.add_warning(
+                        f"题材「{name}」factor_equivalents「{fname}」缺少 derivation。"
+                        f"应写明该值在新题材里如何产生与原帖同构的读者推导。"
+                    )
+
+        # ── 4. token_provenance 信物归属检查 ──
+        # 判断原帖引擎是否依赖「信物归属铁证」
+        denial_engines = {"越界暗示", "延迟顿悟", "善意被误解", "身份错位"}
+        engine_type = dna.engine_and_fuel.engine_type
+
+        if engine_type in denial_engines:
+            if not bundle.token_provenance:
+                r.add_warning(
+                    f"题材「{name}」发动机类型为「{engine_type}」，信物归属强度至关紧要，"
+                    f"但未填写 token_provenance。请说明为什么信物在滞留地出现时归属无可辩驳。"
+                )
+            elif "可争议" in bundle.token_provenance or "不明确" in bundle.token_provenance:
+                r.add_warning(
+                    f"题材「{name}」token_provenance 声明为「{bundle.token_provenance}」——"
+                    f"信物归属可争议时，否认就变成了 plausible 真话，发动机会熄火。"
+                    f"否认类发动机的信物必须满足「归属铁证」。"
+                )
 
     def _check_pattern_quality(self, dna: PostDNA, r: ValidationResult):
         """检查 element_patterns 是否用了原帖词表代替功能定义"""
@@ -578,6 +725,370 @@ class Validator:
                 overlap = len(orig_ngrams & text_ngrams) / max(len(orig_ngrams | text_ngrams), 1)
                 if overlap > 0.85:
                     r.add_warning(f"相似度门禁：变体与原帖 3-gram 重合率 {overlap:.0%} (>85%)，近乎复刻。考虑换题材或调整更多变量。")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 通用 IR 校验器 — 阶段 B（零 engine_type 分支 / 所有词表从 gate_rules.yaml 读取）
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+class IRValidator:
+    """通用 IR 校验器：跨题材确定性硬门禁，零 engine_type 分支。
+    所有词表从 gate_rules.yaml 读取。"""
+
+    def validate(self, ir) -> ValidationResult:
+        """对 NarrativeIR 执行完整校验"""
+        r = ValidationResult()
+
+        # ── 1. Schema 合法性 ──
+        self._check_schema(ir, r)
+        if r.errors:
+            return r
+
+        # ── 2. Beat Sheet 游标递增子串命中 ──
+        self._check_beat_grounding(ir, r)
+
+        # ── 3. State Graph 逐条证据精确子串命中 ──
+        self._check_state_evidence(ir, r)
+
+        # ── 4. 文风统计自动计算 ──
+        self._check_style_computed(ir, r)
+
+        # ── 5. 通用硬门禁（视角禁词、节奏、AI 腔） ──
+        self._check_universal_gates(ir, r)
+
+        return r
+
+    def validate_adapted_post(self, draft_text: str, source_ir) -> ValidationResult:
+        """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重。
+        source_ir 提供原始帖的风格基线。"""
+        r = ValidationResult()
+
+        # ── 视角合规 ──
+        self._check_perspective_taboos(draft_text, source_ir.style.perspective, r)
+
+        # ── 动态句长节奏（对照源 IR 的风格基线） ──
+        self._check_rhythm_dynamic(draft_text, source_ir, r)
+
+        # ── 全局 AI 腔黑名单 ──
+        self._check_ai_cliches(draft_text, r)
+
+        # ── n-gram 查重（防洗稿） ──
+        self._check_ngram_dedup(draft_text, source_ir.original_text, r)
+
+        return r
+
+    # ── 1. Schema 合法性 ──
+
+    def _check_schema(self, ir, r: ValidationResult):
+        """必填字段非空约束"""
+        if not ir.ir_id:
+            r.add_error("ir_id 不能为空")
+        if not ir.original_text:
+            r.add_error("original_text 不能为空（必须由程序从源文件注入）")
+        if not ir.topic:
+            r.add_error("topic 不能为空")
+        if not ir.beat_sheet:
+            r.add_error("beat_sheet 不能为空（至少 1 拍）")
+        if not ir.state_graph:
+            r.add_error("state_graph 不能为空（至少 1 个状态转移）")
+
+        for i, beat in enumerate(ir.beat_sheet):
+            prefix = f"beat_sheet[{i}].{beat.id or '?'}"
+            if not beat.id:
+                r.add_error(f"{prefix}: id 不能为空")
+            if not beat.exact_quote:
+                r.add_error(f"{prefix}: exact_quote 不能为空")
+            if not beat.surface_fact:
+                r.add_error(f"{prefix}: surface_fact 不能为空")
+            if not beat.implied_derivation:
+                r.add_error(f"{prefix}: implied_derivation 不能为空")
+
+        for j, st in enumerate(ir.state_graph):
+            prefix = f"state_graph[{j}].{st.entity or '?'}"
+            if not st.entity:
+                r.add_error(f"{prefix}: entity 不能为空")
+            if not st.from_state:
+                r.add_error(f"{prefix}: from_state 不能为空")
+            if not st.trigger_action:
+                r.add_error(f"{prefix}: trigger_action 不能为空")
+            if not st.to_state:
+                r.add_error(f"{prefix}: to_state 不能为空")
+            if not st.evidence_quotes:
+                r.add_error(f"{prefix}: evidence_quotes 至少需要 1 条锚点")
+            else:
+                for k, eq in enumerate(st.evidence_quotes):
+                    if not eq.strip():
+                        r.add_error(f"{prefix}: evidence_quotes[{k}] 不能为空字符串")
+
+        if not ir.style.perspective:
+            r.add_error("style.perspective 不能为空")
+
+    # ── 2. Beat Sheet 游标递增子串命中 ──
+
+    def _check_beat_grounding(self, ir, r: ValidationResult):
+        """每个 beat 的 exact_quote 必须是 original_text 的子串，且游标单调递增"""
+        text = ir.original_text
+        cursor = 0
+
+        for i, beat in enumerate(ir.beat_sheet):
+            q = beat.exact_quote
+            if not q:
+                continue
+
+            # 精确子串查找（从 cursor 之后开始）
+            pos = text.find(q, cursor)
+            if pos == -1:
+                # 尝试全文宽松查找（可能是游标断链，但仍需命中）
+                pos_fallback = text.find(q)
+                if pos_fallback == -1:
+                    r.add_error(
+                        f"beat_sheet[{i}].{beat.id}: exact_quote「{q[:30]}...」"
+                        f"在 original_text 中未找到——疑似改字或脑补"
+                    )
+                else:
+                    r.add_error(
+                        f"beat_sheet[{i}].{beat.id}: exact_quote「{q[:30]}...」"
+                        f"在文本中发现但位置({pos_fallback})早于前一拍游标({cursor})——"
+                        f"节拍顺序与原文不一致"
+                    )
+            else:
+                cursor = pos + len(q)
+
+    # ── 3. State Graph 逐条证据精确子串命中 ──
+
+    @staticmethod
+    def _min_subsequence_window(needle: str, haystack: str) -> tuple[int, int, list[str]] | None:
+        """在 haystack 中找包含 needle 为子序列的最短窗口。
+        返回 (start, end, gaps)；gaps 是该窗口内被跳过的字。找不到返回 None。"""
+        best = None
+        for start in range(len(haystack)):
+            if haystack[start] != needle[0]:
+                continue
+            gaps: list[str] = []
+            pos = start
+            ok = True
+            for ch in needle:
+                found = haystack.find(ch, pos)
+                if found == -1:
+                    ok = False
+                    break
+                if found > pos:
+                    gaps.append(haystack[pos:found])
+                pos = found + 1
+            if ok:
+                window_len = pos - start
+                if best is None or window_len < best[1] - best[0]:
+                    best = (start, pos, gaps)
+        return best
+
+    @staticmethod
+    def _diagnose_mismatch(quote: str, text: str) -> str:
+        """精确诊断 quote 与 text 的失配类型，返回可读的错误说明。"""
+        # (a) 子序列 → 跳字/拼接（中间被删了字）
+        window = IRValidator._min_subsequence_window(quote, text)
+        if window is not None:
+            _, _, gaps = window
+            skipped = "".join(gaps)
+            hint = f"中间漏掉「{skipped[:16]}」" if skipped else "字序被重排"
+            return f"疑似跳字拼接——{hint}，必须为连续精确子串"
+
+        # (b) 长度相近 → 改字
+        best_ratio, best_span = 0.0, ""
+        n = len(quote)
+        for i in range(max(0, len(text) - n + 1)):
+            span = text[i:i + n]
+            same = sum(1 for a, b in zip(quote, span) if a == b)
+            ratio = same / n if n else 0
+            if ratio > best_ratio:
+                best_ratio, best_span = ratio, span
+
+        if best_ratio >= 0.6 and best_span:
+            diffs = [
+                f"「原={b} → 改={a}」"
+                for a, b in zip(quote, best_span) if a != b
+            ][:5]
+            return (
+                f"疑似改字——原文对应片段为「{best_span[:40]}」，"
+                f"差异 {', '.join(diffs)}，相似度 {best_ratio:.0%}"
+            )
+
+        # (c) 其余 → 脑补
+        return "在原文中找不到对应片段——疑似脑补，必须引用原文确切字句"
+
+    def _check_state_evidence(self, ir, r: ValidationResult):
+        """每条 evidence_quote 必须是 original_text 的精确子串"""
+        text = ir.original_text
+
+        for j, st in enumerate(ir.state_graph):
+            for k, eq in enumerate(st.evidence_quotes):
+                if not eq.strip():
+                    continue
+                if eq not in text:
+                    diag = self._diagnose_mismatch(eq, text)
+                    r.add_error(
+                        f"state_graph[{j}].evidence_quotes[{k}]: "
+                        f"「{eq[:40]}」不是原文连续子串——{diag}"
+                    )
+
+    # ── 4. 文风统计验证 ──
+
+    def _check_style_computed(self, ir, r: ValidationResult):
+        """确认自动计算字段已被填充（不应依赖手填）"""
+        if not ir.style.sentence_lengths:
+            r.add_error("style.sentence_lengths 未自动计算——请检查 from_dict 调用链")
+        if not ir.style.punctuation_profile:
+            r.add_error("style.punctuation_profile 未自动计算")
+        if ir.style.avg_sentence_chars <= 0 and ir.original_text:
+            r.add_error("style.avg_sentence_chars 未自动计算或为 0")
+
+    # ── 5. 通用硬门禁（配置驱动） ──
+
+    def _check_universal_gates(self, ir, r: ValidationResult):
+        """跨题材通用硬门禁：视角禁词 + 节奏字数 + AI 腔"""
+        text = ir.original_text
+        perspective = ir.style.perspective
+
+        # 视角禁词
+        self._check_perspective_taboos(text, perspective, r)
+
+        # 字数与节奏（原帖宽松检查，改编稿用动态对齐）
+        self._check_rhythm_static(text, r)
+
+        # AI 腔
+        self._check_ai_cliches(text, r)
+
+    # ── 视角禁词（从 gate_rules.yaml 读取） ──
+
+    def _check_perspective_taboos(self, text: str, perspective: str, r: ValidationResult):
+        """根据视角模式检查禁词"""
+        taboos_config = _GATE.get("perspective", {}).get("taboos", {})
+        taboos = taboos_config.get(perspective, [])
+        if not taboos:
+            return
+
+        for taboo in taboos:
+            if taboo in text:
+                r.add_error(f"视角违规（{perspective}）：出现禁词「{taboo}」")
+
+    # ── 静态字数节奏（用于原帖校验） ──
+
+    def _check_rhythm_static(self, text: str, r: ValidationResult):
+        """原帖字数与节奏检查：使用 gate_rules.yaml 的 rhythm 阈值"""
+        rc = _GATE.get("rhythm", {})
+        lines = [ln.strip() for ln in text.strip().split("\n") if ln.strip()]
+        total = len(text.replace("\n", "").replace(" ", ""))
+
+        min_chars = rc.get("min_total_chars", 40)
+        max_chars = rc.get("max_total_chars", 300)
+        max_ratio = rc.get("max_length_ratio", 6)
+
+        if total < min_chars:
+            r.add_warning(f"字数偏少（{total}）")
+        if total > max_chars:
+            r.add_error(f"字数过多（{total}），移动端读不完")
+        if len(lines) >= 3:
+            lengths = [len(ln) for ln in lines]
+            if max(lengths) / (min(lengths) + 1) > max_ratio:
+                r.add_warning("句式长度差异过大")
+
+    # ── 动态句长节奏（用于改编稿校验，对照源 IR 风格基线） ──
+
+    def _check_rhythm_dynamic(self, draft_text: str, source_ir, r: ValidationResult):
+        """改编稿节奏校验：对照源 IR 的 StyleFingerprint 做动态阈值。
+        分句规则与 StyleFingerprint.compute_from_text() 一致——按换行符切分。
+        所有阈值从 gate_rules.yaml 的 rhythm.adapted 读取。"""
+        src_len = source_ir.style.sentence_lengths
+        if not src_len:
+            return
+
+        lines = [ln.strip() for ln in draft_text.strip().split("\n") if ln.strip()]
+        lengths = [len(ln) for ln in lines]
+
+        src_avg = sum(src_len) / len(src_len)
+        src_max = max(src_len)
+
+        draft_avg = sum(lengths) / len(lengths) if lengths else 0
+        draft_max = max(lengths) if lengths else 0
+
+        rc = _GATE.get("rhythm", {})
+        ac = rc.get("adapted", {})
+        cnt_warn = ac.get("sentence_count_warn", 0.3)
+        avg_warn = ac.get("avg_ratio_warn", 1.5)
+        avg_err = ac.get("avg_ratio_error", 1.8)
+        max_warn = ac.get("max_line_ratio_warn", 1.5)
+        max_err = ac.get("max_line_ratio_error", 1.8)
+
+        # 句数偏离
+        if abs(len(lines) - len(src_len)) > max(2, len(src_len) * cnt_warn):
+            r.add_warning(
+                f"改编稿句数（{len(lines)}）与源帖（{len(src_len)}）偏差 >{cnt_warn*100:.0f}%"
+            )
+
+        # 平均句长
+        if src_avg > 0 and draft_avg > 0:
+            ratio = draft_avg / src_avg
+            if ratio > avg_err or ratio < (1 / avg_err):
+                r.add_error(
+                    f"改编稿平均句长（{draft_avg:.0f}字）与源帖（{src_avg:.0f}字）"
+                    f"偏差 {ratio:.1f}x，超出 ±{avg_err:.1f}x 硬上限，节奏严重失焦——打回重写"
+                )
+            elif ratio > avg_warn or ratio < (1 / avg_warn):
+                r.add_warning(
+                    f"改编稿平均句长（{draft_avg:.0f}字）与源帖（{src_avg:.0f}字）"
+                    f"偏差 {ratio:.1f}x，超出 ±{avg_warn:.1f}x 浮动区间"
+                )
+
+        # 极端句长
+        if draft_max > src_max * max_err and draft_max > 80:
+            r.add_error(
+                f"改编稿最长句（{draft_max}字）远超源帖最长句（{src_max}字，{max_err:.1f}x+），"
+                f"单句信息过载——打回重写"
+            )
+        elif draft_max > src_max * max_warn and draft_max > 80:
+            r.add_warning(
+                f"改编稿最长句（{draft_max}字）远超源帖最长句（{src_max}字），可能信息过载"
+            )
+
+    # ── AI 腔黑名单（从 gate_rules.yaml 读取） ──
+
+    def _check_ai_cliches(self, text: str, r: ValidationResult):
+        """检查全局 AI 腔/说教词"""
+        cliches = _GATE.get("universal_ai_cliches", [])
+        for phrase in cliches:
+            if phrase and phrase in text:
+                r.add_error(f"AI 腔检测：出现「{phrase}」（跨题材通用黑名单）")
+
+    # ── n-gram 查重 ──
+
+    def _check_ngram_dedup(self, draft_text: str, original_text: str, r: ValidationResult):
+        """改编稿与原帖的 n-gram 重合率检查"""
+        sim_cfg = _GATE.get("similarity", {})
+        n = sim_cfg.get("ngram_n", 3)
+        warn_threshold = sim_cfg.get("warn_threshold", 0.85)
+
+        if draft_text == original_text:
+            r.add_error("相似度门禁：改编稿与原帖逐字相同")
+            return
+
+        orig_ngrams = {original_text[i:i+n] for i in range(len(original_text) - n + 1)}
+        draft_ngrams = {draft_text[i:i+n] for i in range(len(draft_text) - n + 1)}
+        if orig_ngrams and draft_ngrams:
+            overlap = len(orig_ngrams & draft_ngrams) / max(len(orig_ngrams | draft_ngrams), 1)
+            if overlap > warn_threshold:
+                r.add_warning(
+                    f"相似度门禁：改编稿与原帖 3-gram 重合率 {overlap:.0%} (>85%)，近乎洗稿"
+                )
+
+
+def validate_ir(ir) -> ValidationResult:
+    """对 NarrativeIR 执行通用校验"""
+    return IRValidator().validate(ir)
+
+
+def validate_adapted_post(draft_text: str, source_ir) -> ValidationResult:
+    """校验改编后的新帖：视角合规 + 动态节奏 + AI 腔 + n-gram 查重"""
+    return IRValidator().validate_adapted_post(draft_text, source_ir)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

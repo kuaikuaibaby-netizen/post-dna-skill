@@ -174,7 +174,7 @@ class Generator:
             validation = self.validator.validate_post(text, self.dna, resolved)
 
             # 失败的降级重试
-            if validation and validation.errors:
+            if validation is not None and validation.errors:
                 for _ in range(3):
                     b2 = random.choice(bundles)
                     resolved2 = self._resolve_overrides(b2.slots)
@@ -243,8 +243,13 @@ class Generator:
         """
         共指传播：如果 flat 中修改了同一条共指边的任一槽位，
         则用该值同步到该边的所有其他槽位。
-        支持 shorten_from：短称槽位自动从全称截取末词。
+
+        短称派生优先级 (Issue #10)：
+          1. 显式 short_form — 槽位声明了 short_form，直接用
+          2. 全称 ≤3 汉字 → 短称同全称
+          3. 兜底 — edge.short_form(full_value) 机械切尾
         """
+        import re as _re2
         result = dict(flat)
         for edge in self.dna.relation_graph.coref_edges:
             modified_paths = [p for p in edge.slot_paths if p in result]
@@ -253,11 +258,20 @@ class Generator:
                 full_value = result[modified_paths[0]]
                 for p in edge.slot_paths:
                     if edge.shorten_from and p != edge.shorten_from:
-                        # 短称槽位：不直接赋全称，而是从全称中提取短称
+                        # 短称槽位
                         sv = self.dna.get_slot(p)
                         if sv:
-                            short = edge.short_form(full_value)
-                            result[p] = short
+                            # 优先级 1: 显式 short_form
+                            if sv.short_form:
+                                result[p] = sv.short_form
+                            else:
+                                # 优先级 2: 全称 ≤3 汉字 → 短称同全称
+                                cn_chars = _re2.findall(r"[\u4e00-\u9fff]", full_value)
+                                if len(cn_chars) <= 3:
+                                    result[p] = full_value
+                                else:
+                                    # 优先级 3: 兜底机械切尾
+                                    result[p] = edge.short_form(full_value)
                     else:
                         result[p] = full_value
         return result

@@ -265,19 +265,19 @@ def cmd_generate(args: argparse.Namespace) -> int:
 
     variants = []
     for item in results:
-        passed = bool(item.validation) if item.validation else False
+        passed = bool(item.validation) if item.validation is not None else False
         if args.only_passed and not passed:
             continue
         row = {
             "index": item.index, "text": item.text, "passed": passed,
-            "errors": item.validation.errors if item.validation else [],
-            "warnings": item.validation.warnings if item.validation else [],
+            "errors": item.validation.errors if item.validation is not None else [],
+            "warnings": item.validation.warnings if item.validation is not None else [],
         }
         if args.include_overrides:
             row["overrides_used"] = item.overrides_used
         variants.append(row)
 
-    passed_count = sum(1 for item in results if item.validation and bool(item.validation))
+    passed_count = sum(1 for item in results if item.validation is not None and bool(item.validation))
     ok = len(variants) > 0 and all(row["passed"] for row in variants)
     payload = {
         "ok": ok, "dna_id": dna.dna_id,
@@ -547,6 +547,68 @@ def cmd_prompt(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_validate_ir(args: argparse.Namespace) -> int:
+    """validate-ir: 校验 NarrativeIR JSON（Schema + 游标子串 + 证据精确命中 + 门禁）"""
+    path = Path(args.ir_file).expanduser()
+    if not path.exists():
+        fail(f"文件不存在: {path}", code=1)
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        fail(f"JSON 解析失败: {e}", code=1)
+
+    from post_dna.models import NarrativeIR
+    from post_dna.validator import validate_ir
+    ir = NarrativeIR.from_dict(data)
+    result = validate_ir(ir)
+    emit({
+        "ok": not result.errors,
+        "ir_id": ir.ir_id,
+        "errors": result.errors,
+        "warnings": result.warnings,
+    })
+    return 0 if not result.errors else 1
+
+
+def cmd_validate_draft(args: argparse.Namespace) -> int:
+    """validate-draft: 校验改编稿（动态节奏 + AI腔 + n-gram查重）"""
+    draft_path = Path(args.draft_file).expanduser()
+    ir_path = Path(args.ir_file).expanduser()
+    if not draft_path.exists():
+        fail(f"草稿文件不存在: {draft_path}", code=1)
+    if not ir_path.exists():
+        fail(f"IR 文件不存在: {ir_path}", code=1)
+
+    draft = draft_path.read_text(encoding="utf-8")
+    try:
+        ir_data = json.loads(ir_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        fail(f"IR JSON 解析失败: {e}", code=1)
+
+    from post_dna.models import NarrativeIR
+    from post_dna.validator import validate_adapted_post
+    ir = NarrativeIR.from_dict(ir_data)
+    result = validate_adapted_post(draft, ir)
+    lines = [ln.strip() for ln in draft.strip().split("\n") if ln.strip()]
+    emit({
+        "ok": not result.errors,
+        "ir_id": ir.ir_id,
+        "errors": result.errors,
+        "warnings": result.warnings,
+        "draft_stats": {
+            "sentences": len(lines),
+            "lengths": [len(ln) for ln in lines],
+            "avg": round(sum(len(ln) for ln in lines) / len(lines), 1) if lines else 0,
+        },
+        "source_stats": {
+            "sentences": len(ir.style.sentence_lengths),
+            "avg": ir.style.avg_sentence_chars,
+        },
+    })
+    return 0 if not result.errors else 1
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # argparse
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -618,6 +680,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--repair", action="store_true")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_prompt)
+
+    # ── IR 校验子命令 ──
+    p = sub.add_parser("validate-ir", help="校验 NarrativeIR JSON（Schema + 子串命中 + 门禁）")
+    p.add_argument("ir_file", help="IR JSON 文件路径")
+    p.set_defaults(func=cmd_validate_ir)
+
+    p = sub.add_parser("validate-draft", help="校验改编稿（动态节奏 + AI腔 + n-gram查重）")
+    p.add_argument("draft_file", help="草稿文本文件路径")
+    p.add_argument("--ir", dest="ir_file", required=True, help="源 IR JSON 文件路径")
+    p.set_defaults(func=cmd_validate_draft)
 
     return parser
 
