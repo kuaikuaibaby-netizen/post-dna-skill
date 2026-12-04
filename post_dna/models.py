@@ -292,6 +292,43 @@ class ParticleRelation:
 
 
 @dataclass
+class GenreSlot:
+    """体裁核心槽位：一条内容 + 一个原文逐字锚点。
+
+    source_quote 是强制项：抽出任何要素都必须能指回原文。
+    原文确实没有这个要素时，整个 slot 不出现，并在 NarrativeIR.null_slots 声明。
+    """
+    key: str = ""            # 槽位名，须在 genres.yaml 的 required/optional 里
+    content: str = ""        # 抽出来的内容
+    source_quote: str = ""   # 原文逐字摘录（校验时必须是 original_text 的子串）
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "GenreSlot":
+        if not d:
+            return cls()
+        return cls(
+            key=d.get("key", ""),
+            content=d.get("content", ""),
+            source_quote=d.get("source_quote", ""),
+        )
+
+    def to_dict(self) -> dict:
+        return {"key": self.key, "content": self.content, "source_quote": self.source_quote}
+
+
+def load_genres() -> dict:
+    """从 config/genres.yaml 加载体裁路由表。缺失直接报错，不兜底。"""
+    from post_dna.paths import CONFIG_DIR
+    path = CONFIG_DIR / "genres.yaml"
+    if not path.exists():
+        raise FileNotFoundError(f"缺少体裁路由配置: {path}")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not data or "genres" not in data:
+        raise ValueError(f"genres.yaml 格式错误，缺少 genres: 节")
+    return data["genres"]
+
+
+@dataclass
 class NarrativeIR:
     """一条帖子的完整通用中间表示 — 零 engine_type 分支"""
     ir_id: str = ""
@@ -303,6 +340,11 @@ class NarrativeIR:
     style: StyleFingerprint = field(default_factory=StyleFingerprint)
     entities: list[EntityCard] = field(default_factory=list)  # ★ 角色定位表（向后兼容，旧夹具为空）
     surface_motifs: list[str] = field(default_factory=list)   # ★ 原帖表面母题：物理场景/道具/特征动作词
+    genre: str = ""                                           # ★ 体裁（genres.yaml 的 key）
+    genre_slots: list[GenreSlot] = field(default_factory=list)  # ★ 该体裁的核心槽位
+    null_slots: list[str] = field(default_factory=list)       # ★ 显式声明「原帖确实没有」的槽位
+    # null_slots 的意义：必填校验会逼模型编造不存在的要素。
+    # 允许显式声明 null 之后，模型不必为了过校验而幻觉。
     particles: list[Particle] = field(default_factory=list)          # ★ 原子功能粒子表
     relations: list[ParticleRelation] = field(default_factory=list)  # ★ 粒子间受力边
     # 作用：n-gram 挡不住「同义词洗场景」——把厨房/围裙/汤/喝茶逐个换成近义词，
@@ -333,6 +375,9 @@ class NarrativeIR:
             surface_motifs=d.get("surface_motifs", []),
             particles=[Particle.from_dict(x) for x in d.get("particles", [])],
             relations=[ParticleRelation.from_dict(x) for x in d.get("relations", [])],
+            genre=d.get("genre", ""),
+            genre_slots=[GenreSlot.from_dict(x) for x in d.get("genre_slots", [])],
+            null_slots=d.get("null_slots", []),
         )
 
     @classmethod
@@ -352,6 +397,9 @@ class NarrativeIR:
             "surface_motifs": self.surface_motifs,
             "particles": [x.to_dict() for x in self.particles],
             "relations": [x.to_dict() for x in self.relations],
+            "genre": self.genre,
+            "genre_slots": [x.to_dict() for x in self.genre_slots],
+            "null_slots": self.null_slots,
         }
 
     def to_json(self, indent: int = 2) -> str:

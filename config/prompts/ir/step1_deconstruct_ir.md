@@ -8,6 +8,26 @@
 4. **state_graph 的 evidence_quotes 每一条必须是原文连续子串**，且至少 1 条。跨句分布的因果关系用多条锚点分别锚定，不拼接。
 5. **opener_pattern / closer_pattern 只能填抽象句式结构**，严禁抄录原帖的具体词（如不能写「搬家翻出围巾」，只能写「[触发动作] + 翻出[信物]」）。
 
+## 按体裁拆解（Step 0 已给出 genre）
+
+`genre_slots` 的内容随体裁变化。查 `config/genres.yaml` 拿到该体裁的 required 槽位，
+逐项填 `{key, content, source_quote}`：
+
+| 体裁 | required 槽位 |
+|---|---|
+| `narrative_reversal` | setup / info_gap / trigger / reversal / residue |
+| `deep_dive` | hook / contrast / turning_points / landing |
+| `howto_checklist` | pain_scene / counter_intuitive / steps / risks |
+| `opinion_hot_take` | target / angle / arguments / punchline |
+| `unclassified` | 无（不拆，直接返回空 genre_slots） |
+
+**两条硬规则**：
+
+1. **`source_quote` 必须逐字来自原文**，程序会做子串校验。抽出来的任何要素都必须能指回原文，指不回去就是脑补。
+2. **原帖确实没有的要素，写进 `null_slots` 显式声明**，不要为了凑满 required 而编造。
+   - 例：一条反转帖确实没有「余韵」，写 `"null_slots": ["residue"]`，而不是硬编一句收尾。
+   - 必填校验逼出来的内容，全部是幻觉。
+
 ## 输出 Schema
 
 ```json
@@ -16,6 +36,15 @@
   "original_text": "★ 必须由程序从源文件注入，此处留空",
   "topic": "一句话概括故事",
   "engine_tag": "参考标签：越界暗示 | 权力反转 | 善意被误解 | 身份错位 | 延迟顿悟（仅标注，不参与校验）",
+  "genre": "Step 0 给出的体裁 key",
+  "genre_slots": [
+    {
+      "key": "setup",
+      "content": "抽出来的内容",
+      "source_quote": "原文逐字摘录——程序会校验是否为原文子串"
+    }
+  ],
+  "null_slots": ["原帖确实缺失的槽位名"],
   "beat_sheet": [
     {
       "id": "B01",

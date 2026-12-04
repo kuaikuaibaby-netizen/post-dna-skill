@@ -1,0 +1,49 @@
+{
+  "ir_id": "howto_beancurd",
+  "genre": "howto_checklist",
+  "original_text": "煮豆腐别直接下锅，十个有九个第一步就错了。\n豆腐买回来先在淡盐水里泡十分钟，这样煮的时候不容易碎。\n下锅前一定要用厨房纸把表面的水吸干，不然油一炸就是灾难。\n最关键的一点：豆腐要冷水下锅，热水下锅外面老了里面还是凉的。\n最后提醒一句，内酯豆腐不适合这么处理，它太嫩，一翻就散。",
+  "topic": "煮豆腐不碎的三个要点",
+  "engine_tag": "",
+  "beat_sheet": [],
+  "state_graph": [],
+  "entities": [],
+  "particles": [],
+  "relations": [],
+  "surface_motifs": [
+    "豆腐",
+    "盐水",
+    "厨房纸",
+    "冷水",
+    "内酯"
+  ],
+  "genre_slots": [
+    {
+      "key": "pain_scene",
+      "content": "煮豆腐直接下锅，十有九个第一步就错",
+      "source_quote": "煮豆腐别直接下锅，十个有九个第一步就错了"
+    },
+    {
+      "key": "counter_intuitive",
+      "content": "豆腐要先泡淡盐水，且必须冷水下锅",
+      "source_quote": "豆腐买回来先在淡盐水里泡十分钟"
+    },
+    {
+      "key": "steps",
+      "content": "1.淡盐水泡十分钟 2.厨房纸吸水 3.冷水下锅",
+      "source_quote": "下锅前一定要用厨房纸把表面的水吸干"
+    },
+    {
+      "key": "risks",
+      "content": "内酯豆腐太嫩，不适用",
+      "source_quote": "内酯豆腐不适合这么处理，它太嫩，一翻就散"
+    }
+  ],
+  "null_slots": [],
+  "style": {
+    "perspective": "direct_narration",
+    "narrator_shield": null,
+    "register": "colloquial",
+    "opener_pattern": "[反常识断言]",
+    "closer_pattern": "[例外提醒]"
+  }
+}

@@ -40,6 +40,33 @@
 
 ## 2. 逐步操作
 
+### Step 0｜体裁路由（先分流，再拆解）
+
+**喂什么**：原帖全文 + `config/prompts/ir/step0_route_genre.md`
+
+**产出**：`{"genre": "...", "reason": "...", "confidence": "high|medium|low"}`
+
+**五个体裁**（定义在 `config/genres.yaml`，加体裁不用改代码）：
+
+| genre | 核心字段 | 适用 |
+|---|---|---|
+| `narrative_reversal` | setup / info_gap / trigger / reversal / residue | 冲突反转帖 |
+| `deep_dive` | hook / contrast / turning_points / landing | 人物事件拆解 |
+| `howto_checklist` | pain_scene / counter_intuitive / steps / risks | 干货避坑 |
+| `opinion_hot_take` | target / angle / arguments / punchline | 观点评论 |
+| `unclassified` | 无 | 不合任何原型 → 转人工 |
+
+**关键**：`unclassified` 是合法输出。硬套模板产出的假结构，比不拆更有害。
+
+```bash
+python scripts/dna.py genres          # 查看体裁表
+python scripts/dna.py prompt step0    # 输出路由 prompt
+```
+
+---
+
+
+
 ### Step 1｜纯拆解（拆解 IR）
 
 **喂什么**
@@ -60,7 +87,16 @@
 ```bash
 python scripts/dna.py validate-ir tests/ir_<topic>.json
 ```
-必须 `"ok": true`。若有 error，按报错修正——报错会精准指出是**改字**（含相似度与差异定位）、**跳字**（含漏掉的具体字符）还是**脑补**（找不到对应片段）。
+必须 `"ok": true`。三类报错会精准定位：
+
+| 报错 | 含义 | 修法 |
+|---|---|---|
+| 疑似改字（含相似度与差异位置） | 抄原文时改了一个字 | 改回原文 |
+| 疑似跳字（含漏掉的具体字符） | 拼接时漏了字 | 补上或重抄 |
+| **槽位 source_quote 不是原文子串** | **幻觉：原帖没写却编出来了** | **删掉该槽位，写进 `null_slots`** |
+| 缺少核心槽位 | 该体裁 required 未填 | 填上，或显式声明 `null_slots` |
+
+**`null_slots` 是防幻觉的关键**：必填校验会逼模型编造不存在的要素。原帖确实没有的，显式声明 null，不要硬凑。
 
 ---
 

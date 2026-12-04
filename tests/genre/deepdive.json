@@ -1,0 +1,48 @@
+{
+  "ir_id": "deepdive_instant_noodle",
+  "genre": "deep_dive",
+  "original_text": "康师傅一年卖出七十多亿包方便面，但它的净利润率只有百分之二。\n一包面卖四块，赚八分钱。\n问题出在渠道：一包面从工厂到货架，要经过大区、省区、市代、终端四层，每一层都要抽成。\n2015 年外卖起来之后，方便面的核心场景“三分钟解决一顿饭”被外卖抢走了，销量连跌五年。\n直到 2020 年疫情，方便面才重新回到货架上被抢空，但那不是因为方便面变好了，是因为大家出不了门。\n所以这个行业真正的护城河从来不是口味，是渠道和场景。",
+  "topic": "方便面为什么利润薄却卖得动",
+  "engine_tag": "",
+  "beat_sheet": [],
+  "state_graph": [],
+  "entities": [],
+  "particles": [],
+  "relations": [],
+  "surface_motifs": [
+    "方便面",
+    "外卖",
+    "渠道",
+    "货架"
+  ],
+  "genre_slots": [
+    {
+      "key": "hook",
+      "content": "年销七十亿包，净利率只有百分之二",
+      "source_quote": "康师傅一年卖出七十多亿包方便面，但它的净利润率只有百分之二"
+    },
+    {
+      "key": "contrast",
+      "content": "一包卖四块，赚八分钱",
+      "source_quote": "一包面卖四块，赚八分钱"
+    },
+    {
+      "key": "turning_points",
+      "content": "渠道四层抽成；2015 外卖抢占三分钟场景，销量连跌五年；2020 疫情短暂回光",
+      "source_quote": "2015 年外卖起来之后，方便面的核心场景"
+    },
+    {
+      "key": "landing",
+      "content": "护城河不是口味，是渠道和场景",
+      "source_quote": "这个行业真正的护城河从来不是口味，是渠道和场景"
+    }
+  ],
+  "null_slots": [],
+  "style": {
+    "perspective": "direct_narration",
+    "narrator_shield": null,
+    "register": "journal",
+    "opener_pattern": "[反差数据开场]",
+    "closer_pattern": "[一句话归因]"
+  }
+}

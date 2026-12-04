@@ -1,0 +1,47 @@
+{
+  "ir_id": "opinion_overtime",
+  "genre": "opinion_hot_take",
+  "original_text": "“年轻人不愿意加班”这个说法本身就有问题。\n不是不愿意，是不愿意白干。\n你去看那些真给钱的岗位，凌晨两点都有人排队。\n华为的加班文化被骂了二十年，但每年校招照样挤破头，为什么？因为钱给到位了。\n所以别再拿态度说事，这事从头到尾就是个价格问题。",
+  "topic": "年轻人不是不愿加班，是不愿白干",
+  "engine_tag": "",
+  "beat_sheet": [],
+  "state_graph": [],
+  "entities": [],
+  "particles": [],
+  "relations": [],
+  "surface_motifs": [
+    "加班",
+    "凌晨",
+    "华为"
+  ],
+  "genre_slots": [
+    {
+      "key": "target",
+      "content": "「年轻人不愿意加班」这个流行说法",
+      "source_quote": "“年轻人不愿意加班”这个说法本身就有问题"
+    },
+    {
+      "key": "angle",
+      "content": "不是态度问题，是价格问题",
+      "source_quote": "不是不愿意，是不愿意白干"
+    },
+    {
+      "key": "arguments",
+      "content": "真给钱的岗位凌晨两点有人排队；华为被骂二十年但校招挤破头",
+      "source_quote": "华为的加班文化被骂了二十年，但每年校招照样挤破头"
+    },
+    {
+      "key": "punchline",
+      "content": "别再拿态度说事，这事就是个价格问题",
+      "source_quote": "这事从头到尾就是个价格问题"
+    }
+  ],
+  "null_slots": [],
+  "style": {
+    "perspective": "third_party_hearsay",
+    "narrator_shield": null,
+    "register": "colloquial",
+    "opener_pattern": "[否定流行说法]",
+    "closer_pattern": "[一句话归因收口]"
+  }
+}

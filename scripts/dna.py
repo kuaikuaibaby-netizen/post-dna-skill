@@ -153,9 +153,29 @@ def cmd_validate_draft(args) -> int:
     return 0 if not result.errors else 1
 
 
+def cmd_genres(args) -> int:
+    from post_dna.models import load_genres
+    genres = load_genres()
+    emit({
+        "ok": True,
+        "count": len(genres),
+        "genres": {
+            k: {
+                "label": v.get("label", ""),
+                "required": v.get("required", []),
+                "optional": v.get("optional", []),
+                "uses": v.get("uses", []),
+            }
+            for k, v in genres.items()
+        },
+    })
+    return 0
+
+
 def cmd_prompt(args) -> int:
     from post_dna.paths import PROMPTS_DIR
     name_map = {
+        "step0": "step0_route_genre.md",
         "step1": "step1_deconstruct_ir.md",
         "step2": "step2_map_blueprint.md",
         "step3": "step3_draft_from_blueprint.md",
@@ -195,8 +215,11 @@ def build_parser() -> argparse.ArgumentParser:
                    help="改编蓝图 JSON（提供后校验粒子落地与角色锚定）")
     p.set_defaults(func=cmd_validate_draft)
 
+    p = sub.add_parser("genres", help="列体裁路由表")
+    p.set_defaults(func=cmd_genres)
+
     p = sub.add_parser("prompt", help="输出步骤 prompt")
-    p.add_argument("step", choices=["step1", "step2", "step3", "step4"])
+    p.add_argument("step", choices=["step0", "step1", "step2", "step3", "step4"])
     p.set_defaults(func=cmd_prompt)
 
     return parser

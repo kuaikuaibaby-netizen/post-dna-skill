@@ -1,0 +1,84 @@
+# genres.yaml — 体裁路由表
+#
+# 原则：不同体裁用不同的核心字段，而不是一个万能 Schema 硬套所有帖子。
+# 每个体裁只保留 5-8 个不可删减的核心字段；字段越少、定义越锋利，
+# 模型注意力越集中。
+#
+# required  : 必须填写（原帖确实没有时，写入 null_slots 显式声明，不得留空）
+# optional  : 可选
+# uses      : 该体裁额外启用的结构化区块
+#             beat_sheet / particles / relations / entities
+#
+# 新增体裁：在这里加一段即可，无需改代码。
+
+genres:
+
+  # ── 强冲突叙事 / 反转帖 ──
+  narrative_reversal:
+    label: 强冲突叙事/反转帖
+    description: 有明确的人物冲突、信息落差和反转的叙事帖
+    required:
+      - setup          # 铺垫：谁在哪、什么身份关系
+      - info_gap       # 信息差：读者知道/不知道什么
+      - trigger        # 触发点：什么事让局面动起来
+      - reversal       # 反转：局面怎样掉头
+      - residue        # 余韵：收在哪里、留什么白
+    optional:
+      - foreshadow     # 伏笔
+      - cost           # 代价
+    uses:
+      - beat_sheet
+      - particles
+      - relations
+      - entities
+
+  # ── 人物 / 事件深度拆解帖 ──
+  deep_dive:
+    label: 人物/事件深度拆解帖
+    description: 讲一个人或一件事的来龙去脉，靠信息密度和洞察取胜
+    required:
+      - hook           # 开篇钩子
+      - contrast       # 反差数据/画面：让人停下来的那个对照
+      - turning_points # 关键转折节点（列表）
+      - landing        # 历史/现实落点：这件事意味着什么
+    optional:
+      - backstory
+      - counter_evidence
+    uses:
+      - entities
+
+  # ── 实用干货 / 避坑清单帖 ──
+  howto_checklist:
+    label: 实用干货/避坑清单帖
+    description: 教人怎么做、怎么避坑，靠可执行性取胜
+    required:
+      - pain_scene        # 痛点场景
+      - counter_intuitive # 反常识结论
+      - steps             # 可执行步骤（列表）
+      - risks             # 边界/风险提示
+    optional:
+      - prerequisites
+      - failure_modes
+    uses: []
+
+  # ── 热点 / 观点评论帖 ──
+  opinion_hot_take:
+    label: 热点/观点评论帖
+    description: 对一个热点或现象给出鲜明立场，靠视角和金句取胜
+    required:
+      - target      # 争议靶子：在反驳/支持什么
+      - angle       # 切入视角：从哪个不寻常的角度看
+      - arguments   # 类比论据（列表）
+      - punchline   # 金句收口
+    optional:
+      - concession  # 让步
+      - stake       # 立场代价
+    uses: []
+
+  # ── 兜底：不合任何原型 ──
+  unclassified:
+    label: 未归类（转人工）
+    description: 反套路帖子。绝不硬套模板，直接标记转人工拆解
+    required: []
+    optional: []
+    uses: []

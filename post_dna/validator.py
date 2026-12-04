@@ -108,10 +108,97 @@ class IRValidator:
         # ── 4. 文风统计自动计算 ──
         self._check_style_computed(ir, r)
 
-        # ── 5. 通用硬门禁（视角禁词、节奏、AI 腔） ──
+        # ── 5. 体裁 Schema（多态，按 genres.yaml 分派） ──
+        self._check_genre_schema(ir, r)
+
+        # ── 6. 通用硬门禁（视角禁词、节奏、AI 腔） ──
         self._check_universal_gates(ir, r)
 
         return r
+
+    # ── 体裁 Schema 校验（多态） ──
+
+    def _check_genre_schema(self, ir, r: ValidationResult):
+        """按体裁校验核心槽位，并逐字锚定每个槽位的 source_quote。
+
+        三条规则：
+          1. genre 必须是 genres.yaml 里声明过的（unclassified 是合法兜底）
+          2. 该体裁的 required 槽位，要么在 genre_slots 里，要么在 null_slots 里显式声明缺失
+             —— 「允许 null」是防幻觉的关键：必填校验会逼模型编造不存在的要素
+          3. 每个 slot 的 source_quote 必须是 original_text 的逐字子串
+        """
+        from post_dna.models import load_genres
+
+        genres = load_genres()
+        genre = getattr(ir, "genre", "") or ""
+
+        if not genre:
+            r.add_warning(
+                "未声明体裁（genre 为空）——建议先跑 Step 0 路由，"
+                "不同体裁的核心字段完全不同"
+            )
+            return
+
+        if genre not in genres:
+            r.add_error(
+                f"未知体裁「{genre}」——必须是 {list(genres)} 之一"
+            )
+            return
+
+        spec = genres[genre]
+
+        # unclassified：不套模板，转人工
+        if genre == "unclassified":
+            r.add_warning(
+                "体裁标记为 unclassified —— 该帖不符合任何已知原型，"
+                "已跳过结构校验，建议转人工拆解，不要硬套模板"
+            )
+            return
+
+        required = spec.get("required") or []
+        slots = {x.key: x for x in getattr(ir, "genre_slots", []) if x.key}
+        nulls = set(getattr(ir, "null_slots", []) or [])
+
+        # ── 完整性 + null 合法化 ──
+        missing = []
+        for key in required:
+            if key not in slots and key not in nulls:
+                missing.append(key)
+        if missing:
+            r.add_error(
+                f"体裁「{spec.get('label', genre)}」缺少核心槽位：{'/'.join(missing)}。"
+                f"原帖确实没有的，请写入 null_slots 显式声明，不要留空也不要编造"
+            )
+
+        # ── 槽位名合法性 ──
+        allowed = set(required) | set(spec.get("optional") or [])
+        unknown = [k for k in slots if k not in allowed]
+        if unknown:
+            r.add_warning(
+                f"体裁「{genre}」出现未定义的槽位：{'/'.join(unknown)}——"
+                f"该体裁允许的是 {sorted(allowed)}"
+            )
+
+        # ── 逐字锚定 ──
+        text = getattr(ir, "original_text", "") or ""
+        for key, slot in slots.items():
+            content = (slot.content or "").strip()
+            quote = (slot.source_quote or "").strip()
+
+            if not content:
+                r.add_error(f"槽位 {key} 的 content 为空")
+                continue
+            if not quote:
+                r.add_error(
+                    f"槽位 {key} 缺少 source_quote——每提取一个要素都必须能指回原文，"
+                    f"否则视为脑补"
+                )
+                continue
+            if text and quote not in text:
+                r.add_error(
+                    f"槽位 {key} 的 source_quote「{quote[:30]}」不是原文逐字子串——"
+                    f"疑似幻觉：原帖没写却编出来了"
+                )
 
     def validate_adapted_post(self, draft_text: str, source_ir, blueprint=None) -> ValidationResult:
         """改编稿校验 —— 代码只守 3 条红线，网感交给 Step 4 盲审。
@@ -345,17 +432,40 @@ class IRValidator:
     # ── 1. Schema 合法性 ──
 
     def _check_schema(self, ir, r: ValidationResult):
-        """必填字段非空约束"""
+        """按体裁分派的必填约束——不同体裁启用的区块不同。
+
+        genres.yaml 的 uses 决定该体裁需要哪些结构化区块：
+          narrative_reversal → beat_sheet / particles / relations / entities
+          deep_dive          → entities
+          howto_checklist    → 无（只有 genre_slots）
+          opinion_hot_take   → 无
+        """
+        from post_dna.models import load_genres
+
         if not ir.ir_id:
             r.add_error("ir_id 不能为空")
         if not ir.original_text:
             r.add_error("original_text 不能为空（必须由程序从源文件注入）")
         if not ir.topic:
             r.add_error("topic 不能为空")
-        if not ir.beat_sheet:
-            r.add_error("beat_sheet 不能为空（至少 1 拍）")
-        if not ir.state_graph:
-            r.add_error("state_graph 不能为空（至少 1 个状态转移）")
+        if not ir.style.perspective:
+            r.add_error("style.perspective 不能为空")
+
+        # 体裁未声明 → 不套任何体裁的结构要求（避免用叙事帖 Schema 硬绑别的体裁）
+        # 具体缺口由 _check_genre_schema 给 warning
+        genre = getattr(ir, "genre", "") or ""
+        if genre:
+            try:
+                uses = set((load_genres().get(genre) or {}).get("uses") or [])
+            except Exception:
+                uses = set()
+        else:
+            uses = set()
+
+        if "beat_sheet" in uses and not ir.beat_sheet:
+            r.add_error(f"体裁「{genre}」要求 beat_sheet 非空（至少 1 拍）")
+        if "beat_sheet" in uses and not ir.state_graph:
+            r.add_error(f"体裁「{genre}」要求 state_graph 非空（至少 1 个状态转移）")
 
         for i, beat in enumerate(ir.beat_sheet):
             prefix = f"beat_sheet[{i}].{beat.id or '?'}"
@@ -384,9 +494,6 @@ class IRValidator:
                 for k, eq in enumerate(st.evidence_quotes):
                     if not eq.strip():
                         r.add_error(f"{prefix}: evidence_quotes[{k}] 不能为空字符串")
-
-        if not ir.style.perspective:
-            r.add_error("style.perspective 不能为空")
 
     # ── 2. Beat Sheet 游标递增子串命中 ──
 
